@@ -1,0 +1,22 @@
+{
+  "data": {
+    "owner": {
+      "__typename": "Organization"
+    },
+    "user": null,
+    "rateLimit": {
+      "cost": 1,
+      "remaining": 4990,
+      "resetAt": "2026-12-05T13:00:00Z"
+    }
+  },
+  "errors": [
+    {
+      "type": "NOT_FOUND",
+      "path": [
+        "user"
+      ],
+      "message": "Could not resolve to a User with the login of 'uma-org'."
+    }
+  ]
+}

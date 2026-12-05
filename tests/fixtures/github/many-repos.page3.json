@@ -1,0 +1,2320 @@
+{
+  "data": {
+    "user": {
+      "repositories": {
+        "totalCount": 340,
+        "pageInfo": {
+          "hasNextPage": true,
+          "endCursor": "c300"
+        },
+        "nodes": [
+          {
+            "name": "repo-200",
+            "stargazerCount": 800,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-201",
+            "stargazerCount": 799,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-202",
+            "stargazerCount": 798,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-203",
+            "stargazerCount": 797,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-204",
+            "stargazerCount": 796,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-205",
+            "stargazerCount": 795,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-206",
+            "stargazerCount": 794,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-207",
+            "stargazerCount": 793,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-208",
+            "stargazerCount": 792,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-209",
+            "stargazerCount": 791,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-210",
+            "stargazerCount": 790,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-211",
+            "stargazerCount": 789,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-212",
+            "stargazerCount": 788,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-213",
+            "stargazerCount": 787,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-214",
+            "stargazerCount": 786,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-215",
+            "stargazerCount": 785,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-216",
+            "stargazerCount": 784,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-217",
+            "stargazerCount": 783,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-218",
+            "stargazerCount": 782,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-219",
+            "stargazerCount": 781,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-220",
+            "stargazerCount": 780,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-221",
+            "stargazerCount": 779,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-222",
+            "stargazerCount": 778,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-223",
+            "stargazerCount": 777,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-224",
+            "stargazerCount": 776,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-225",
+            "stargazerCount": 775,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-226",
+            "stargazerCount": 774,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-227",
+            "stargazerCount": 773,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-228",
+            "stargazerCount": 772,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-229",
+            "stargazerCount": 771,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-230",
+            "stargazerCount": 770,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-231",
+            "stargazerCount": 769,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-232",
+            "stargazerCount": 768,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-233",
+            "stargazerCount": 767,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-234",
+            "stargazerCount": 766,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-235",
+            "stargazerCount": 765,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-236",
+            "stargazerCount": 764,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-237",
+            "stargazerCount": 763,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-238",
+            "stargazerCount": 762,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-239",
+            "stargazerCount": 761,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-240",
+            "stargazerCount": 760,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-241",
+            "stargazerCount": 759,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-242",
+            "stargazerCount": 758,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-243",
+            "stargazerCount": 757,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-244",
+            "stargazerCount": 756,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-245",
+            "stargazerCount": 755,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-246",
+            "stargazerCount": 754,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-247",
+            "stargazerCount": 753,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-248",
+            "stargazerCount": 752,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-249",
+            "stargazerCount": 751,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-250",
+            "stargazerCount": 750,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-251",
+            "stargazerCount": 749,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-252",
+            "stargazerCount": 748,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-253",
+            "stargazerCount": 747,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-254",
+            "stargazerCount": 746,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-255",
+            "stargazerCount": 745,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-256",
+            "stargazerCount": 744,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-257",
+            "stargazerCount": 743,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-258",
+            "stargazerCount": 742,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-259",
+            "stargazerCount": 741,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-260",
+            "stargazerCount": 740,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-261",
+            "stargazerCount": 739,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-262",
+            "stargazerCount": 738,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-263",
+            "stargazerCount": 737,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-264",
+            "stargazerCount": 736,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-265",
+            "stargazerCount": 735,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-266",
+            "stargazerCount": 734,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-267",
+            "stargazerCount": 733,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-268",
+            "stargazerCount": 732,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-269",
+            "stargazerCount": 731,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-270",
+            "stargazerCount": 730,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-271",
+            "stargazerCount": 729,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-272",
+            "stargazerCount": 728,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-273",
+            "stargazerCount": 727,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-274",
+            "stargazerCount": 726,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-275",
+            "stargazerCount": 725,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-276",
+            "stargazerCount": 724,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-277",
+            "stargazerCount": 723,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-278",
+            "stargazerCount": 722,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-279",
+            "stargazerCount": 721,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-280",
+            "stargazerCount": 720,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-281",
+            "stargazerCount": 719,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-282",
+            "stargazerCount": 718,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-283",
+            "stargazerCount": 717,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-284",
+            "stargazerCount": 716,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-285",
+            "stargazerCount": 715,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-286",
+            "stargazerCount": 714,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-287",
+            "stargazerCount": 713,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-288",
+            "stargazerCount": 712,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-289",
+            "stargazerCount": 711,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-290",
+            "stargazerCount": 710,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-291",
+            "stargazerCount": 709,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-292",
+            "stargazerCount": 708,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-293",
+            "stargazerCount": 707,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-294",
+            "stargazerCount": 706,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-295",
+            "stargazerCount": 705,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-296",
+            "stargazerCount": 704,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-297",
+            "stargazerCount": 703,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-298",
+            "stargazerCount": 702,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "repo-299",
+            "stargazerCount": 701,
+            "isArchived": false,
+            "createdAt": "2020-01-01T00:00:00Z",
+            "pushedAt": "2026-01-01T00:00:00Z",
+            "primaryLanguage": {
+              "name": "Go",
+              "color": "#00ADD8"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Go",
+                    "color": "#00ADD8"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "rateLimit": {
+      "cost": 1,
+      "remaining": 4990,
+      "resetAt": "2026-12-05T13:00:00Z"
+    }
+  }
+}

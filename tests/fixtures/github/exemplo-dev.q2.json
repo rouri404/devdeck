@@ -1,0 +1,25 @@
+{
+  "data": {
+    "user": {
+      "y2024": {
+        "totalCommitContributions": 400,
+        "totalPullRequestContributions": 20,
+        "totalPullRequestReviewContributions": 10,
+        "totalIssueContributions": 5,
+        "totalRepositoryContributions": 2
+      },
+      "y2025": {
+        "totalCommitContributions": 500,
+        "totalPullRequestContributions": 30,
+        "totalPullRequestReviewContributions": 20,
+        "totalIssueContributions": 8,
+        "totalRepositoryContributions": 1
+      }
+    },
+    "rateLimit": {
+      "cost": 1,
+      "remaining": 4990,
+      "resetAt": "2026-12-05T13:00:00Z"
+    }
+  }
+}
