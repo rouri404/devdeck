@@ -1,0 +1,29 @@
+services:
+  # App Next.js em produção: http://localhost:3000
+  web:
+    build:
+      context: .
+      target: runner
+    image: devdeck:latest
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  # CLI do card, só quando chamada:
+  #   docker compose run --rm card octocat
+  #   docker compose run --rm card octocat --json
+  card:
+    build:
+      context: .
+      target: builder
+    image: devdeck-cli:latest
+    entrypoint: ["pnpm", "-s", "card"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - GITHUB_TOKEN # repassa o do terminal, se houver; senão vale o do .env
+    profiles: ["cli"]

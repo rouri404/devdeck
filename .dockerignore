@@ -1,0 +1,28 @@
+# dependências e builds locais: a imagem instala e compila do zero
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# segredos: o token entra só em tempo de execução
+.env*
+!.env.example
+
+# fora do app
+.git
+.github
+.superpowers
+.taste-skill
+docs
+specs
+mockup
+brand
+tests
+vitest.config.ts
+Dockerfile
+compose.yaml
+.dockerignore
+*.md
