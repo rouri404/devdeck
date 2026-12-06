@@ -103,7 +103,7 @@ test("replay passo a passo", async ({ browser }) => {
   await p.getByRole("button", { name: "Próxima rodada" }).click();
   await expect(p.locator(".pc.open")).toHaveCount(6);
   await expect(p.getByRole("button", { name: "Ver o resultado" })).toBeDisabled();
-  await expect(p.locator(".dialog p")).toContainText(/vence|Empate/);
+  await expect(p.locator(".dialog [aria-live]")).toContainText(/vence|Empate/);
   await p.getByRole("button", { name: "Assistir de novo" }).click();
   await expect(p.getByRole("button", { name: "Pausar" })).toBeVisible();
   await expect(p.locator(".pc.open")).toHaveCount(6, { timeout: 15_000 });

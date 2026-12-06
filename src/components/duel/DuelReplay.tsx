@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CardModel } from "@/lib/types";
 import type { DuelResult, DuelRound, Hand } from "@/lib/rules/duel";
 import { COUNTER_BONUS, MOMENTUM_BONUS, TYPE_BONUS } from "@/lib/rules/duel";
@@ -8,6 +8,8 @@ import { ADVANTAGE_LINE } from "@/lib/rules/element";
 import { STAT_INFO } from "@/lib/card/view";
 import { MiniCard } from "@/components/card/MiniCard";
 import { Icon } from "@/components/ui/Sprite";
+import { TYPE_COLOR } from "@/lib/card/palette";
+import { Clash, Sparks, useTyped, type Phase } from "./Clash";
 
 const one = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const mult = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
@@ -31,8 +33,11 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
   const [step, setStep] = useState(startAt);
   const [hit, setHit] = useState<"a" | "b" | null>(null);
   const [auto, setAuto] = useState(false);
+  const [phase, setPhase] = useState<Phase>(startAt > 0 ? "rest" : "idle");
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const finished = step >= 3;
-  const done = result.rounds.slice(0, step);
+  const shown = step - (step > 0 && (phase === "reveal" || phase === "clash") ? 1 : 0);
+  const done = result.rounds.slice(0, shown);
   const won = { a: done.filter((r) => r.winner === "a").length, b: done.filter((r) => r.winner === "b").length };
   const cur = step > 0 && step <= 3 ? result.rounds[step - 1] : null;
 
@@ -54,9 +59,11 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
     if (step === 3) dialog += ` ${result.verdict}`;
   } else dialog = result.verdict;
 
+  const typed = useTyped(dialog);
+
   useEffect(() => {
     if (!auto || step >= 3) return;
-    const t = setTimeout(() => go(step + 1), step === 0 ? 600 : 2200);
+    const t = setTimeout(() => go(step + 1), step === 0 ? 700 : 3000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- go só muda o passo
   }, [auto, step]);
@@ -67,27 +74,51 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
     setAuto(true);
   }
 
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
   function go(n: number) {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
     setStep(n);
     if (n >= 3) setAuto(false);
-    const r = n > 0 && n <= 3 ? result.rounds[n - 1] : null;
-    if (r && r.winner !== "empate" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setHit(r.winner === "a" ? "b" : "a");
-      setTimeout(() => setHit(null), 420);
-    }
+    setHit(null);
+    if (n === 0) return setPhase("idle");
+    const r = result.rounds[Math.min(n, 3) - 1];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setPhase("rest");
+    const at = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms));
+    setPhase("reveal");
+    at(450, () => setPhase("clash"));
+    at(1150, () => {
+      setPhase("impact");
+      if (r.winner !== "empate") setHit(r.winner === "a" ? "b" : "a");
+    });
+    at(1600, () => setHit(null));
+    at(2500, () => setPhase("rest"));
   }
 
+  const settled = finished && phase === "rest";
+  const lunging = phase === "clash" ? "lunge" : phase === "impact" && cur && cur.winner !== "empate" ? "strike" : "";
   const side = (k: "a" | "b", s: Side) => {
-    const win = finished && result.winner === k;
-    const lose = finished && result.winner !== "empate" && result.winner !== k;
+    const win = settled && result.winner === k;
+    const lose = settled && result.winner !== "empate" && result.winner !== k;
+    const pips = result.rounds.map((r, i) => (i >= shown ? "" : r.winner === "empate" ? "draw" : r.winner === k ? "won" : "lost"));
     return (
-      <div className={["fighter", hit === k ? "hit" : "", win ? "win" : "", lose ? "lose" : ""].filter(Boolean).join(" ")} data-type={s.card.type}>
+      <div
+        className={["fighter", `side-${k}`, hit === k ? "hit" : "", win ? "win" : "", lose ? "lose" : "", lunging && (lunging === "lunge" || cur?.winner === k) ? lunging : ""].filter(Boolean).join(" ")}
+        data-type={s.card.type}
+      >
+        <span className="round-pips" aria-hidden="true">
+          {pips.map((p, i) => (
+            <i key={i} className={p} />
+          ))}
+        </span>
         {win && (
           <span className="tag win-tag">
             vencedora, {result.decidedBy === "rodadas" ? `${Math.max(result.score.a, result.score.b)} a ${Math.min(result.score.a, result.score.b)}` : result.decidedBy === "xp" ? "no XP" : "na soma"}
           </span>
         )}
         <MiniCard card={s.card} extra={win ? <span className="sweep" aria-hidden="true" /> : null} />
+        {win && <Sparks color={TYPE_COLOR[s.card.type]} />}
         <ol className="played" aria-label={`Mão de @${s.card.login}`}>
           {s.hand.map((st, i) => {
             const open = i < step;
@@ -118,12 +149,31 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
   return (
     <div className="battle-grid duel-grid">
       <div className="arena-wrap">
-        <div className="arena">
+        <div className={`arena${hit ? " shake" : ""}`}>
           {side("a", a)}
           {side("b", b)}
+          {cur && (
+            <Clash
+              round={cur}
+              phase={phase}
+              typeAdvantage={adv}
+              winnerColor={cur.winner === "b" ? TYPE_COLOR[b.card.type] : TYPE_COLOR[a.card.type]}
+            />
+          )}
+          {settled && (
+            <p className="stamp" aria-hidden="true">
+              {result.winner === "empate" ? "empate" : `@${(result.winner === "a" ? a : b).card.login} vence`}
+            </p>
+          )}
         </div>
-        <div className="dialog">
-          <p aria-live="polite">{dialog}</p>
+        <div className="dialog" onClick={typed.finish}>
+          <p aria-hidden="true">
+            {typed.shown}
+            {!typed.done && <span className="caret" />}
+          </p>
+          <p className="sr-only" aria-live="polite">
+            {dialog}
+          </p>
         </div>
         <div className="arena-ctrl">
           {auto ? (
@@ -174,7 +224,7 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
               <tr key={i} className={i === step - 1 ? "now" : undefined}>
                 <td>{i + 1}</td>
                 {(["a", "b"] as const).map((k) =>
-                  i >= step ? (
+                  i >= shown ? (
                     <td key={k} className="num l">–</td>
                   ) : (
                     <td key={k} className={`num ${r.winner === k ? "w" : "l"}`}>
@@ -187,7 +237,7 @@ export function DuelReplay({ a, b, result, startAt = 0 }: { a: Side; b: Side; re
             ))}
           </tbody>
         </table>
-        {cur && (
+        {cur && shown === step && (
           <div className="calc" aria-label="Como a rodada foi calculada">
             {(["a", "b"] as const).map((k) => (
               <p key={k}>
