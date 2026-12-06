@@ -1,7 +1,7 @@
 export function Sprite() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-        <symbol id="i-mark" viewBox="0 0 32 32"><path fillRule="evenodd" d="M13 2H27V30H5V10ZM18 7h4v20H10V15h8zM14 19h4v4h-4z" /></symbol>
+        <symbol id="i-mark" viewBox="0 0 32 32"><mask id="i-mark-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff" /><path d="M14 6h9a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" fill="#000" stroke="#000" strokeWidth="3" /></mask><g mask="url(#i-mark-gap)" fillOpacity=".4"><rect x="5" y="4" width="16" height="22" rx="4" transform="rotate(-12 13 15)" /></g><path fillRule="evenodd" d="M14 6h9a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4ZM13.5 21.5h3.5v3.5h-3.5ZM19 21.5h3.5v3.5H19ZM19 16h3.5v3.5H19Z" /></symbol>
         <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol>
         <symbol id="i-card" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M9 7h6M9 17h6" /></symbol>
         <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
