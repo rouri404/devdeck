@@ -1,25 +1,26 @@
 # syntax=docker/dockerfile:1
 
-# ---- base: Node 24 com a versão de pnpm do package.json ----
 FROM node:24-alpine AS base
 RUN npm install -g pnpm@11.10.0 && apk add --no-cache libc6-compat
 WORKDIR /app
 
-# ---- deps: instala todas as dependências a partir do lockfile ----
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# ---- builder: código-fonte completo e build de produção ----
-# Também serve de imagem para a CLI (pnpm card), que precisa do tsx.
+FROM base AS dev
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+EXPOSE 3000
+CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
+
 FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
 
-# ---- runner: só o servidor standalone, sem pnpm e sem dependências de desenvolvimento ----
 FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
