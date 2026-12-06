@@ -1,7 +1,6 @@
-// pnpm card <login> [--json]: busca o perfil no GitHub e imprime o card.
 import { createGithubClient, type RateLimitInfo } from "@/lib/github/client";
 import { GithubError, type GithubErrorCode } from "@/lib/github/errors";
-import { formatCard } from "@/lib/format-card";
+import { formatCard } from "@/lib/card/format";
 import { buildCard } from "@/lib/rules/card";
 
 const MESSAGES: Record<GithubErrorCode, string> = {

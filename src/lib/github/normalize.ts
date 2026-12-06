@@ -1,7 +1,6 @@
 import type { ContributionTotals, GithubSnapshot, HistorySnapshot, SnapshotRepo } from "@/lib/types";
 import { GithubError } from "./errors";
 
-// Formato das respostas de §6.5, só com os campos que usamos.
 interface GqlTotals {
   totalCommitContributions: number;
   totalPullRequestContributions: number;
@@ -59,7 +58,6 @@ const repo = (r: GqlRepo): SnapshotRepo => ({
   languages: (r.languages?.edges ?? []).map((e) => ({ name: e.node.name, color: e.node.color, bytes: e.size })),
 });
 
-/** Confere o dono antes de qualquer outra coisa: organização e login inexistente têm erros próprios. */
 export function userOf(q1: unknown): GqlUser {
   const data = (q1 as GqlQ1)?.data;
   if (data?.owner?.__typename === "Organization") throw new GithubError("ORG_NOT_SUPPORTED", "Organizações ainda não têm carta");
@@ -71,7 +69,6 @@ export function userOf(q1: unknown): GqlUser {
   return u;
 }
 
-/** Normaliza a Q1 e as páginas extras de repositórios no GithubSnapshot de §7.2. */
 export function toSnapshot(q1: unknown, extraRepoPages: GqlRepoPage[], now: Date): GithubSnapshot {
   const u = userOf(q1);
   const pages = [u.repositories, ...extraRepoPages];
@@ -96,7 +93,6 @@ export function toSnapshot(q1: unknown, extraRepoPages: GqlRepoPage[], now: Date
   };
 }
 
-/** Normaliza a Q2: um alias y{ano} por ano. */
 export function toHistory(q2: unknown, now: Date): HistorySnapshot {
   const user = (q2 as { data?: { user?: Record<string, GqlTotals> | null } })?.data?.user ?? {};
   const years: Record<number, ContributionTotals> = {};

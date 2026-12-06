@@ -7,7 +7,6 @@ import { RULES_VERSION } from "./version";
 const ADVANTAGE = 1.15;
 const EPS = 1e-9;
 
-/** Escolha determinística que não depende da ordem dos dois devs. */
 function pick(a: string, b: string, salt: string, n: number): number {
   return fnv1a([a, b].sort().join("|") + ":" + salt) % n;
 }
@@ -15,7 +14,6 @@ function pick(a: string, b: string, salt: string, n: number): number {
 const fill = (t: string, winner: string, other: string) =>
   t.replaceAll("{vencedor}", `@${winner}`).replaceAll("{oponente}", `@${other}`);
 
-/** §4.7: batalha determinística e simétrica. */
 export function battle(a: CardModel, b: CardModel): BattleResult {
   const advA = beats(a.type, b.type);
   const advB = beats(b.type, a.type);

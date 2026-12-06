@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { formatCard } from "@/lib/format-card";
+import { formatCard } from "@/lib/card/format";
 import { buildCard } from "@/lib/rules/card";
-import { NOW, exemploDevHistory, exemploDevSnapshot } from "./fixtures/snapshots/exemplo-dev";
-import { makeSnapshot } from "./helpers/snapshot";
+import { NOW, exemploDevHistory, exemploDevSnapshot } from "../fixtures/snapshots/exemplo-dev";
+import { makeSnapshot } from "../helpers/snapshot";
 
 describe("formatCard", () => {
   const text = formatCard(buildCard(exemploDevSnapshot, exemploDevHistory, NOW));

@@ -4,7 +4,6 @@ import { STAT_LABEL } from "@/lib/rules/narration";
 const n = (v: number) => v.toLocaleString("pt-BR");
 const bar = (v: number) => "█".repeat(Math.round(v / 10)).padEnd(10, "·");
 
-/** Texto puro do card para o terminal. */
 export function formatCard(card: CardModel): string {
   const lines: string[] = [];
   lines.push(`@${card.login}${card.name ? ` (${card.name})` : ""}  ${card.serial}`);

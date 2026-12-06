@@ -1,8 +1,5 @@
 import type { StatKey } from "@/lib/types";
 
-// §4.7, item 8: a narração brinca com o resultado, nunca com a pessoa.
-// Marcadores: {vencedor} e {oponente}, trocados por "@login".
-
 export type Band = "apertada" | "clara" | "massacre";
 type Three = [string, string, string];
 
@@ -116,10 +113,8 @@ export const STAT_LABEL: Record<StatKey, string> = {
   sinergia: "sinergia", versatilidade: "versatilidade", carisma: "carisma",
 };
 
-/** Rodada empatada (diferença menor que 1). */
 export const DRAW_NARRATION = "Empate em {stat}: ninguém perde ponto nesta rodada";
 
-/** Frase de consolo do veredito. {oponente} é quem perdeu a batalha. */
 export const CONSOLATION: string[] = [
   "{oponente} guarda a carta para a revanche",
   "{oponente} sai com lições anotadas para a próxima",

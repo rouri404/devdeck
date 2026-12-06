@@ -1,3 +1,5 @@
+import { HomeClient } from "@/components/home/HomeClient";
+
 export default function Home() {
-  return <main>devdeck: em construção</main>;
+  return <HomeClient />;
 }

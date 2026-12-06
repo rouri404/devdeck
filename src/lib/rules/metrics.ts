@@ -1,6 +1,5 @@
 import type { GithubSnapshot } from "@/lib/types";
 
-/** Métricas de entrada de §4.1. L vem do Codex e entra à parte. */
 export interface Metrics {
   S: number;
   R: number;
@@ -16,12 +15,10 @@ export interface Metrics {
 
 const DAY = 86_400_000;
 
-/** Data UTC (YYYY-MM-DD) que fica `daysBack` dias antes de `now`. */
 function utcDate(now: Date, daysBack = 0): string {
   return new Date(now.getTime() - daysBack * DAY).toISOString().slice(0, 10);
 }
 
-/** Anos completos entre a criação da conta e `now`, em UTC. */
 function fullYears(createdAt: string, now: Date): number {
   const c = new Date(createdAt);
   let y = now.getUTCFullYear() - c.getUTCFullYear();

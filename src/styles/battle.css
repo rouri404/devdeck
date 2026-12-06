@@ -1,0 +1,17 @@
+/* batalha */
+.b-main { padding-top: 48px; padding-bottom: 96px; }
+.b-head h1 { font-size: 56px; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.b-head h1 span { color: var(--text-3); }
+.b-head .lead { margin-top: 16px; max-width: 640px; }
+.b-loading { min-height: 480px; display: grid; place-items: center; }
+.b-actions { margin-top: 32px; }
+.challenge { display: grid; gap: 12px; }
+.challenge-label { font-size: 15px; color: var(--text-2); }
+.problem .challenge { margin-top: 24px; max-width: 560px; }
+.u-side .challenge { margin-top: 8px; }
+.mini .c-avatar { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; }
+@media (max-width: 720px) {
+  .b-main { padding-top: 32px; }
+  .b-head h1 { font-size: 36px; }
+  .b-head h1 span { display: block; font-size: 20px; }
+}

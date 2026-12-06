@@ -42,18 +42,5 @@ yarn-error.log*
 next-env.d.ts
 
 # devdeck
-.taste-skill/
-.superpowers/
 tests/recordings/
 
-# fotos de pesquisa do mockup, sem uso na página
-mockup/assets/dmm-29263ab-jacquardwebstuhl.jpg
-
-# fotos de pesquisa do mockup, sem uso na página
-mockup/assets/hollerith-census-machine-at-chm-by-tomwsulcer.jpg
-
-# fotos de pesquisa do mockup, sem uso na página
-mockup/assets/ibm-card-punch-029.jpg
-
-# fotos de pesquisa do mockup, sem uso na página
-mockup/assets/ibm-punch-card.png

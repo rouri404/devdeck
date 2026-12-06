@@ -2,7 +2,6 @@ import type { Stats } from "@/lib/types";
 import type { Metrics } from "./metrics";
 import { normLin, normLog } from "./normalize";
 
-/** §4.2: os seis stats de 0 a 99. */
 export function computeStats(m: Metrics, L: number): Stats {
   return {
     poder: normLog(m.S, 10000),
@@ -14,9 +13,8 @@ export function computeStats(m: Metrics, L: number): Stats {
   };
 }
 
-/** §4.2: nota geral ponderada. */
 export function computeOvr(s: Stats): number {
-  // pesos em centésimos para a soma ser inteira e o arredondamento de .5 ser exato
+  // Pesos em centésimos para o arredondamento de .5 ser exato.
   return Math.round(
     (25 * s.poder + 20 * s.constancia + 20 * s.velocidade + 15 * s.sinergia + 10 * s.versatilidade + 10 * s.carisma) / 100,
   );

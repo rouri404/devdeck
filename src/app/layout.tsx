@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ScrollState } from "@/components/layout/ScrollState";
+import { Sprite } from "@/components/ui/Sprite";
+import "@/styles/base.css";
+import "@/styles/hero.css";
+import "@/styles/card.css";
+import "@/styles/home.css";
+import "@/styles/responsive.css";
+import "@/styles/card-page.css";
+import "@/styles/battle.css";
+import "@/styles/readme.css";
+import "@/styles/doc.css";
 
 export const metadata: Metadata = {
-  title: "devdeck",
-  description: "Seu GitHub vira uma carta colecionável",
+  title: "devdeck: seu GitHub vira uma carta colecionável",
+  description: "Cartas colecionáveis geradas a partir de perfis públicos do GitHub, com stats, raridade, batalhas e carta para o README",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <head>
+        <link rel="preload" href="/assets/fonts/pilcrow-rounded-500.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
+      <body>
+        <Sprite />
+        <ScrollState />
+        {children}
+      </body>
     </html>
   );
 }

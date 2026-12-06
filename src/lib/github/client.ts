@@ -14,7 +14,6 @@ export interface GithubClientOptions {
   token: string;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
-  /** Chamado com o rateLimit de cada consulta (custo e saldo). */
   onRateLimit?: (r: RateLimitInfo) => void;
 }
 
@@ -61,7 +60,7 @@ export function createGithubClient(opts: GithubClientOptions): GithubClient {
         reset > 0 ? new Date(reset * 1000).toISOString() : retryAfter > 0 ? new Date(Date.now() + retryAfter * 1000).toISOString() : undefined;
 
       if (res.status === 403 || res.status === 429) {
-        // limite primário esgotado, ou espera longa demais: não adianta repetir agora
+        // Limite esgotado ou espera longa demais: não adianta repetir agora.
         if (res.headers.get("x-ratelimit-remaining") === "0" || retryAfter * 1000 > MAX_RETRY_WAIT_MS) {
           throw new GithubError("RATE_LIMITED", "Limite de consultas do GitHub esgotado", resetAt);
         }

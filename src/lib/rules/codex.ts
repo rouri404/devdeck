@@ -12,7 +12,6 @@ export interface CatalogEntry {
 export const CATALOG = catalogData as CatalogEntry[];
 const byName = new Map(CATALOG.map((c) => [c.linguistName, c]));
 
-/** §4.5: conta se for a linguagem primária ou tiver pelo menos 20% dos bytes. */
 export function repoCountsFor(repo: SnapshotRepo, language: string): boolean {
   if (repo.primaryLanguage === language) return true;
   const total = repo.languages.reduce((sum, l) => sum + l.bytes, 0);
@@ -21,7 +20,6 @@ export function repoCountsFor(repo: SnapshotRepo, language: string): boolean {
   return bytes / total >= 0.2;
 }
 
-/** nível = min(6, floor(log2(n)) + 1) */
 export function speciesLevel(n: number): Level {
   return Math.min(6, Math.floor(Math.log2(n)) + 1) as Level;
 }

@@ -1,12 +1,9 @@
-// Tipos do docs/SPEC.md §7.2, com os complementos do plano da Fase 0.
-
 export type ElementType =
   | "metal" | "corporativo" | "mobile" | "web" | "script" | "dados" | "lambda" | "neutro";
 
 export type StatKey =
   | "poder" | "constancia" | "velocidade" | "sinergia" | "versatilidade" | "carisma";
 
-/** Ordem das rodadas da batalha (§4.7). */
 export const STAT_ORDER: readonly StatKey[] = [
   "poder", "constancia", "velocidade", "sinergia", "versatilidade", "carisma",
 ];
@@ -31,7 +28,6 @@ export interface SnapshotRepo {
   languages: Array<{ name: string; color: string | null; bytes: number }>;
 }
 
-/** O que veio do GitHub, normalizado. schemaVersion versiona este formato. */
 export interface GithubSnapshot {
   schemaVersion: 1;
   fetchedAt: string;
@@ -46,7 +42,6 @@ export interface GithubSnapshot {
   repos: SnapshotRepo[];
   lastYear: ContributionTotals & { calendar: Array<{ date: string; count: number }> };
   currentYear: ContributionTotals;
-  /** Anos com contribuição, vindos da API. A Q2 depende deles. */
   contributionYears: number[];
 }
 
@@ -58,7 +53,6 @@ export interface HistorySnapshot {
 export type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface CodexEntry {
-  /** Número no catálogo. null = espécie não catalogada (#???). */
   id: number | null;
   name: string;
   color: string | null;
@@ -70,7 +64,6 @@ export interface CodexEntry {
   firstSeen: string;
 }
 
-/** Fase 2. Sempre [] na Fase 0. */
 export type Badge = { id: string };
 
 export type Stats = Record<StatKey, number>;
@@ -113,6 +106,5 @@ export interface BattleResult {
   score: { a: number; b: number };
   winner: "a" | "b" | "empate";
   decidedBy: "rodadas" | "soma" | "xp" | "empate-tecnico";
-  /** Frase final, incluindo a da batalha espelho. */
   verdict: string;
 }
