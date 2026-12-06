@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { memoryKv, upstashKv } from "@/lib/store/kv";
+import { memoryKv, prefixedKv, redisEnv, upstashKv } from "@/lib/store/kv";
 
 describe("memoryKv", () => {
   test("guarda, expira e conta", async () => {
@@ -80,5 +80,39 @@ describe("upstashKv", () => {
   test("erro do Upstash vira exceção", async () => {
     const fake = (async () => new Response(JSON.stringify([{ error: "WRONGTYPE" }]))) as unknown as typeof fetch;
     await expect(upstashKv("http://srh", "t", fake).get("k")).rejects.toThrow("WRONGTYPE");
+  });
+});
+
+describe("redisEnv", () => {
+  test("aceita os nomes do Upstash e os que o marketplace da Vercel cria", () => {
+    expect(redisEnv({ UPSTASH_REDIS_REST_URL: "u1", UPSTASH_REDIS_REST_TOKEN: "t1" })).toEqual({ url: "u1", token: "t1" });
+    expect(redisEnv({ KV_REST_API_URL: "u2", KV_REST_API_TOKEN: "t2" })).toEqual({ url: "u2", token: "t2" });
+    expect(redisEnv({ KV_REST_API_URL: "u2" })).toBeNull();
+    expect(redisEnv({ UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "" })).toBeNull();
+  });
+});
+
+describe("prefixedKv", () => {
+  test("põe o prefixo em toda chave e não enxerga as de fora", async () => {
+    const base = memoryKv();
+    await base.set("snap:ana", "de-outro-projeto");
+    const s = prefixedKv(base, "devdeck:");
+    expect(await s.get("snap:ana")).toBeNull();
+    await s.set("snap:ana", "nosso", 60);
+    expect(await base.get("devdeck:snap:ana")).toBe("nosso");
+    expect(await base.get("snap:ana")).toBe("de-outro-projeto");
+    expect(await s.setnx("lock:x", "1", 30)).toBe(true);
+    expect(await base.get("devdeck:lock:x")).toBe("1");
+    await s.del("lock:x");
+    expect(await s.incr("q", 60)).toBe(1);
+    await s.lpush("l", "a", 5);
+    expect(await s.lrange("l", 5)).toEqual(["a"]);
+    await s.hincrby("h", "v", 2);
+    expect(await s.hgetall("h")).toEqual({ v: "2" });
+    expect(await base.hgetall("devdeck:h")).toEqual({ v: "2" });
+  });
+
+  test("redisEnv lê o prefixo opcional", () => {
+    expect(redisEnv({ KV_REST_API_URL: "u", KV_REST_API_TOKEN: "t", REDIS_PREFIX: "devdeck:" })).toEqual({ url: "u", token: "t", prefix: "devdeck:" });
   });
 });

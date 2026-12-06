@@ -20,8 +20,13 @@ services:
     environment:
       UPSTASH_REDIS_REST_URL: http://srh
       UPSTASH_REDIS_REST_TOKEN: devdeck-local
+      DATABASE_URL: postgres://devdeck:devdeck@postgres:5432/devdeck
+    command: ["sh", "-c", "pnpm -s db:migrate && pnpm dev --hostname 0.0.0.0"]
     depends_on:
-      - srh
+      srh:
+        condition: service_started
+      postgres:
+        condition: service_healthy
 
   web:
     build:
@@ -37,8 +42,25 @@ services:
     environment:
       UPSTASH_REDIS_REST_URL: http://srh
       UPSTASH_REDIS_REST_TOKEN: devdeck-local
+      DATABASE_URL: postgres://devdeck:devdeck@postgres:5432/devdeck
     depends_on:
-      - srh
+      srh:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    profiles: ["prod"]
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    image: devdeck-cli:latest
+    entrypoint: ["pnpm", "-s", "db:migrate"]
+    environment:
+      DATABASE_URL: postgres://devdeck:devdeck@postgres:5432/devdeck
+    depends_on:
+      postgres:
+        condition: service_healthy
     profiles: ["prod"]
 
   card:
@@ -69,5 +91,28 @@ services:
     depends_on:
       - redis
 
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: devdeck
+      POSTGRES_PASSWORD: devdeck
+      POSTGRES_DB: devdeck
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./db/init-test-db.sql
+        target: /docker-entrypoint-initdb.d/init-test-db.sql
+        read_only: true
+        bind:
+          selinux: z
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "devdeck"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
 volumes:
   redis-data:
+  postgres-data:

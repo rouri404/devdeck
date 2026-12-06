@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { memoryKv, type Kv } from "@/lib/store/kv";
 import { sharedHistory, sharedSnapshot } from "@/lib/card/shared-cache";
+import { memoryCardArchive } from "@/lib/card/archive";
 import type { SnapshotResult } from "@/lib/card/service";
 import type { GithubSnapshot, HistorySnapshot } from "@/lib/types";
 
@@ -123,5 +124,54 @@ describe("sharedHistory", () => {
     await sharedHistory(store, "ana", [2025], fetch);
     await sharedHistory(store, "ana", [2025], fetch);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("arquivo no banco atrás do Redis", () => {
+  test("Redis perdeu a carta, mas o banco tem ela fresca: não chama o GitHub e repõe o Redis", async () => {
+    const { store, now } = setup();
+    const archive = memoryCardArchive();
+    await archive.putSnapshot("ana", { ok: true, snapshot: snap(now().toISOString()) });
+    const fetch = vi.fn(async (): Promise<SnapshotResult> => ({ ok: false, code: "NO_TOKEN" }));
+    const r = await sharedSnapshot(store, "ana", now(), fetch, { archive });
+    expect(r.ok).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await store.get("snap:ana")).not.toBeNull();
+  });
+
+  test("GitHub limitou e o Redis está vazio: serve a carta velha do banco", async () => {
+    const { store, now } = setup();
+    const archive = memoryCardArchive();
+    await archive.putSnapshot("ana", { ok: true, snapshot: snap("2026-11-01T00:00:00.000Z") });
+    const fail = vi.fn(async (): Promise<SnapshotResult> => ({ ok: false, code: "RATE_LIMITED", resetAt: "x" }));
+    const r = await sharedSnapshot(store, "ana", now(), fail, { archive });
+    expect(fail).toHaveBeenCalledTimes(1);
+    expect(r.ok && r.snapshot.fetchedAt).toBe("2026-11-01T00:00:00.000Z");
+  });
+
+  test("carta nova vai para o banco também", async () => {
+    const { store, now } = setup();
+    const archive = memoryCardArchive();
+    await sharedSnapshot(store, "Ana", now(), async () => ({ ok: true, snapshot: snap(now().toISOString()) }), { archive });
+    expect((await archive.snapshot("ana"))?.snapshot.fetchedAt).toBe(now().toISOString());
+  });
+
+  test("banco fora do ar não derruba a busca", async () => {
+    const { store, now } = setup();
+    const broken = { snapshot: async () => { throw new Error("x"); }, putSnapshot: async () => { throw new Error("x"); }, history: async () => { throw new Error("x"); }, putHistory: async () => { throw new Error("x"); } };
+    const r = await sharedSnapshot(store, "ana", now(), async () => ({ ok: true, snapshot: snap(now().toISOString()) }), { archive: broken });
+    expect(r.ok).toBe(true);
+    const h = await sharedHistory(store, "ana", [2024], async () => ({ years: [] }) as unknown as HistorySnapshot, broken);
+    expect(h).not.toBeNull();
+  });
+
+  test("histórico volta do banco quando o Redis perdeu, sem chamar o GitHub", async () => {
+    const { store } = setup();
+    const archive = memoryCardArchive();
+    const h = { years: [{ year: 2024 }] } as unknown as HistorySnapshot;
+    await archive.putHistory("ana", "2024,2025", h);
+    const fetch = vi.fn(async () => null);
+    expect(await sharedHistory(store, "ana", [2025, 2024], fetch, archive)).toEqual(h);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

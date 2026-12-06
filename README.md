@@ -85,7 +85,7 @@ echo "GITHUB_TOKEN=$(gh auth token)" >> .env   # ou cole o seu token
 docker compose up -d                           # http://localhost:3000
 ```
 
-O compose sobe o app em modo de desenvolvimento, com o código montado do host, mais um Redis e uma ponte HTTP compatível com o Upstash. Para a imagem de produção, use `docker compose up -d web` (as duas usam a porta 3000, então uma de cada vez).
+O compose sobe o app em modo de desenvolvimento, com o código montado do host, mais um Postgres, um Redis e uma ponte HTTP compatível com o Upstash. O esquema do banco é aplicado sozinho antes do app subir. Para a imagem de produção, use `docker compose up -d web` (as duas usam a porta 3000, então uma de cada vez).
 
 ### Variáveis
 
@@ -96,7 +96,8 @@ O compose sobe o app em modo de desenvolvimento, com o código montado do host, 
 | `AUTH_SECRET` | Assina o cookie de sessão. Gere com `openssl rand -base64 32` |
 | `APP_URL` | URL pública do app, usada no callback em produção |
 | `DEV_LOGIN` | Com `1`, fora de produção, `/auth/dev?login=x` entra como qualquer usuário |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Cache e duelos. Sem eles, tudo fica na memória do servidor |
+| `DATABASE_URL` | Postgres com duelos, usuários e a última carta de cada dev. Sem ele, duelos ficam na memória do servidor |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Cache, locks e cota de duelos. Na Vercel também vale `KV_REST_API_URL` e `KV_REST_API_TOKEN`. Sem eles, o cache fica na memória |
 
 O login não pede nenhuma permissão e o token do usuário não é guardado.
 
@@ -115,6 +116,14 @@ pnpm card torvalds --json    # o modelo completo
 docker compose run --rm card torvalds
 ```
 
+## Publicar na Vercel
+
+O projeto já vem pronto para o plano Hobby: `vercel.json` com a região de São Paulo e a migração do banco antes de cada build. Instale **Neon** e **Upstash Redis** pelo marketplace da Vercel, adicione as variáveis do GitHub e faça o deploy. O passo a passo e o motivo de cada camada de cache estão em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+```
+CDN da Vercel → cache do Next (use cache: remote) → Upstash Redis → Neon Postgres → GitHub
+```
+
 ## API
 
 | Rota | Retorna |
@@ -130,6 +139,7 @@ Erros seguem o formato `{ "error": { "code", "message" } }`, com `Retry-After` q
 ```bash
 pnpm test        # Vitest: regras, cliente do GitHub, cache, duelos
 pnpm e2e         # Playwright no computador e no celular, com o app rodando
+TEST_DATABASE_URL=postgres://devdeck:devdeck@127.0.0.1:54329/devdeck_test pnpm test   # inclui os testes no Postgres
 pnpm typecheck
 pnpm lint
 ```
@@ -138,7 +148,9 @@ pnpm lint
 
 - **Next.js 16** com Cache Components, **React 19** e **TypeScript**.
 - **Satori** e **resvg** geram o SVG e o PNG da carta.
+- **CDN da Vercel** guarda a imagem e o JSON da carta por 6 horas, e serve a versão velha por até 7 dias enquanto atualiza.
 - **Redis** via API REST do Upstash guarda as cartas por 6 horas, com um lock por login para que cada perfil seja buscado no GitHub uma vez só, mesmo com pedidos simultâneos.
+- **Postgres** guarda duelos, usuários e a última carta de cada dev, que volta quando o Redis perde a chave ou o GitHub limita as consultas.
 - A arte da carta, a ilha isométrica e o hexágono de stats são SVG gerado no servidor, sempre igual para o mesmo perfil.
 
 ```
@@ -150,7 +162,9 @@ src/
     github/     cliente GraphQL e normalização
     card/       montagem da carta, arte e cache compartilhado
     card-image/ SVG e PNG para o README
-    duel/       desafios, respostas e cartel
+    duel/       desafios, respostas, cartel e o repositório no Postgres
+    store/      cliente do Redis e conexão com o Postgres
+db/             esquema do Postgres
 specs/          requisitos no formato OpenSpec
 design/         logo e mockup original
 e2e/            testes Playwright

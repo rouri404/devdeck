@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { Icon } from "@/components/ui/Sprite";
-import { waitingFor } from "@/lib/duel/service";
-import { kv } from "@/lib/store/kv";
+import { cachedWaiting } from "@/lib/duel/cached";
 
 export async function NavUser({ next = "/battle" }: { next?: string }) {
   const user = await currentUser();
@@ -15,7 +14,7 @@ export async function NavUser({ next = "/battle" }: { next?: string }) {
       </a>
     );
   }
-  const waiting = await waitingFor(kv(), user.login, new Date()).catch(() => 0);
+  const waiting = await cachedWaiting(user.login, new Date()).catch(() => 0);
   return (
     <details className="nav-user">
       <summary aria-label={waiting ? `Conta de @${user.login}, ${waiting} desafio${waiting > 1 ? "s" : ""} esperando resposta` : `Conta de @${user.login}`}>

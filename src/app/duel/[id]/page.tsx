@@ -12,8 +12,7 @@ import { CopyLink } from "@/components/ui/CopyLink";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
-import { getDuel } from "@/lib/duel/service";
-import { kv } from "@/lib/store/kv";
+import { cachedDuel } from "@/lib/duel/cached";
 
 type Params = Promise<{ id: string }>;
 
@@ -53,7 +52,7 @@ async function DuelView({ params }: { params: Params }) {
   const { id } = await params;
   const user = await currentUser();
   await io();
-  const d = await getDuel(kv(), id, new Date());
+  const d = await cachedDuel(id, new Date());
   if (!d) notFound();
   const ch = d.challenger.card;
 

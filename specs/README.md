@@ -17,6 +17,7 @@ DevDeck é um nome provisório (o repositório se chama `pokedev`). O produto ge
 | [privacy-optout](privacy-optout/spec.md) | Opt-out, minimização e uso responsável | v1 |
 | [auth](auth/spec.md) | Login com GitHub e sessão | v1 |
 | [duel](duel/spec.md) | Duelos com mão secreta, treino e cartel | v1 |
+| [deployment](deployment/spec.md) | Vercel, CDN, cache remoto do Next, Redis e Postgres | v1 |
 | [language-codex](language-codex/spec.md) | Espécies de linguagem e níveis | v1 parcial, Fase 2 completo |
 | [evolution](evolution/spec.md) | XP, estágios e linha do tempo | v1 parcial, Fase 2 completo |
 | [achievements](achievements/spec.md) | Conquistas (badges) | Fase 2 |

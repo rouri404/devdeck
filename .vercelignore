@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+/node_modules
+/.next
+.git
+.superpowers
+.taste-skill
+e2e/.results
+test-results
+playwright-report
+docs/media
+/design
+/cache
+/tsconfig.tsbuildinfo

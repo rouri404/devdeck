@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { apiError } from "@/lib/api/errors";
 import { loadCard } from "@/lib/card/data";
 import { battle } from "@/lib/rules/battle";
+import { tags } from "@/lib/cache/tags";
+import { cdnHeaders, POLICY } from "@/lib/http/cdn";
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
@@ -17,5 +19,5 @@ export async function GET(req: NextRequest) {
     }
   }
   if (!a.ok || !b.ok) throw new Error("inalcançável");
-  return NextResponse.json(battle(a.card, b.card), { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" } });
+  return NextResponse.json(battle(a.card, b.card), { headers: cdnHeaders(POLICY.api, [tags.card(a.login), tags.card(b.login)]) });
 }

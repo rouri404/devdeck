@@ -1,4 +1,5 @@
 import type { Kv } from "@/lib/store/kv";
+import type { CardArchive } from "@/lib/card/archive";
 import type { SnapshotResult } from "@/lib/card/service";
 import type { HistorySnapshot } from "@/lib/types";
 
@@ -8,10 +9,12 @@ const SNAPSHOT_TTL = 7 * 24 * HOUR;
 const NEGATIVE_TTL = HOUR;
 const HISTORY_TTL = 30 * 24 * HOUR;
 
+const yearsKey = (years: number[]) => [...years].sort().join(",");
+
 const key = {
   snap: (login: string) => `snap:${login.toLowerCase()}`,
   neg: (login: string) => `neg:${login.toLowerCase()}`,
-  hist: (login: string, years: number[]) => `hist:${login.toLowerCase()}:${[...years].sort().join(",")}`,
+  hist: (login: string, years: number[]) => `hist:${login.toLowerCase()}:${yearsKey(years)}`,
 };
 
 async function safe<T>(run: () => Promise<T>): Promise<T | null> {
@@ -26,7 +29,7 @@ const LOCK_TTL = 30;
 const WAIT_STEP_MS = 250;
 const WAIT_STEPS = 20;
 
-type Options = { sleep?: (ms: number) => Promise<void> };
+type Options = { sleep?: (ms: number) => Promise<void>; archive?: CardArchive };
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const inflight = new WeakMap<Kv, Map<string, Promise<SnapshotResult>>>();
 
@@ -36,7 +39,7 @@ export function sharedSnapshot(store: Kv, login: string, now: Date, fetch: () =>
   inflight.set(store, running);
   const pending = running.get(id);
   if (pending) return pending;
-  const p = resolveSnapshot(store, id, now, fetch, opts.sleep ?? defaultSleep).finally(() => running.delete(id));
+  const p = resolveSnapshot(store, id, now, fetch, opts.sleep ?? defaultSleep, opts.archive).finally(() => running.delete(id));
   running.set(id, p);
   return p;
 }
@@ -57,6 +60,7 @@ async function resolveSnapshot(
   now: Date,
   fetch: () => Promise<SnapshotResult>,
   sleep: (ms: number) => Promise<void>,
+  archive?: CardArchive,
 ): Promise<SnapshotResult> {
   const first = await readCached(store, login, now);
   if (first.hit) return first.hit;
@@ -74,9 +78,19 @@ async function resolveSnapshot(
   }
 
   try {
+    const archived = archive ? await safe(() => archive.snapshot(login)) : null;
+    if (archived && now.getTime() - Date.parse(archived.snapshot.fetchedAt) < FRESH_MS) {
+      await safe(() => store.set(key.snap(login), JSON.stringify(archived), SNAPSHOT_TTL));
+      return archived;
+    }
+    if (archived && (!kept || archived.snapshot.fetchedAt > kept.snapshot.fetchedAt)) kept = archived;
+
     const fresh = await fetch();
     if (fresh.ok) {
-      await safe(() => store.set(key.snap(login), JSON.stringify(fresh), SNAPSHOT_TTL));
+      await Promise.all([
+        safe(() => store.set(key.snap(login), JSON.stringify(fresh), SNAPSHOT_TTL)),
+        archive ? safe(() => archive.putSnapshot(login, fresh)) : null,
+      ]);
       return fresh;
     }
     if (fresh.code === "USER_NOT_FOUND" || fresh.code === "ORG_NOT_SUPPORTED") {
@@ -94,10 +108,17 @@ export async function sharedHistory(
   login: string,
   years: number[],
   fetch: () => Promise<HistorySnapshot | null>,
+  archive?: CardArchive,
 ): Promise<HistorySnapshot | null> {
   const raw = await safe(() => store.get(key.hist(login, years)));
   if (raw) return JSON.parse(raw) as HistorySnapshot;
-  const h = await fetch();
-  if (h) await safe(() => store.set(key.hist(login, years), JSON.stringify(h), HISTORY_TTL));
+  const id = login.toLowerCase(), ys = yearsKey(years);
+  const archived = archive ? await safe(() => archive.history(id, ys)) : null;
+  const h = archived ?? (await fetch());
+  if (!h) return null;
+  await Promise.all([
+    safe(() => store.set(key.hist(login, years), JSON.stringify(h), HISTORY_TTL)),
+    archive && !archived ? safe(() => archive.putHistory(id, ys, h)) : null,
+  ]);
   return h;
 }

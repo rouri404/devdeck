@@ -1,8 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { exchangeCode, oauthConfig } from "@/lib/auth/github-oauth";
 import { appOrigin, callbackUrl, setSession, STATE_COOKIE } from "@/lib/auth/cookies";
 import { safeReturnTo } from "@/lib/auth/session";
+import { db } from "@/lib/store/db";
+import { saveUser } from "@/lib/users/repo";
 
 const sameText = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -24,6 +26,8 @@ export async function GET(req: NextRequest) {
     const res = NextResponse.redirect(new URL(next, appOrigin(req)), 303);
     res.cookies.delete({ name: STATE_COOKIE, path: "/auth" });
     setSession(res, req, user, cfg.secret);
+    const pool = db();
+    if (pool) after(() => saveUser(pool, user, new Date()).catch(() => {}));
     return res;
   } catch {
     return fail("falhou");

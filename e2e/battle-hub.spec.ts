@@ -148,6 +148,9 @@ test.describe("conhecer o oponente", () => {
   });
 
   test("rivais recentes preenchem o campo", async ({ page }) => {
+    await newDuel(page, U.d, ["poder", "carisma", "sinergia"], "Treino");
+    await expect(page).toHaveURL(/\/duel\//);
+    await page.goto("/battle");
     const chip = page.locator(".rival-chip").first();
     await expect(chip).toBeVisible();
     await chip.click();

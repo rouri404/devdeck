@@ -1,10 +1,12 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { tags } from "@/lib/cache/tags";
 import { currentUser } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
 import { acceptDuel, createDuel, type DuelError } from "@/lib/duel/service";
-import { kv } from "@/lib/store/kv";
+import { duelDeps } from "@/lib/duel/deps";
 import { normalizeLogin } from "@/lib/github/login";
 
 export type DuelFormState = { error: string | null };
@@ -17,7 +19,6 @@ const ERRORS: Record<DuelError, string> = {
   NOT_PENDING: "Esse duelo já foi jogado",
   EXPIRED: "Esse desafio expirou depois de 7 dias sem resposta",
   NOT_OPPONENT: "Só o dev desafiado pode responder este duelo",
-  BUSY: "O duelo está sendo resolvido agora. Recarregue a página",
 };
 
 const CARD_ERRORS: Record<string, (l: string) => string> = {
@@ -37,8 +38,10 @@ export async function createDuelAction(_: DuelFormState, form: FormData): Promis
   const [me, them] = await Promise.all([loadCard(user.login), loadCard(opponentLogin)]);
   if (!me.ok) return { error: cardError(me.code, me.login) };
   if (!them.ok) return { error: cardError(them.code, them.login) };
-  const r = await createDuel(kv(), { challenger: me.card, hand: handOf(form), mode, opponentLogin: them.card.login, opponent: them.card, now: new Date() });
+  const r = await createDuel(duelDeps(), { challenger: me.card, hand: handOf(form), mode, opponentLogin: them.card.login, opponent: them.card, now: new Date() });
   if (!r.ok) return { error: ERRORS[r.error] };
+  updateTag(tags.duels(me.card.login));
+  if (mode === "desafio") updateTag(tags.duels(them.card.login));
   redirect(`/duel/${r.duel.id}`);
 }
 
@@ -48,7 +51,10 @@ export async function acceptDuelAction(_: DuelFormState, form: FormData): Promis
   const id = String(form.get("id") ?? "");
   const me = await loadCard(user.login);
   if (!me.ok) return { error: cardError(me.code, me.login) };
-  const r = await acceptDuel(kv(), { id, viewer: user.login, card: me.card, hand: handOf(form), now: new Date() });
+  const r = await acceptDuel(duelDeps(), { id, viewer: user.login, card: me.card, hand: handOf(form), now: new Date() });
   if (!r.ok) return { error: ERRORS[r.error] };
+  updateTag(tags.duel(id));
+  updateTag(tags.duels(r.duel.challenger.card.login));
+  updateTag(tags.duels(me.card.login));
   redirect(`/duel/${id}`);
 }

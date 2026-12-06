@@ -386,9 +386,9 @@ O card mostra até 3 conquistas, ordenadas por nível (Ouro > Prata > Bronze) e 
 | Renderização de imagem | **Satori** (JSX → SVG) e **resvg** (SVG → PNG), via `next/og` ou diretamente | A mesma fonte de verdade (componente JSX) gera SVG e PNG, sem navegador headless, que seria pesado e caro |
 | Cliente GitHub | **`@octokit/graphql`** | A API GraphQL traz perfil, repositórios, linguagens e contribuições em 1 ou 2 chamadas. Na REST seriam dezenas |
 | Cache e rate limit próprio | **Upstash Redis** (serverless, cobrança por uso) e `@upstash/ratelimit` | Funciona sem conexão persistente; tem plano gratuito |
-| Banco relacional | **Nenhum na v1.** Postgres serverless (ex.: Neon) na Fase 3 | Na v1 tudo é derivável do GitHub e cabe em cache com TTL |
+| Banco relacional | **Neon Postgres** pelo marketplace da Vercel, driver `pg` com `attachDatabasePool` | Duelos e usuários precisam de uma fonte de verdade, e a última carta de cada dev fica como reserva quando o Redis perde a chave ou o GitHub limita. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Autenticação | **Auth.js** com provedor GitHub, sem escopos extras | Usada apenas para provar a posse da conta no opt-out (v1) e para contas na Fase 3 |
-| Hospedagem | **Vercel** (CDN e funções) | Deploy com `git push`, CDN embutida, plano gratuito para projeto pessoal (P-02) |
+| Hospedagem | **Vercel** (CDN, Fluid compute em `gru1` e Runtime Cache) | Deploy com `git push`, CDN com tags para purgar, plano gratuito para projeto pessoal (P-02) |
 | Testes | **Vitest**, **Playwright** (E2E) e `pixelmatch` (imagens) | — |
 
 **Alternativas consideradas:**
@@ -432,7 +432,9 @@ flowchart LR
   ACT[GitHub Action<br/>agendada] --> CDN
   CDN -->|miss| RH[Route handlers<br/>Next.js]
   RH --> SVC[CardService]
+  SVC <--> NC[Cache do Next<br/>use cache: remote]
   SVC <--> R[(Upstash Redis)]
+  SVC <--> PG[(Neon Postgres)]
   SVC -->|miss ou stale| GH[GitHub GraphQL API]
   SVC --> RULES[Motor de regras<br/>funções puras]
   RULES --> REN[Renderer<br/>Satori → resvg]

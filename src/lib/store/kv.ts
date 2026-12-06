@@ -119,10 +119,33 @@ export function upstashKv(url: string, token: string, fetcher: Fetch = fetch): K
 
 let shared: Kv | null = null;
 
+type Env = Record<string, string | undefined>;
+
+export function redisEnv(env: Env): { url: string; token: string; prefix?: string } | null {
+  const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
+  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
+  if (!url || !token) return null;
+  return env.REDIS_PREFIX ? { url, token, prefix: env.REDIS_PREFIX } : { url, token };
+}
+
+export function prefixedKv(inner: Kv, prefix: string): Kv {
+  const k = (key: string) => prefix + key;
+  return {
+    get: (key) => inner.get(k(key)),
+    set: (key, value, ttl) => inner.set(k(key), value, ttl),
+    setnx: (key, value, ttl) => inner.setnx(k(key), value, ttl),
+    del: (key) => inner.del(k(key)),
+    lpush: (key, value, keep) => inner.lpush(k(key), value, keep),
+    lrange: (key, count) => inner.lrange(k(key), count),
+    hincrby: (key, field, by) => inner.hincrby(k(key), field, by),
+    hgetall: (key) => inner.hgetall(k(key)),
+    incr: (key, ttl) => inner.incr(k(key), ttl),
+  };
+}
+
 export function kv(): Kv {
   if (shared) return shared;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  shared = url && token ? upstashKv(url, token) : memoryKv();
+  const r = redisEnv(process.env);
+  shared = !r ? memoryKv() : r.prefix ? prefixedKv(upstashKv(r.url, r.token), r.prefix) : upstashKv(r.url, r.token);
   return shared;
 }

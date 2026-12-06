@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { memoryKv, type Kv } from "@/lib/store/kv";
-import { acceptDuel, createDuel, DAILY_QUOTA, duelExists, getDuel, getRecord, listDuels, waitingFor } from "@/lib/duel/service";
+import { memoryKv } from "@/lib/store/kv";
+import { memoryDuelRepo } from "@/lib/duel/repo";
+import { acceptDuel, createDuel, DAILY_QUOTA, duelExists, getDuel, getRecord, listDuels, waitingFor, type DuelDeps } from "@/lib/duel/service";
 import type { Hand } from "@/lib/rules/duel";
 import { DECK } from "../helpers/card";
 
@@ -8,8 +9,8 @@ const now = new Date("2026-12-06T12:00:00Z");
 const carla = DECK[0];
 const bruno = DECK[1];
 const hand: Hand = ["velocidade", "sinergia", "carisma"];
-let store: Kv;
-beforeEach(() => { store = memoryKv(() => now.getTime()); });
+let store: DuelDeps;
+beforeEach(() => { store = { repo: memoryDuelRepo(), kv: memoryKv(() => now.getTime()) }; });
 
 describe("createDuel", () => {
   test("desafio fica pendente e aparece na lista dos dois", async () => {
@@ -32,6 +33,15 @@ describe("createDuel", () => {
     expect(await createDuel(store, { challenger: carla, hand, mode: "desafio", opponentLogin: "CARLA-meetup", now })).toEqual({ ok: false, error: "SELF" });
     for (let i = 0; i < DAILY_QUOTA; i++) await createDuel(store, { challenger: carla, hand, mode: "desafio", opponentLogin: "bruno-oss", now });
     expect(await createDuel(store, { challenger: carla, hand, mode: "desafio", opponentLogin: "bruno-oss", now })).toEqual({ ok: false, error: "QUOTA" });
+  });
+});
+
+describe("Redis fora do ar", () => {
+  test("a cota fica liberada e o duelo é criado mesmo assim", async () => {
+    const broken = { ...memoryKv(), incr: async () => { throw new Error("redis fora"); }, set: async () => { throw new Error("redis fora"); } };
+    const r = await createDuel({ repo: store.repo, kv: broken }, { challenger: carla, hand, mode: "desafio", opponentLogin: "bruno-oss", now, id: "r3d1s0" });
+    expect(r.ok).toBe(true);
+    expect(await getDuel(store, "r3d1s0", now)).not.toBeNull();
   });
 });
 
@@ -60,6 +70,17 @@ describe("acceptDuel", () => {
     expect(await acceptDuel(store, { id: "duelo2", viewer: "bruno-oss", card: bruno, hand, now: later })).toEqual({ ok: false, error: "EXPIRED" });
   });
 
+  test("duas respostas ao mesmo tempo: só uma vale", async () => {
+    await open();
+    const a = acceptDuel(store, { id: "duelo1", viewer: "bruno-oss", card: bruno, hand, now });
+    const b = acceptDuel(store, { id: "duelo1", viewer: "bruno-oss", card: bruno, hand: ["poder", "constancia", "velocidade"], now });
+    const rs = await Promise.all([a, b]);
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    expect(rs.find((r) => !r.ok)).toEqual({ ok: false, error: "NOT_PENDING" });
+    const rec = await getRecord(store, "bruno-oss");
+    expect(rec.v + rec.d + rec.e).toBe(1);
+  });
+
   test("id desconhecido ou malformado", async () => {
     expect(await acceptDuel(store, { id: "nao-existe", viewer: "bruno-oss", card: bruno, hand, now })).toEqual({ ok: false, error: "NOT_FOUND" });
     expect(await getDuel(store, "../../etc", now)).toBeNull();
@@ -83,5 +104,14 @@ describe("duelExists", () => {
     expect(await duelExists(store, "naoexiste123")).toBe(false);
     expect(await duelExists(store, "../etc")).toBe(false);
     expect(await duelExists(store, "")).toBe(false);
+  });
+
+  test("guarda a resposta no Redis para não consultar o banco a cada visita", async () => {
+    await createDuel(store, { challenger: carla, hand, mode: "desafio", opponentLogin: "bruno-oss", now, id: "e2e2e2" });
+    await duelExists(store, "e2e2e2");
+    await duelExists(store, "naoexiste123");
+    const offline = { ...store, repo: { ...store.repo, get: async () => { throw new Error("banco fora"); } } };
+    expect(await duelExists(offline, "e2e2e2")).toBe(true);
+    expect(await duelExists(offline, "naoexiste123")).toBe(false);
   });
 });

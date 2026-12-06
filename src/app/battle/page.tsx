@@ -9,8 +9,7 @@ import { NewDuelForm } from "@/components/duel/DuelForms";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
-import { getRecord, listDuels } from "@/lib/duel/service";
-import { kv } from "@/lib/store/kv";
+import { cachedDuels, cachedRecord } from "@/lib/duel/cached";
 import { normalizeLogin } from "@/lib/github/login";
 
 export const metadata: Metadata = { title: "Batalhas no devdeck" };
@@ -67,7 +66,7 @@ async function Hub({ searchParams }: { searchParams: Search }) {
 
   await io();
   const now = new Date();
-  const [me, duels, record] = await Promise.all([loadCard(user.login), listDuels(kv(), user.login, now), getRecord(kv(), user.login)]);
+  const [me, duels, record] = await Promise.all([loadCard(user.login), cachedDuels(user.login, now), cachedRecord(user.login)]);
   const mine = (login: string) => login.toLowerCase() === user.login.toLowerCase();
   const waiting = duels.filter((d) => d.status === "pendente" && !mine(d.challenger.card.login));
   const sent = duels.filter((d) => d.status === "pendente" && mine(d.challenger.card.login));
