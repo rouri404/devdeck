@@ -56,7 +56,7 @@ test.describe("painel", () => {
   test("busca com login inválido avisa sem sair da página", async ({ page }) => {
     await page.locator("#dev-search").fill("nao valido!!");
     await page.keyboard.press("Enter");
-    await expect(page.locator("#dev-search-err")).toHaveText("Login do GitHub inválido");
+    await expect(page.locator("#dev-search-err")).toHaveText("Login inválido");
     await expect(page).toHaveURL(/\/me$/);
   });
 

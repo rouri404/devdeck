@@ -456,8 +456,8 @@ export function initHome({ navigate }) {
     e.preventDefault();
     const v = document.getElementById('login').value.trim().replace(/^@/, '').toLowerCase();
     help.classList.remove('is-error');
-    if (!v) { help.textContent = 'Digite um usuário do GitHub.'; help.classList.add('is-error'); return; }
-    if (!/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/.test(v)) { help.textContent = 'Esse não parece um usuário do GitHub. Use letras, números e hífens, sem hífen no começo ou no fim.'; help.classList.add('is-error'); return; }
+    if (!v) { help.textContent = 'Informe um usuário'; help.classList.add('is-error'); return; }
+    if (!/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/.test(v)) { help.textContent = 'Login inválido'; help.classList.add('is-error'); return; }
     help.textContent = `Buscando @${v} no GitHub`;
     genBtn.setAttribute('aria-busy', 'true'); genBtn.textContent = 'Gerando';
     navigate(v);
@@ -583,8 +583,8 @@ export function initHome({ navigate }) {
     const q = []; if (state.theme) q.push('theme=light'); if (state.lang) q.push('lang=en'); if (state.compact) q.push('layout=compact');
     const qs = q.length ? `?${q.join('&')}` : ''; const alt = `Carta devdeck de @${current}`;
     snippet.textContent = state.action
-      ? `![${alt}](./.github/devdeck/card.png)\n\n# .github/workflows/devdeck.yml\non:\n  schedule:\n    - cron: "17 6 * * *"\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  update:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          mkdir -p .github/devdeck\n          curl -fsSL --retry 3 -o .github/devdeck/card.png \\\n            "https://devdeck.example/card/${current}.png${qs}"\n      - run: |\n          git add .github/devdeck/card.png\n          git diff --cached --quiet && exit 0\n          git commit -m "chore: atualiza a carta devdeck"\n          git push`
-      : `![${alt}](https://devdeck.example/card/${current}.svg${qs})`;
+      ? `![${alt}](./.github/devdeck/card.png)\n\n# .github/workflows/devdeck.yml\non:\n  schedule:\n    - cron: "17 6 * * *"\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  update:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          mkdir -p .github/devdeck\n          curl -fsSL --retry 3 -o .github/devdeck/card.png \\\n            "${location.origin}/card/${current}.png${qs}"\n      - run: |\n          git add .github/devdeck/card.png\n          git diff --cached --quiet && exit 0\n          git commit -m "chore: atualiza a carta devdeck"\n          git push`
+      : `![${alt}](${location.origin}/card/${current}.svg${qs})`;
   }
   document.getElementById('bands').addEventListener('click', e => {
     const sw = e.target.closest('.switch'); if (!sw) return;
@@ -594,7 +594,7 @@ export function initHome({ navigate }) {
   document.getElementById('copy').addEventListener('click', async e => {
     const btn = e.currentTarget;
     const label = btn.lastChild, use = btn.querySelector('use');
-    try { await navigator.clipboard.writeText(snippet.textContent); label.textContent = 'Copiado'; use.setAttribute('href', '#i-check'); } catch { label.textContent = 'Selecione e copie'; }
+    try { await navigator.clipboard.writeText(snippet.textContent); label.textContent = 'Copiado'; use.setAttribute('href', '#i-check'); } catch { label.textContent = 'Copie manualmente'; }
     setTimeout(() => { label.textContent = 'Copiar'; use.setAttribute('href', '#i-copy'); }, 2000);
   });
 

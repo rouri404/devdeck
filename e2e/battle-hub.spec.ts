@@ -22,7 +22,7 @@ test.describe("sem login", () => {
     await page.getByLabel("Primeiro dev").fill("nao valido!!");
     await page.getByLabel("Segundo dev").fill("torvalds");
     await page.getByRole("button", { name: "Simular" }).click();
-    await expect(page.getByText("Algum dos dois não parece um usuário do GitHub")).toBeVisible();
+    await expect(page.getByText("Login inválido", { exact: true })).toBeVisible();
   });
 });
 
@@ -93,15 +93,15 @@ test.describe("montar a mão", () => {
     await page.locator("#opponent").fill(U.a);
     await pickHand(page, ["poder", "carisma"]);
     await page.locator(".duel-form button[type=submit]").click();
-    await expect(page.locator(".df-error")).toHaveText("Escolha três stats diferentes para a sua mão");
+    await expect(page.locator(".df-error")).toHaveText("Escolha três stats diferentes");
     await expect(page).toHaveURL(/\/battle$/);
   });
 
   test("oponente inexistente, inválido ou organização", async ({ page }) => {
     await newDuel(page, "este-usuario-nao-existe-devdeck-9x", ["poder", "carisma", "sinergia"]);
-    await expect(page.locator(".duel-form > .df-error")).toContainText("Não encontramos");
+    await expect(page.locator(".duel-form > .df-error")).toContainText("não existe no GitHub");
     await newDuel(page, "nome com espaço", ["poder", "carisma", "sinergia"]);
-    await expect(page.locator(".duel-form > .df-error")).toContainText("não parece um usuário do GitHub");
+    await expect(page.locator(".duel-form > .df-error")).toContainText("login inválido");
     await newDuel(page, "github", ["poder", "carisma", "sinergia"]);
     await expect(page.locator(".duel-form > .df-error")).toContainText("organização");
   });
@@ -139,12 +139,12 @@ test.describe("conhecer o oponente", () => {
   test("o próprio login desativa o envio", async ({ page }) => {
     await page.locator("#opponent").fill(U.a.toUpperCase());
     await expect(page.locator(".duel-form button[type=submit]")).toBeDisabled();
-    await expect(page.locator(".scout-slot")).toContainText("Essa é a sua carta");
+    await expect(page.locator(".scout-slot")).toContainText("Esta é a sua carta");
   });
 
   test("login inválido avisa enquanto digita", async ({ page }) => {
     await page.locator("#opponent").fill("nome com espaço");
-    await expect(page.locator(".scout-slot .df-error")).toContainText("não parece um usuário do GitHub");
+    await expect(page.locator(".scout-slot .df-error")).toContainText("login inválido");
   });
 
   test("rivais recentes preenchem o campo", async ({ page }) => {

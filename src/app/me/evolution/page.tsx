@@ -56,17 +56,17 @@ async function Evolution({ searchParams }: { searchParams: Search }) {
       <section className="me-panel" aria-labelledby="ev-y-h">
         <div className="u-block-head">
           <h2 id="ev-y-h">XP por ano</h2>
-          <span>mais {n(100 * accountYears)} xp pelos anos de conta</span>
+          <span>+{n(100 * accountYears)} xp por {accountYears} {accountYears === 1 ? "ano" : "anos"} de conta</span>
         </div>
         <YearBars rows={rows} year={year} metric="xp" unit="xp" hrefFor={(y) => (y === rows[rows.length - 1].year ? "/me/evolution" : `/me/evolution?year=${y}`)} />
-        {historyMissing && <p className="me-note">Os anos anteriores não carregaram agora, então o XP pode estar abaixo do real</p>}
+        {historyMissing && <p className="me-note">Anos anteriores indisponíveis. O XP pode estar abaixo do real</p>}
       </section>
       <section className="me-panel" aria-labelledby="ev-r-h">
         <div className="u-block-head">
-          <h2 id="ev-r-h">Como o XP é contado</h2>
+          <h2 id="ev-r-h">Cálculo</h2>
         </div>
         <p className="me-rule">
-          Cada ano soma os commits (até 5.000), 5 por PR, 3 por review, 2 por issue e 10 por repositório criado. Cada ano de conta no GitHub vale mais 100
+          Por ano: commits (máximo 5.000) + 5 por PR + 3 por review + 2 por issue + 10 por repositório criado. Mais 100 por ano de conta
         </p>
       </section>
     </>

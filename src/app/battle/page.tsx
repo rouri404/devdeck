@@ -24,8 +24,7 @@ export default function BattleHub({ searchParams }: { searchParams: Search }) {
         <header className="b-head">
           <h1>Batalhas</h1>
           <p className="lead">
-            Monte uma mão com três stats da sua carta, em ordem. O oponente faz o mesmo sem ver a sua. Cada rodada põe um stat contra o outro, e quem
-            escolhe o stat certo contra-ataca
+            Três stats, em ordem. O oponente escolhe sem ver os seus
           </p>
         </header>
         <Suspense fallback={<div className="hub-skel" aria-busy="true" />}>
@@ -77,7 +76,7 @@ async function Hub({ searchParams }: { searchParams: Search }) {
     <>
       <div className="hub-grid">
         <aside className="hub-me">
-          {me.ok ? <MiniCard card={me.card} /> : <p className="dl-empty">Não conseguimos carregar a sua carta agora</p>}
+          {me.ok ? <MiniCard card={me.card} /> : <p className="dl-empty">Carta indisponível</p>}
           <dl className="record" aria-label="Cartel dos desafios">
             <div>
               <dt>vitórias</dt>
@@ -95,13 +94,13 @@ async function Hub({ searchParams }: { searchParams: Search }) {
         </aside>
         <section className="hub-new" aria-labelledby="new-t">
           <h2 id="new-t">Novo duelo</h2>
-          {me.ok ? <NewDuelForm me={{ login: me.card.login, type: me.card.type, stats: me.card.stats }} rival={rival} recent={rivals} /> : <p className="dl-empty">Sem a sua carta não dá para montar a mão</p>}
+          {me.ok ? <NewDuelForm me={{ login: me.card.login, type: me.card.type, stats: me.card.stats }} rival={rival} recent={rivals} /> : <p className="dl-empty">Carta indisponível</p>}
         </section>
       </div>
       <div className="hub-lists">
-        <DuelList title="Esperando você" duels={waiting} me={user.login} empty="Ninguém desafiou você ainda. Mande o link de um duelo para um amigo" />
-        <DuelList title="Esperando o oponente" duels={sent} me={user.login} empty="Nenhum desafio em aberto" />
-        <DuelList title="Últimos duelos" duels={recent} me={user.login} empty="Seus duelos jogados aparecem aqui" />
+        <DuelList title="Recebidos" duels={waiting} me={user.login} empty="Nenhum" />
+        <DuelList title="Enviados" duels={sent} me={user.login} empty="Nenhum" />
+        <DuelList title="Últimos duelos" duels={recent} me={user.login} empty="Nenhum" />
       </div>
     </>
   );
@@ -114,22 +113,21 @@ function LoggedOut({ failed, simInvalid }: { failed?: string | string[]; simInva
       <section className="hub-login">
         <h2>Entre para duelar</h2>
         <p>
-          O login usa só o seu perfil público do GitHub, sem pedir acesso a repositório nenhum. Ele serve para saber qual carta é a sua e guardar o
-          seu cartel
+          Só o perfil público. Nenhum acesso a repositórios
         </p>
-        {failed === "falhou" && <p className="df-error">O GitHub não confirmou o login. Tente de novo</p>}
+        {failed === "falhou" && <p className="df-error">Login não confirmado pelo GitHub</p>}
         {can ? (
           <a className="btn btn-light" href="/auth/github?next=/battle">
             <Icon name="github" />
             Entrar com GitHub
           </a>
         ) : (
-          <p className="df-hint">O login ainda não está configurado neste servidor. Falta criar o OAuth App do GitHub e preencher o .env</p>
+          <p className="df-hint">Login indisponível neste servidor</p>
         )}
       </section>
       <section className="hub-sim">
-        <h2>Ou compare duas cartas</h2>
-        <p>A simulação rápida põe os seis stats frente a frente, sem mão e sem login</p>
+        <h2>Comparar duas cartas</h2>
+        <p>Seis stats, sem mão e sem login</p>
         <form className="sim" action="/battle/go">
           <div className="gen-field">
             <Icon name="at" />
@@ -144,7 +142,7 @@ function LoggedOut({ failed, simInvalid }: { failed?: string | string[]; simInva
             Simular
           </button>
         </form>
-        {simInvalid && <p className="df-error">Algum dos dois não parece um usuário do GitHub</p>}
+        {simInvalid && <p className="df-error">Login inválido</p>}
       </section>
     </div>
   );

@@ -29,7 +29,7 @@ test("desafio completo: pendente, terceiros, resposta, replay e cartel", async (
   await anon.close();
 
   await B.page.goto("/battle");
-  await expect(B.page.locator(".dl", { hasText: "Esperando você" }).locator(`a[href="${url}"]`)).toBeVisible();
+  await expect(B.page.locator(".dl", { hasText: "Recebidos" }).locator(`a[href="${url}"]`)).toBeVisible();
 
   await B.page.goto(url);
   await B.page.getByRole("button", { name: "Usar os três maiores" }).click();
@@ -63,7 +63,7 @@ test("treino resolve na hora e não mexe no cartel", async ({ browser }) => {
   const before = await record(A.page);
   await newDuel(A.page, U.d, ["poder", "carisma", "sinergia"], "Treino");
   await expect(A.page).toHaveURL(/\/duel\//);
-  await expect(A.page.getByText("Treino: o oponente jogou no automático")).toBeVisible();
+  await expect(A.page.getByText("Treino. Não conta no cartel")).toBeVisible();
   await expect(A.page.getByRole("link", { name: `Desafiar @${U.d} de verdade` })).toBeVisible();
   expect(await record(A.page)).toEqual(before);
   await A.ctx.close();
@@ -87,7 +87,7 @@ test("duas respostas ao mesmo tempo: só uma vale", async ({ browser }) => {
   expect(replays + errors).toBe(2);
   expect(replays).toBeGreaterThanOrEqual(1);
   const loser = (await B1.page.locator(".df-error").count()) ? B1.page : B2.page;
-  if (errors) await expect(loser.locator(".df-error")).toHaveText(/já foi jogado|sendo resolvido/);
+  if (errors) await expect(loser.locator(".df-error")).toHaveText("Duelo já jogado");
   for (const x of [A, B1, B2]) await x.ctx.close();
 });
 
@@ -114,7 +114,7 @@ test("replay passo a passo", async ({ browser }) => {
 test("duelo inexistente mostra a página do site com status 404 @phone", async ({ page }) => {
   const r = await page.goto("/duel/naoexiste123");
   expect(r?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Essa carta não está no deck" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Não encontrado" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir para as batalhas" })).toBeVisible();
 });
 
@@ -125,7 +125,7 @@ test("o desafiado vê o aviso na barra", async ({ browser }) => {
   const B = await asUser(browser, U.c);
   await expect(B.page.locator(".nav-badge")).toBeVisible();
   await B.page.locator(".nav-user summary").click();
-  await expect(B.page.locator(".menu-count")).toContainText("esperando você");
+  await expect(B.page.locator(".menu-count")).toContainText(/desafios?/);
   await expect(B.page.locator(".scout")).toHaveCount(0);
   await B.page.goto(new URL(A.page.url()).pathname);
   await expect(B.page.locator(".scout")).toContainText(`@${U.d}`);

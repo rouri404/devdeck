@@ -78,7 +78,7 @@ export function DevSearch({ suggestions }: { suggestions: string[] }) {
       </datalist>
       {error && (
         <p className="side-search-err" id="dev-search-err" role="alert">
-          Login do GitHub inválido
+          Login inválido
         </p>
       )}
     </form>

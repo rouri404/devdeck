@@ -25,7 +25,7 @@ function useRival(raw: string, me: string): Look {
         const body = await r.json();
         setResult({ login, look: r.ok ? { state: "ok", card: body } : { state: "error", message: body?.error?.message ?? `Não encontramos @${login}` } });
       } catch (e) {
-        if ((e as Error).name !== "AbortError") setResult({ login, look: { state: "error", message: "Não foi possível buscar a carta agora" } });
+        if ((e as Error).name !== "AbortError") setResult({ login, look: { state: "error", message: "Carta indisponível" } });
       }
     }, 450);
     return () => {
@@ -33,7 +33,7 @@ function useRival(raw: string, me: string): Look {
       ctl.abort();
     };
   }, [login, wanted]);
-  if (login && !isValidLogin(login)) return { state: "error", message: `"${login}" não parece um usuário do GitHub` };
+  if (login && !isValidLogin(login)) return { state: "error", message: `"${login}": login inválido` };
   if (!wanted) return { state: "idle" };
   return result?.login === login ? result.look : { state: "loading", login };
 }
@@ -77,7 +77,7 @@ export function NewDuelForm({ me, rival = "", recent = [] }: { me: Me; rival?: s
         )}
       </div>
       <div className="scout-slot" aria-live="polite">
-        {self && <p className="df-hint">Essa é a sua carta. Escolha outro dev</p>}
+        {self && <p className="df-hint">Esta é a sua carta</p>}
         {look.state === "loading" && (
           <p className="scout-loading">
             <span className="spin" aria-hidden="true" />
@@ -101,8 +101,8 @@ export function NewDuelForm({ me, rival = "", recent = [] }: { me: Me; rival?: s
         <input type="hidden" name="mode" value={mode} />
         <p className="df-hint">
           {mode === "desafio"
-            ? "O oponente recebe o duelo e escolhe a mão sem ver a sua. Vale para o cartel"
-            : "O oponente joga no automático com os três maiores stats. Resolve na hora e não conta no cartel"}
+            ? "O oponente escolhe sem ver a sua mão. Conta no cartel"
+            : "O oponente joga os três maiores stats. Não conta no cartel"}
         </p>
       </div>
       <HandPicker stats={me.stats} threats={look.state === "ok" ? topStats(look.card) : []} />

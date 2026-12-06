@@ -66,7 +66,7 @@ function Loading() {
 async function CardSection({ params }: Props) {
   const raw = decode((await params).login);
   const login = normalizeLogin(raw);
-  if (!isValidLogin(login)) return <Problem title="Esse não parece um usuário do GitHub" text="Logins do GitHub usam letras, números e hífens simples, com até 39 caracteres" />;
+  if (!isValidLogin(login)) return <Problem title="Login inválido" text="Letras, números e hífen simples, até 39 caracteres" />;
   if (raw !== login) redirect(`/u/${login}`);
 
   const r = await loadCard(login);
@@ -119,19 +119,19 @@ function CardView({ card, snapshot, historyMissing }: { card: CardModel; snapsho
         {card.flags.emptyProfile && (
           <p className="note">
             <Icon name="card" />
-            <span>Carta em branco: ainda não há repositórios nem contribuições públicas. Toda lenda começa com um git init</span>
+            <span>Carta em branco: sem repositórios nem contribuições públicas</span>
           </p>
         )}
         {card.flags.partialData && (
           <p className="note">
             <Icon name="file" />
-            <span>Dados parciais: só os 300 repositórios com mais estrelas entraram na conta</span>
+            <span>Dados parciais: só os 300 repositórios com mais estrelas</span>
           </p>
         )}
         {historyMissing && (
           <p className="note">
             <Icon name="calendar" />
-            <span>O histórico de anos anteriores não carregou agora, então o XP pode estar abaixo do real</span>
+            <span>Anos anteriores indisponíveis. O XP pode estar abaixo do real</span>
           </p>
         )}
 
@@ -181,7 +181,7 @@ function CardView({ card, snapshot, historyMissing }: { card: CardModel; snapsho
             <span>{card.raw.L} {card.raw.L === 1 ? "espécie" : "espécies"}, mostrando as 3 principais</span>
           </div>
           {card.codex.length === 0 ? (
-            <p className="muted">Nenhuma linguagem em repositórios públicos ainda</p>
+            <p className="muted">Nenhuma linguagem</p>
           ) : (
             <ul className="u-pockets">
               {card.codex.map((e) => (
@@ -239,13 +239,13 @@ function CardView({ card, snapshot, historyMissing }: { card: CardModel; snapsho
 function LoadProblem({ login, code, resetAt }: { login: string; code: LoadErrorCode; resetAt?: string }) {
   const at = resetAt ? new Date(resetAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : null;
   const copy: Record<LoadErrorCode, [string, string]> = {
-    USER_NOT_FOUND: [`Não encontramos @${login} no GitHub`, "Confira se o login está certo. Ele aparece no endereço do perfil, depois de github.com/"],
-    ORG_NOT_SUPPORTED: [`@${login} é uma organização`, "Organizações ainda não têm carta. Tente o login de uma pessoa"],
-    RATE_LIMITED: [`A carta de @${login} está na fila`, `O GitHub limitou as consultas por agora. Tente de novo${at ? ` depois das ${at} (UTC)` : " em alguns minutos"}`],
-    UPSTREAM: ["O GitHub não respondeu agora", "Tente de novo em alguns minutos"],
-    BAD_TOKEN: ["O devdeck está sem acesso ao GitHub", "O token do servidor foi recusado. Quem cuida do devdeck precisa gerar outro"],
-    NO_TOKEN: ["O devdeck está sem acesso ao GitHub", "Falta configurar o GITHUB_TOKEN no servidor"],
-    INVALID_LOGIN: ["Esse não parece um usuário do GitHub", "Logins do GitHub usam letras, números e hífens simples, com até 39 caracteres"],
+    USER_NOT_FOUND: [`@${login} não existe no GitHub`, "Confira o login"],
+    ORG_NOT_SUPPORTED: [`@${login} é uma organização`, "Só pessoas têm carta"],
+    RATE_LIMITED: ["Limite do GitHub atingido", at ? `Tente depois das ${at} (UTC)` : "Tente mais tarde"],
+    UPSTREAM: ["GitHub indisponível", "Tente mais tarde"],
+    BAD_TOKEN: ["Sem acesso ao GitHub", "GITHUB_TOKEN recusado"],
+    NO_TOKEN: ["Sem acesso ao GitHub", "GITHUB_TOKEN ausente no servidor"],
+    INVALID_LOGIN: ["Login inválido", "Letras, números e hífen simples, até 39 caracteres"],
   };
   return <Problem title={copy[code][0]} text={copy[code][1]} />;
 }

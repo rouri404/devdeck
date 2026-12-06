@@ -5,7 +5,7 @@ import { Crumb } from "./SideNav";
 
 const left = (iso: string, now: Date) => {
   const h = Math.max(1, Math.round((new Date(iso).getTime() - now.getTime()) / 3_600_000));
-  return h >= 48 ? `${Math.round(h / 24)} dias para responder` : `${h} h para responder`;
+  return h >= 48 ? `expira em ${Math.round(h / 24)} dias` : `expira em ${h} h`;
 };
 
 export function TopBarFallback() {
@@ -43,23 +43,23 @@ export async function TopBar() {
             )}
           </summary>
           <div className="pop">
-            <p className="pop-h">Esperando você</p>
+            <p className="pop-h">Desafios</p>
             {waiting.length ? (
               <ul className="pop-list">
                 {waiting.slice(0, 5).map((d) => (
                   <li key={d.id}>
                     <Link href={`/duel/${d.id}`}>
-                      <span>@{d.challenger.card.login} desafiou você</span>
+                      <span>@{d.challenger.card.login}</span>
                       <span className="pop-meta">{left(d.expiresAt, now)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="pop-empty">Nenhum desafio esperando resposta</p>
+              <p className="pop-empty">Nenhum desafio</p>
             )}
             <Link className="pop-all" href="/me/battles">
-              Ver todas as batalhas
+              Batalhas
             </Link>
           </div>
         </details>
@@ -76,8 +76,8 @@ export async function TopBar() {
           </summary>
           <div className="pop">
             <p className="pop-h">@{user.login}</p>
-            <Link href={`/u/${user.login}`}>Minha carta pública</Link>
-            <Link href="/">Página inicial</Link>
+            <Link href={`/u/${user.login}`}>Minha carta</Link>
+            <Link href="/">Início</Link>
             <form action="/auth/logout" method="post">
               <button type="submit">
                 <Icon name="logout" />

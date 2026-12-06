@@ -27,7 +27,7 @@ async function Battles() {
     <>
       <header className="me-head">
         <h1 className="me-title">
-          Batalhas <span>{record.v + record.d + record.e} desafios jogados</span>
+          Batalhas <span>{record.v + record.d + record.e} duelos</span>
         </h1>
         <div className="me-tools">
           <Link className="btn btn-light" href="/battle">
@@ -51,9 +51,9 @@ async function Battles() {
         </div>
       </dl>
       <div className="hub-lists me-lists">
-        <DuelList title="Esperando você" duels={waiting} me={user.login} empty="Ninguém desafiou você ainda. Mande o link de um duelo para um amigo" />
-        <DuelList title="Esperando o oponente" duels={sent} me={user.login} empty="Nenhum desafio em aberto" />
-        <DuelList title="Últimos duelos" duels={done} me={user.login} empty="Seus duelos jogados aparecem aqui" />
+        <DuelList title="Recebidos" duels={waiting} me={user.login} empty="Nenhum" />
+        <DuelList title="Enviados" duels={sent} me={user.login} empty="Nenhum" />
+        <DuelList title="Últimos duelos" duels={done} me={user.login} empty="Nenhum" />
       </div>
     </>
   );

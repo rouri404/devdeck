@@ -20,7 +20,7 @@ async function Readme() {
     <>
       <header className="me-head">
         <h1 className="me-title">
-          README <span>a carta no seu perfil</span>
+          README
         </h1>
       </header>
       <div className="me-readme">

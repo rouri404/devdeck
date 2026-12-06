@@ -39,7 +39,7 @@ async function Codex() {
         <div className="u-block-head">
           <h2 id="cx-h">Coleção</h2>
           <span>
-            {listed} de {CATALOG.length} espécies catalogadas, {pct}%
+            {listed} de {CATALOG.length} capturadas, {pct}%
           </span>
         </div>
         <div className="cx-progress" role="progressbar" aria-valuemin={0} aria-valuemax={CATALOG.length} aria-valuenow={listed} aria-label="Espécies catalogadas">
@@ -47,7 +47,7 @@ async function Codex() {
         </div>
       </section>
       {codex.length === 0 ? (
-        <p className="me-note">Nenhuma linguagem em repositórios públicos ainda. Cada linguagem usada vira uma espécie aqui</p>
+        <p className="me-note">Nenhuma linguagem</p>
       ) : (
         <ul className="pockets me-pockets">
           {codex.map((e) => (
@@ -75,7 +75,6 @@ async function Codex() {
       <section className="me-panel" aria-labelledby="cx-miss-h">
         <div className="u-block-head">
           <h2 id="cx-miss-h">Faltam {missing.length}</h2>
-          <span>cada linguagem nova num repositório público entra na coleção</span>
         </div>
         <ul className="cx-missing">
           {missing.map((c) => (

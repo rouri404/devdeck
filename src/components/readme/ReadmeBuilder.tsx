@@ -11,9 +11,9 @@ type CardInfo = { rarity: string; type: string; ovr: number };
 type Opts = { action: boolean; en: boolean; light: boolean };
 
 const OPTIONS: Array<[keyof Opts, string, string]> = [
-  ["action", "Atualizar a carta todo dia", "A GitHub Action baixa a carta às 06h17 UTC e só faz commit quando algo muda. Sem ela, o README aponta direto para o devdeck"],
-  ["en", "Carta em inglês", "Os mesmos seis stats, com rótulos em inglês"],
-  ["light", "Tema claro", "Moldura clara, para READMEs de fundo branco"],
+  ["action", "Atualizar a carta todo dia", "Todo dia às 06h17 UTC. Commit só quando muda"],
+  ["en", "Carta em inglês", "Rótulos em inglês"],
+  ["light", "Tema claro", "Para fundo branco"],
 ];
 
 export function ReadmeBuilder({ initialLogin }: { initialLogin: string }) {
@@ -32,9 +32,9 @@ export function ReadmeBuilder({ initialLogin }: { initialLogin: string }) {
       .then(async (r) => {
         const body = await r.json();
         if (!live) return;
-        setInfo(r.ok ? { login, card: { rarity: body.rarity.tier, type: body.type, ovr: body.ovr }, problem: null } : { login, card: null, problem: body.error?.message ?? "Não foi possível carregar a carta" });
+        setInfo(r.ok ? { login, card: { rarity: body.rarity.tier, type: body.type, ovr: body.ovr }, problem: null } : { login, card: null, problem: body.error?.message ?? "Carta indisponível" });
       })
-      .catch(() => live && setInfo({ login, card: null, problem: "Não foi possível carregar a carta" }));
+      .catch(() => live && setInfo({ login, card: null, problem: "Carta indisponível" }));
     return () => {
       live = false;
     };
@@ -63,7 +63,7 @@ export function ReadmeBuilder({ initialLogin }: { initialLogin: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           const v = normalizeLogin(draft);
-          if (!isValidLogin(v)) return setError("Esse não parece um usuário do GitHub");
+          if (!isValidLogin(v)) return setError("Login inválido");
           setError(null);
           setLogin(v);
           history.replaceState(null, "", `/readme?login=${v}`);
@@ -107,7 +107,7 @@ export function ReadmeBuilder({ initialLogin }: { initialLogin: string }) {
             <figure className={`r-preview${opts.light ? " is-light" : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- é a própria imagem servida para o README */}
               <img src={`/card/${login}.svg${q ? `?${q}` : ""}`} alt={s?.markdown.match(/\[!\[([^\]]+)\]/)?.[1] ?? ""} width={400} height={560} />
-              <figcaption>Prévia, igual à imagem que o README vai mostrar</figcaption>
+              <figcaption>Prévia</figcaption>
             </figure>
           </div>
           <div className="r-right">
@@ -147,14 +147,14 @@ export function ReadmeBuilder({ initialLogin }: { initialLogin: string }) {
               {opts.action ? (
                 <>
                   <li>Crie o repositório {login}/{login}, se ainda não existir. O README dele aparece no seu perfil</li>
-                  <li>Salve o workflow em .github/workflows/devdeck.yml e rode uma vez pela aba Actions</li>
-                  <li>Cole a linha do README onde quiser a carta</li>
+                  <li>Salve em .github/workflows/devdeck.yml e rode pela aba Actions</li>
+                  <li>Cole a linha no README</li>
                 </>
               ) : (
-                <li>Cole a linha no README do repositório {login}/{login}. O GitHub guarda a imagem em cache por algumas horas</li>
+                <li>Cole no README de {login}/{login}. O GitHub mantém a imagem em cache por algumas horas</li>
               )}
             </ol>
-            {copied === "erro" && <p className="gen-help is-error">Não deu para copiar. Selecione o código e copie</p>}
+            {copied === "erro" && <p className="gen-help is-error">Copie manualmente</p>}
           </div>
         </div>
       )}

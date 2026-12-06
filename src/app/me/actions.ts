@@ -12,7 +12,7 @@ export type DeckState = { inDeck: boolean; error: string | null };
 
 export async function toggleDeck(prev: DeckState, fd: FormData): Promise<DeckState> {
   const user = await currentUser();
-  if (!user) return { ...prev, error: "Entre com o GitHub para guardar cartas" };
+  if (!user) return { ...prev, error: "Entre com o GitHub" };
   const login = normalizeLogin(String(fd.get("login") ?? ""));
   if (!isValidLogin(login)) return { ...prev, error: "Login inválido" };
   const repo = deckRepo();
@@ -23,9 +23,9 @@ export async function toggleDeck(prev: DeckState, fd: FormData): Promise<DeckSta
     return { inDeck: false, error: null };
   }
   const r = await loadCard(login);
-  if (!r.ok) return { ...prev, error: "Não deu para carregar essa carta agora" };
+  if (!r.ok) return { ...prev, error: "Carta indisponível" };
   const saved = await saveToDeck(repo, user.login, { login: r.card.login, ovr: r.card.ovr, type: r.card.type }, new Date());
-  if (!saved.ok) return { ...prev, error: saved.code === "FULL" ? `O deck guarda até ${DECK_LIMIT} cartas. Tire uma para guardar outra` : "Sua carta já está no painel" };
+  if (!saved.ok) return { ...prev, error: saved.code === "FULL" ? `Deck cheio: máximo de ${DECK_LIMIT} cartas` : "Esta é a sua carta" };
   updateTag(tags.deck(user.login));
   return { inDeck: true, error: null };
 }

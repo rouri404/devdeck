@@ -68,7 +68,7 @@ export async function Sidebar() {
           </li>
         ))}
       </ul>
-      {me.deck.length === 0 && <p className="side-empty side-txt">Guarde cartas de outros devs pelo botão Guardar no deck, na página de cada carta</p>}
+      {me.deck.length === 0 && <p className="side-empty side-txt">Vazio</p>}
     </>
   );
 }

@@ -36,7 +36,7 @@ export function LoginForm({ autoFocus = false }: { autoFocus?: boolean }) {
         </button>
       </form>
       <p className={`gen-help${state.error ? " is-error" : ""}`} id="gen-help" aria-live="polite">
-        {state.error ?? "Só dados públicos do GitHub. Nada é guardado além do necessário para montar a carta"}
+        {state.error ?? "Só dados públicos"}
       </p>
     </>
   );

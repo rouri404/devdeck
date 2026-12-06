@@ -14,8 +14,8 @@ export default function ReadmePage({ searchParams }: { searchParams: Search }) {
       <Nav current="/readme" />
       <main className="wrap b-main" id="conteudo">
         <header className="b-head">
-          <h1>A carta no seu README</h1>
-          <p className="lead">Escolha as opções e cole o código no README do seu perfil. A imagem tem 400 por 560 e não depende de nenhum outro site</p>
+          <h1>Carta no README</h1>
+          <p className="lead">Imagem de 400 × 560, sem dependências externas</p>
         </header>
         <Suspense fallback={null}>
           <Builder searchParams={searchParams} />

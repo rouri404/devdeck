@@ -43,10 +43,10 @@ function Loading() {
 }
 
 const PROBLEM: Record<string, (login: string) => string> = {
-  INVALID_LOGIN: (l) => `"${l}" não parece um usuário do GitHub`,
-  USER_NOT_FOUND: (l) => `Não encontramos @${l} no GitHub`,
-  ORG_NOT_SUPPORTED: (l) => `@${l} é uma organização, e organizações ainda não têm carta`,
-  RATE_LIMITED: () => "O GitHub limitou as consultas por agora. Tente de novo em alguns minutos",
+  INVALID_LOGIN: (l) => `"${l}": login inválido`,
+  USER_NOT_FOUND: (l) => `@${l} não existe no GitHub`,
+  ORG_NOT_SUPPORTED: (l) => `@${l} é uma organização`,
+  RATE_LIMITED: () => "Limite do GitHub atingido. Tente mais tarde",
 };
 
 async function BattleSection({ params }: { params: Params }) {
@@ -56,10 +56,10 @@ async function BattleSection({ params }: { params: Params }) {
   const [a, b] = await Promise.all([loadCard(la), loadCard(lb)]);
   const bad = [a, b].find((r): r is Extract<CardResult, { ok: false }> => !r.ok);
   if (bad || !a.ok || !b.ok) {
-    const msg = bad ? (PROBLEM[bad.code] ?? (() => "Não foi possível falar com o GitHub agora"))(bad.login) : "";
+    const msg = bad ? (PROBLEM[bad.code] ?? (() => "GitHub indisponível"))(bad.login) : "";
     return (
       <section className="problem">
-        <h1>A batalha não pôde começar</h1>
+        <h1>Batalha indisponível</h1>
         <p>{msg}</p>
         <ChallengeForm login={a.ok ? la : lb} label="Tentar com outro oponente" />
       </section>

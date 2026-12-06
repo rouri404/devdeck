@@ -63,7 +63,7 @@ async function DuelView({ params }: { params: Params }) {
           <h1>
             @{ch.login} <span>contra</span> @{d.opponent.card.login}
           </h1>
-          <p className="lead">{d.mode === "treino" ? "Treino: o oponente jogou no automático e o resultado não entra no cartel" : "Desafio jogado. O resultado já está no cartel dos dois"}</p>
+          <p className="lead">{d.mode === "treino" ? "Treino. Não conta no cartel" : "Desafio concluído. Conta no cartel"}</p>
         </header>
         <DuelReplay a={d.challenger} b={{ card: d.opponent.card, hand: d.opponent.hand }} result={d.result} />
         <div className="b-actions duel-actions">
@@ -83,7 +83,7 @@ async function DuelView({ params }: { params: Params }) {
         @{ch.login} <span>desafiou</span> @{d.opponent.login}
       </h1>
       <p className="lead">
-        {d.status === "expirado" ? "Este desafio expirou sem resposta" : `A mão de @${ch.login} está virada para baixo. O desafio vale até ${until(d.expiresAt)}`}
+        {d.status === "expirado" ? "Desafio expirado" : `Válido até ${until(d.expiresAt)}`}
       </p>
     </header>
   );
@@ -116,7 +116,7 @@ async function DuelView({ params }: { params: Params }) {
         <div className="pending-main">
           {isOpponent && me?.ok && (
             <>
-              <h2 className="pm-title">Monte a sua resposta</h2>
+              <h2 className="pm-title">Sua mão</h2>
                             <AnswerDuelForm
                 id={d.id}
                 me={{ login: me.card.login, type: me.card.type, stats: me.card.stats }}
@@ -124,7 +124,7 @@ async function DuelView({ params }: { params: Params }) {
               />
             </>
           )}
-          {isOpponent && me && !me.ok && <p className="df-error">Não conseguimos carregar a sua carta agora. Tente de novo em alguns minutos</p>}
+          {isOpponent && me && !me.ok && <p className="df-error">Carta indisponível</p>}
           {isChallenger && (
             <>
               <h2 className="pm-title">Esperando @{d.opponent.login}</h2>
@@ -137,14 +137,14 @@ async function DuelView({ params }: { params: Params }) {
           {!user && (
             <>
               <h2 className="pm-title">É você, @{d.opponent.login}?</h2>
-              <p className="df-hint">Entre com o GitHub para escolher a sua mão e responder</p>
+              <p className="df-hint">Entre com o GitHub para responder</p>
               {loginAvailable() ? (
                 <a className="btn btn-light" href={`/auth/github?next=${encodeURIComponent(`/duel/${d.id}`)}`}>
                   <Icon name="github" />
                   Entrar com GitHub
                 </a>
               ) : (
-                <p className="df-hint">O login ainda não está configurado neste servidor</p>
+                <p className="df-hint">Login indisponível neste servidor</p>
               )}
             </>
           )}

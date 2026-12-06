@@ -205,10 +205,10 @@ export async function cardSvg(data: CardImageData, opts: RenderOptions & { avata
 
 const ERR = {
   pt: {
-    USER_NOT_FOUND: (l: string) => [`@${l} não existe`, "Não encontramos esse usuário no GitHub. Confira o login no link da imagem"],
+    USER_NOT_FOUND: (l: string) => [`@${l} não existe`, "Confira o login no link da imagem"],
     ORG_NOT_SUPPORTED: (l: string) => [`@${l} é uma organização`, "Organizações ainda não têm carta. Use o login de uma pessoa"],
-    QUEUED: () => ["Carta na fila", "O GitHub limitou as consultas por agora. A carta aparece aqui em alguns minutos"],
-    UPSTREAM_ERROR: () => ["GitHub fora do ar", "Não foi possível falar com o GitHub agora. A carta volta sozinha"],
+    QUEUED: () => ["Carta na fila", "Limite do GitHub atingido. Volta em alguns minutos"],
+    UPSTREAM_ERROR: () => ["GitHub fora do ar", "Volta sozinha quando o GitHub responder"],
     INVALID_LOGIN: () => ["Login inválido", "Use só letras, números e hífens, como no GitHub"],
   },
   en: {

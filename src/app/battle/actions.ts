@@ -12,27 +12,27 @@ import { normalizeLogin } from "@/lib/github/login";
 export type DuelFormState = { error: string | null };
 
 const ERRORS: Record<DuelError, string> = {
-  HAND: "Escolha três stats diferentes para a sua mão",
-  SELF: "Você não pode desafiar a própria carta. Para isso existe o treino contra outro dev",
-  QUOTA: "Você já abriu 20 duelos hoje. Volte amanhã",
-  NOT_FOUND: "Esse duelo não existe mais",
-  NOT_PENDING: "Esse duelo já foi jogado",
-  EXPIRED: "Esse desafio expirou depois de 7 dias sem resposta",
-  NOT_OPPONENT: "Só o dev desafiado pode responder este duelo",
+  HAND: "Escolha três stats diferentes",
+  SELF: "Não é possível desafiar a própria carta",
+  QUOTA: "Limite de 20 duelos por dia",
+  NOT_FOUND: "Duelo inexistente",
+  NOT_PENDING: "Duelo já jogado",
+  EXPIRED: "Desafio expirado",
+  NOT_OPPONENT: "Só o desafiado pode responder",
 };
 
 const CARD_ERRORS: Record<string, (l: string) => string> = {
-  INVALID_LOGIN: (l) => `"${l}" não parece um usuário do GitHub`,
-  USER_NOT_FOUND: (l) => `Não encontramos @${l} no GitHub`,
-  ORG_NOT_SUPPORTED: (l) => `@${l} é uma organização, e organizações não duelam`,
-  RATE_LIMITED: () => "O GitHub limitou as consultas por agora. Tente de novo em alguns minutos",
+  INVALID_LOGIN: (l) => `"${l}": login inválido`,
+  USER_NOT_FOUND: (l) => `@${l} não existe no GitHub`,
+  ORG_NOT_SUPPORTED: (l) => `@${l} é uma organização`,
+  RATE_LIMITED: () => "Limite do GitHub atingido. Tente mais tarde",
 };
-const cardError = (code: string, login: string) => (CARD_ERRORS[code] ?? (() => "Não foi possível falar com o GitHub agora"))(login);
+const cardError = (code: string, login: string) => (CARD_ERRORS[code] ?? (() => "GitHub indisponível"))(login);
 const handOf = (f: FormData) => [f.get("hand0"), f.get("hand1"), f.get("hand2")];
 
 export async function createDuelAction(_: DuelFormState, form: FormData): Promise<DuelFormState> {
   const user = await currentUser();
-  if (!user) return { error: "Entre com o GitHub para desafiar alguém" };
+  if (!user) return { error: "Entre com o GitHub" };
   const opponentLogin = normalizeLogin(String(form.get("opponent") ?? ""));
   const mode = form.get("mode") === "treino" ? "treino" : "desafio";
   const [me, them] = await Promise.all([loadCard(user.login), loadCard(opponentLogin)]);
@@ -47,7 +47,7 @@ export async function createDuelAction(_: DuelFormState, form: FormData): Promis
 
 export async function acceptDuelAction(_: DuelFormState, form: FormData): Promise<DuelFormState> {
   const user = await currentUser();
-  if (!user) return { error: "Entre com o GitHub para responder" };
+  if (!user) return { error: "Entre com o GitHub" };
   const id = String(form.get("id") ?? "");
   const me = await loadCard(user.login);
   if (!me.ok) return { error: cardError(me.code, me.login) };

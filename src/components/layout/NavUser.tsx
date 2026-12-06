@@ -32,7 +32,7 @@ export async function NavUser({ next = "/battle" }: { next?: string }) {
         <Link href={`/u/${user.login}`}>Minha carta</Link>
         <Link href="/battle">
           Minhas batalhas
-          {waiting > 0 && <span className="menu-count tnum">{waiting} esperando você</span>}
+          {waiting > 0 && <span className="menu-count tnum">{waiting} {waiting === 1 ? "desafio" : "desafios"}</span>}
         </Link>
         <form action="/auth/logout" method="post">
           <button type="submit">

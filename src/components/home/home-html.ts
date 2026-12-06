@@ -6,7 +6,7 @@ export const HOME_HTML = String.raw`
     <div class="hero-body wrap">
       <div class="hero-text">
         <h1>Seu GitHub vira uma carta colecionável</h1>
-        <p class="hero-sub">Stats, raridade e tipo saem do seu perfil público. Depois é desafiar outro dev ou colar a carta no README.</p>
+        <p class="hero-sub">Stats, raridade e tipo calculados do seu perfil público</p>
         <form class="gen" id="gen" autocomplete="off" action="/u" method="get" novalidate>
           <label class="sr-only" for="login">Usuário do GitHub</label>
           <div class="gen-field">
@@ -15,7 +15,7 @@ export const HOME_HTML = String.raw`
           </div>
           <button class="btn btn-light" type="submit">Gerar minha carta</button>
         </form>
-        <p class="gen-help" id="gen-help" aria-live="polite">Só dados públicos do GitHub. Experimente o seu usuário</p>
+        <p class="gen-help" id="gen-help" aria-live="polite">Só dados públicos</p>
       </div>
       <figure class="art" id="art" tabindex="0" role="button" aria-pressed="false" aria-label="Carta lendária de @bruno-oss desenhada em caracteres. Ative para virar a carta">
         <canvas id="glyphs" aria-hidden="true"></canvas>
@@ -66,8 +66,8 @@ export const HOME_HTML = String.raw`
   <main>
     <section class="deck wrap" id="deck" aria-labelledby="deck-title">
       <div class="deck-side">
-        <h2 id="deck-title">O deck de exemplo</h2>
-        <p class="lead">Cinco devs fictícios, calculados com as mesmas regras das cartas reais. Escolha um para ver a carta.</p>
+        <h2 id="deck-title">Deck de exemplo</h2>
+        <p class="lead">Devs fictícios, regras reais.</p>
         <p class="roster-head" aria-hidden="true"><span>Dev</span><span>Tipo</span><span>Raridade</span><span>OVR</span></p>
         <div class="roster" role="listbox" id="names" aria-labelledby="deck-title"></div>
         <p class="hint"><kbd>↑</kbd> <kbd>↓</kbd> trocam de dev</p>
@@ -85,7 +85,7 @@ export const HOME_HTML = String.raw`
     <section class="codex wrap" id="codex" aria-labelledby="codex-title">
       <div class="codex-side">
         <h2 id="codex-title">Codex de linguagens</h2>
-        <p class="lead">Cada linguagem que você usa vira uma espécie na sua coleção. O nível sobe com os repositórios, e as que você ainda não usou ficam em silhueta.</p>
+        <p class="lead">Cada linguagem vira uma espécie. O nível sobe com o número de repositórios.</p>
         <dl class="levels">
           <div><dt>Ovo</dt><dd>1 repositório</dd></div>
           <div><dt>Filhote</dt><dd>2</dd></div>
@@ -103,25 +103,24 @@ export const HOME_HTML = String.raw`
 
     <section class="readme wrap" id="readme" aria-labelledby="readme-title">
       <div class="readme-head">
-        <h2 id="readme-title">A carta no seu README</h2>
-        <p class="lead">Escolha as opções e cole o código no README do seu perfil</p>
+        <h2 id="readme-title">Carta no README</h2>
       </div>
       <div class="readme-grid">
         <div class="opts" id="bands">
           <div class="opt on" data-key="action">
-            <div><p class="opt-title" id="o1">Atualizar a carta todo dia</p><p class="opt-desc">A GitHub Action baixa a carta às 06h17 UTC e só faz commit quando algo muda</p></div>
+            <div><p class="opt-title" id="o1">Atualizar a carta todo dia</p><p class="opt-desc">Todo dia às 06h17 UTC. Commit só quando muda</p></div>
             <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="o1"><span class="knob"></span></button>
           </div>
           <div class="opt" data-key="lang">
-            <div><p class="opt-title" id="o2">Carta em inglês</p><p class="opt-desc">Os mesmos seis stats, com rótulos em inglês</p></div>
+            <div><p class="opt-title" id="o2">Carta em inglês</p><p class="opt-desc">Rótulos em inglês</p></div>
             <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="o2"><span class="knob"></span></button>
           </div>
           <div class="opt on" data-key="theme">
-            <div><p class="opt-title" id="o3">Tema claro</p><p class="opt-desc">Moldura e papel claros, para READMEs de fundo branco</p></div>
+            <div><p class="opt-title" id="o3">Tema claro</p><p class="opt-desc">Para fundo branco</p></div>
             <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="o3"><span class="knob"></span></button>
           </div>
           <div class="opt" data-key="compact">
-            <div><p class="opt-title" id="o4">Banner em vez de carta</p><p class="opt-desc">Uma linha com avatar, tipo, raridade, OVR e três espécies. Chega na fase 2.</p></div>
+            <div><p class="opt-title" id="o4">Banner em vez de carta</p><p class="opt-desc">Em breve</p></div>
             <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="o4"><span class="knob"></span></button>
           </div>
         </div>
@@ -135,7 +134,7 @@ export const HOME_HTML = String.raw`
     <section class="battle wrap" id="battle" aria-labelledby="battle-title">
       <div class="battle-head">
         <h2 id="battle-title">Batalha</h2>
-        <p class="lead">Seis rodadas, uma por stat, sempre na mesma ordem. Quem tem vantagem de tipo multiplica os stats por 1,15.</p>
+        <p class="lead">Seis rodadas, uma por stat. Vantagem de tipo: ×1,15.</p>
         <div class="rivals">
           <p><strong id="hero-name">carla-meetup</strong> enfrenta</p>
           <div class="seg" id="rival-list" role="radiogroup" aria-label="Escolha o oponente"></div>
@@ -168,8 +167,8 @@ export const HOME_HTML = String.raw`
     <section class="evo" id="evolution" aria-labelledby="evo-title">
       <div class="wrap">
         <div class="evo-head">
-          <h2 id="evo-title">A carta evolui com os anos</h2>
-          <p class="lead">Cada ano de commits, pull requests e reviews soma experiência. Ao cruzar um limiar, a carta muda de estágio e ganha uma moldura nova.</p>
+          <h2 id="evo-title">Evolução</h2>
+          <p class="lead">Commits, PRs e reviews somam XP. Cada estágio muda a moldura.</p>
         </div>
         <figure class="xp">
           <div class="xp-fig" id="xp-fig"><svg id="xp" role="img" aria-label="Experiência acumulada de @bruno-oss de 2015 a 2026, em escala logarítmica: bit em 2015, kilobyte em 2017, megabyte em 2020 e gigabyte desde 2024, com 41.800 xp hoje"></svg></div>
@@ -185,31 +184,31 @@ export const HOME_HTML = String.raw`
     </section>
 
     <section class="faq wrap" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Perguntas frequentes</h2>
+      <h2 id="faq-title">Perguntas</h2>
       <div class="drawer" id="drawer">
         <details open>
-          <summary>Quais dados vocês usam?</summary>
-          <p>Só o que o GitHub mostra publicamente: estrelas, repositórios, linguagens, seguidores e o calendário de contribuições. Nada de e-mail, localização, empresa ou bio. Os dados ficam em cache por no máximo 7 dias.</p>
+          <summary>Quais dados são usados?</summary>
+          <p>Só dados públicos: estrelas, repositórios, linguagens, seguidores e calendário de contribuições. Sem e-mail, localização, empresa ou bio. A última versão de cada carta fica salva.</p>
         </details>
         <details>
           <summary>Como a raridade é calculada?</summary>
-          <p>60% vem das estrelas e 40% da atividade dos últimos 90 dias, numa escala logarítmica. Abaixo de 60 pontos a carta é comum, de 60 a 85 é rara e acima disso é lendária. Com mil estrelas, ela nunca cai abaixo de rara.</p>
+          <p>60% estrelas, 40% atividade nos últimos 90 dias, em escala logarítmica. Comum abaixo de 60, rara de 60 a 85, lendária acima. Com mil estrelas ou mais, no mínimo rara.</p>
         </details>
         <details>
-          <summary>A batalha é sorteada?</summary>
-          <p>Não. São seis rodadas, uma por stat, sempre na mesma ordem. Quem tem vantagem de tipo multiplica os stats por 1,15. Inverter os dois devs inverte o resultado.</p>
+          <summary>A batalha tem sorte?</summary>
+          <p>Não. Seis rodadas, uma por stat, sempre na mesma ordem. Vantagem de tipo: ×1,15. Trocar os lados troca o resultado.</p>
         </details>
         <details>
-          <summary>Posso tirar minha carta da coleção?</summary>
-          <p>Vai poder. A página de privacidade, em que você entra com o GitHub e tira a carta da coleção, chega na próxima versão. Até lá, nada fica guardado além do cache de no máximo 7 dias.</p>
+          <summary>Posso remover minha carta?</summary>
+          <p>Na próxima versão. Até lá, só a última versão pública da carta fica salva.</p>
         </details>
         <details>
           <summary>A carta mede se sou bom dev?</summary>
-          <p>Não. Ela mede atividade pública no GitHub, que deixa de fora trabalho privado e tudo o que não vira commit. É um jogo, não uma avaliação.</p>
+          <p>Não. Mede atividade pública no GitHub. Repositórios privados e trabalho fora do GitHub não entram.</p>
         </details>
         <details>
           <summary>De quanto em quanto tempo atualiza?</summary>
-          <p>A carta é refeita a cada 6 horas no máximo. Com a GitHub Action, o seu README recebe a versão nova uma vez por dia.</p>
+          <p>A cada 6 horas no máximo. Com a GitHub Action, o README atualiza uma vez por dia.</p>
         </details>
       </div>
     </section>
@@ -219,7 +218,7 @@ export const HOME_HTML = String.raw`
     <div class="wrap foot-grid">
       <div class="foot-brand">
         <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
-        <p>Projeto pessoal, sem afiliação com o GitHub. A carta mede atividade pública, não o valor de ninguém.</p>
+        <p>Projeto pessoal, sem afiliação com o GitHub.</p>
       </div>
       <ul class="foot-links">
         <li><a href="#deck">Deck</a></li>

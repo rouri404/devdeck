@@ -80,7 +80,7 @@ async function Overview({ searchParams }: { searchParams: Search }) {
           <p className="stat-v tnum">{change.total === null ? "sem dados" : n(change.total)}</p>
           <p className="stat-c">
             {change.delta === null ? (
-              year === rows[0].year ? "primeiro ano no GitHub" : "sem o ano anterior para comparar"
+              year === rows[0].year ? "primeiro ano" : "sem comparação"
             ) : (
               <>
                 <span className={change.delta < 0 ? "down" : "up"}>{change.delta > 0 ? `+${n(change.delta)}` : change.delta < 0 ? `−${n(-change.delta)}` : "0"}</span> vs {year - 1}
@@ -141,10 +141,10 @@ async function Overview({ searchParams }: { searchParams: Search }) {
       <section className="me-panel" aria-labelledby="me-years-h">
         <div className="u-block-head">
           <h2 id="me-years-h">Contribuições por ano</h2>
-          <span>commits, PRs, reviews e issues públicos</span>
+          <span>commits, PRs, reviews e issues</span>
         </div>
         <YearBars rows={rows} year={year} metric="total" unit="contribuições" hrefFor={(y) => href({ year: y })} />
-        {historyMissing && <p className="me-note">Os anos anteriores não carregaram agora. Tente de novo em alguns minutos</p>}
+        {historyMissing && <p className="me-note">Anos anteriores indisponíveis</p>}
       </section>
     </>
   );

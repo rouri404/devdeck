@@ -15,7 +15,7 @@ export function ChallengeForm({ login, label = "Desafiar outro dev" }: { login: 
       onSubmit={(e) => {
         e.preventDefault();
         const v = normalizeLogin(String(new FormData(e.currentTarget).get("rival") ?? ""));
-        if (!isValidLogin(v)) return setError("Esse não parece um usuário do GitHub");
+        if (!isValidLogin(v)) return setError("Login inválido");
         setError(null);
         setPending(true);
         router.push(`/battle/${login}/${v}`);
@@ -34,7 +34,7 @@ export function ChallengeForm({ login, label = "Desafiar outro dev" }: { login: 
         </button>
       </div>
       <p className={`gen-help${error ? " is-error" : ""}`} id="rival-help" aria-live="polite">
-        {error ?? "Seis rodadas, uma por stat. Sem sorteio: inverter os dois inverte o resultado"}
+        {error ?? "Seis rodadas, uma por stat"}
       </p>
     </form>
   );
