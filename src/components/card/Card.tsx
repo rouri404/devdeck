@@ -4,7 +4,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { STAT_ORDER, type CardModel, type ElementType, type GithubSnapshot } from "@/lib/types";
 import { CYCLE } from "@/lib/rules/element";
 import { calendarHoles, topMoves } from "@/lib/card/view";
-import { LogoMark } from "@/components/layout/Nav";
+import { LogoMark } from "@/components/layout/LogoMark";
 import { Icon } from "@/components/ui/Sprite";
 import { cardFxLeave, cardFxMove } from "@/lib/card-fx";
 import { dioramaFor } from "@/lib/card/diorama";

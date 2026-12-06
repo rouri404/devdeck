@@ -1,28 +1,5 @@
-export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o deck de exemplo</a>
+export const HOME_HTML = String.raw`
 
-  <nav class="nav wrap" aria-label="Principal">
-      <div class="nav-bar">
-        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
-        <ul class="nav-links">
-          <li><a href="#deck">Deck</a></li>
-          <li><a href="#codex">Codex</a></li>
-          <li><a href="#battle">Batalha</a></li>
-          <li><a href="#readme">README</a></li>
-        </ul>
-        <a class="nav-quiet" href="/about">Como calculamos</a>
-        <a class="btn btn-light btn-nav" href="#top">Gerar carta</a>
-        <details class="nav-menu">
-          <summary>Menu</summary>
-          <ul>
-            <li><a href="#deck">Deck</a></li>
-            <li><a href="#codex">Codex</a></li>
-            <li><a href="#battle">Batalha</a></li>
-            <li><a href="#readme">README</a></li>
-            <li><a href="/about">Como calculamos</a></li>
-          </ul>
-        </details>
-      </div>
-    </nav>
 
   <header class="hero" id="top">
 
@@ -174,6 +151,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
           <div class="arena-ctrl">
             <button class="btn" type="button" id="next"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Começar a batalha</span></button>
             <button class="btn btn-quiet" type="button" id="skip"><svg class="i" aria-hidden="true"><use href="#i-skip"/></svg><span>Ver o resultado</span></button>
+            <a class="btn btn-quiet arena-duel" href="/battle"><svg class="i" aria-hidden="true"><use href="#i-swords"/></svg><span>Duelar com a sua carta</span></a>
           </div>
         </div>
         <div class="scoreboard">

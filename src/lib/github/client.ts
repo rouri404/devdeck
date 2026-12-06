@@ -28,6 +28,7 @@ export interface GithubClient {
   fetchHistory(login: string, contributionYears: number[], now: Date): Promise<HistorySnapshot>;
 }
 
+const HISTORY_CHUNK = 3;
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function createGithubClient(opts: GithubClientOptions): GithubClient {
@@ -117,7 +118,10 @@ export function createGithubClient(opts: GithubClientOptions): GithubClient {
       const login = checkedLogin(raw);
       const past = contributionYears.filter((y) => y < now.getUTCFullYear()).sort((a, b) => a - b);
       if (past.length === 0) return { fetchedAt: now.toISOString(), years: {} };
-      return toHistory(await post(buildHistoryQuery(past), { login }), now);
+      const chunks: number[][] = [];
+      for (let i = 0; i < past.length; i += HISTORY_CHUNK) chunks.push(past.slice(i, i + HISTORY_CHUNK));
+      const parts = await Promise.all(chunks.map(async (ys) => toHistory(await post(buildHistoryQuery(ys), { login }), now)));
+      return { fetchedAt: now.toISOString(), years: Object.assign({}, ...parts.map((p) => p.years)) };
     },
   };
 }

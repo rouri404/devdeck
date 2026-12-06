@@ -2,6 +2,8 @@ import { cacheLife } from "next/cache";
 import { createGithubClient } from "@/lib/github/client";
 import { cacheClassOf, loadHistory, loadSnapshot, type SnapshotResult } from "@/lib/card/service";
 import { buildCard } from "@/lib/rules/card";
+import { sharedHistory, sharedSnapshot } from "@/lib/card/shared-cache";
+import { kv } from "@/lib/store/kv";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
 import type { LoadErrorCode } from "@/lib/card/service";
 import type { CardModel, GithubSnapshot, HistorySnapshot } from "@/lib/types";
@@ -16,7 +18,7 @@ function client() {
 
 export async function getSnapshot(login: string): Promise<SnapshotResult> {
   "use cache";
-  const result = await loadSnapshot(client(), login, new Date());
+  const result = await sharedSnapshot(kv(), login, new Date(), () => loadSnapshot(client(), login, new Date()));
   const kind = cacheClassOf(result);
   if (kind === "snapshot") cacheLife({ stale: 300, revalidate: 6 * HOUR, expire: 7 * DAY });
   else if (kind === "negative") cacheLife({ stale: 300, revalidate: HOUR, expire: HOUR });
@@ -26,7 +28,7 @@ export async function getSnapshot(login: string): Promise<SnapshotResult> {
 
 export async function getHistory(login: string, years: number[]): Promise<HistorySnapshot | null> {
   "use cache";
-  const history = await loadHistory(client(), login, years, new Date());
+  const history = await sharedHistory(kv(), login, years, () => loadHistory(client(), login, years, new Date()));
   if (history) cacheLife({ stale: 300, revalidate: 30 * DAY, expire: 30 * DAY });
   else cacheLife({ stale: 0, revalidate: 1, expire: 60 });
   return history;

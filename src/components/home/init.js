@@ -601,7 +601,6 @@ export function initHome({ navigate }) {
   const drawer = document.getElementById('drawer');
   drawer.addEventListener('toggle', e => { if (e.target.open) drawer.querySelectorAll('details[open]').forEach(d => { if (d !== e.target) d.open = false; }); }, true);
 
-  document.querySelector('.nav-menu')?.addEventListener('click', e => { if (e.target.closest('a')) e.currentTarget.removeAttribute('open'); });
 
   show(current);
 

@@ -17,6 +17,11 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      UPSTASH_REDIS_REST_URL: http://srh
+      UPSTASH_REDIS_REST_TOKEN: devdeck-local
+    depends_on:
+      - srh
 
   web:
     build:
@@ -29,6 +34,11 @@ services:
       - path: .env
         required: false
     restart: unless-stopped
+    environment:
+      UPSTASH_REDIS_REST_URL: http://srh
+      UPSTASH_REDIS_REST_TOKEN: devdeck-local
+    depends_on:
+      - srh
     profiles: ["prod"]
 
   card:
@@ -43,3 +53,21 @@ services:
     environment:
       - GITHUB_TOKEN
     profiles: ["cli"]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1"]
+    volumes:
+      - redis-data:/data
+
+  srh:
+    image: hiett/serverless-redis-http:latest
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: devdeck-local
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on:
+      - redis
+
+volumes:
+  redis-data:

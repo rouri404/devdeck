@@ -1,55 +1,39 @@
 import Link from "next/link";
-
-export function LogoMark({ className = "logo-mark" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <use href="#i-mark" />
-    </svg>
-  );
-}
-
-const LINKS: Array<[string, string]> = [
-  ["/#deck", "Deck"],
-  ["/#codex", "Codex"],
-  ["/#battle", "Batalha"],
-  ["/readme", "README"],
-];
+import { Suspense } from "react";
+import { LINKS } from "./links";
+import { NavLinks } from "./NavLinks";
+import { LogoMark } from "./LogoMark";
+import { NavUser, NavUserFallback } from "./NavUser";
 
 export function Nav({ current }: { current?: string }) {
   return (
     <nav className="nav wrap" aria-label="Principal">
       <div className="nav-bar">
-        <Link className="logo" href="/">
+        <Link className="logo" href={current === "/" ? "#top" : "/"}>
           <LogoMark />
           devdeck
         </Link>
-        <ul className="nav-links">
-          {LINKS.map(([href, label]) => (
-            <li key={href}>
-              <Link href={href} aria-current={href === current ? "page" : undefined}>
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link className="nav-quiet" href="/about" aria-current={current === "/about" ? "page" : undefined}>
-          Como calculamos
-        </Link>
-        <Link className="btn btn-light btn-nav" href="/#top">
-          Gerar carta
-        </Link>
-        <details className="nav-menu">
-          <summary>Menu</summary>
-          <ul>
-            {[...LINKS, ["/about", "Como calculamos"] as [string, string]].map(([href, label]) => (
-              <li key={href}>
-                <Link href={href} aria-current={href === current ? "page" : undefined}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <NavLinks current={current} />
+        <div className="nav-end">
+          <Suspense fallback={<NavUserFallback />}>
+            <NavUser next={current && !current.includes("#") ? current : "/battle"} />
+          </Suspense>
+          <Link className="btn btn-light btn-nav" href={current === "/" ? "#top" : "/#top"}>
+            Gerar carta
+          </Link>
+          <details className="nav-menu">
+            <summary>Menu</summary>
+            <ul>
+              {LINKS.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} aria-current={href === current ? "page" : undefined}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
       </div>
     </nav>
   );

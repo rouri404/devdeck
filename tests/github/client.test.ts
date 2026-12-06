@@ -101,6 +101,19 @@ describe("fetchHistory", () => {
     expect(query).not.toContain("y2026:");
   });
 
+  test("muitos anos viram consultas paralelas de até 3 anos, juntadas no fim", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async (_u, init) => {
+      const query = JSON.parse(String(init?.body)).query as string;
+      const years = [...query.matchAll(/y(\d{4}):/g)].map((m) => m[1]);
+      const user = Object.fromEntries(years.map((y) => [`y${y}`, { totalCommitContributions: Number(y) - 2000, totalPullRequestContributions: 0, totalPullRequestReviewContributions: 0, totalIssueContributions: 0, totalRepositoryContributions: 0 }]));
+      return json({ data: { user } });
+    });
+    const h = await createGithubClient({ token: TOKEN, fetch, sleep: noSleep }).fetchHistory("exemplo-dev", [2026, 2018, 2019, 2020, 2021, 2022, 2023, 2024], NOW);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(Object.keys(h.years).map(Number).sort()).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2024]);
+    expect(h.years[2021].commits).toBe(21);
+  });
+
   test("sem anos passados não chama a rede", async () => {
     const fetch = fakeFetch();
     expect(await createGithubClient({ token: TOKEN, fetch }).fetchHistory("conta-nova", [2026], NOW)).toEqual({ fetchedAt: NOW.toISOString(), years: {} });

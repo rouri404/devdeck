@@ -8,14 +8,27 @@
 .logo { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; text-decoration: none; }
 .logo-mark { width: 24px; height: 24px; fill: var(--text); }
 .nav-links { display: flex; gap: 28px; font-size: 15px; }
-.nav-links a, .nav-quiet { text-decoration: none; color: var(--text-2); transition: color .16s var(--ease); }
+.nav-links a { text-decoration: none; color: var(--text-2); transition: color .16s var(--ease); }
 .nav-links a { position: relative; display: block; padding: 8px 0; }
 .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .24s var(--ease); }
-.nav-links a[aria-current], .nav-quiet[aria-current] { color: var(--text); }
+.nav-links a[aria-current] { color: var(--text); }
 .nav-links a[aria-current]::after { transform: scaleX(1); }
-.nav-links a:hover, .nav-quiet:hover { color: var(--text); }
-.nav-quiet { margin-left: auto; font-size: 15px; }
+.nav-links a:hover { color: var(--text); }
 .nav-menu { display: none; }
+.nav-end { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.nav-login { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-size: 15px; transition: color .16s var(--ease), background-color .16s var(--ease); }
+.nav-login:hover { color: var(--text); background: var(--raised-2); }
+.nav-user { position: relative; }
+.nav-user summary { list-style: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+.nav-user summary::-webkit-details-marker { display: none; }
+.nav-user summary img, .nav-user-dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+.nav-user-dot { display: grid; place-items: center; background: var(--raised-2); font-size: 14px; text-transform: uppercase; }
+.nav-user[open] summary img, .nav-user[open] .nav-user-dot { box-shadow: 0 0 0 2px var(--accent); }
+.nav-user-menu { position: absolute; right: 0; top: 44px; z-index: 20; min-width: 200px; padding: 8px; display: grid; gap: 2px; background: var(--raised-2); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2), 0 12px 32px rgb(0 0 0 / 0.5); }
+.nav-user-who { padding: 6px 12px 8px; font: 13px var(--mono); color: var(--text-3); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.nav-user-menu a, .nav-user-menu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font: inherit; font-size: 15px; text-align: left; text-decoration: none; cursor: pointer; }
+.nav-user-menu a:hover, .nav-user-menu button:hover { background: var(--raised); color: var(--text); }
+.nav-user-skel { width: 28px; height: 28px; border-radius: 50%; background: var(--raised-2); }
 
 .hero-body { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; min-height: max(536px, calc(100svh - 80px)); }
 .hero h1 { font-size: 68px; line-height: 1.04; letter-spacing: -0.03em; max-width: 9.5em; }

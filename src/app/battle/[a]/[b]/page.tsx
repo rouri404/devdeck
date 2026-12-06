@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function BattlePage({ params }: { params: Params }) {
   return (
     <>
-      <Nav />
+      <Nav current="/battle" />
       <main className="wrap b-main" id="conteudo">
         <Suspense fallback={<Loading />}>
           <BattleSection params={params} />
@@ -78,6 +78,10 @@ async function BattleSection({ params }: { params: Params }) {
       </header>
       <BattleArena result={result} a={a.card} b={b.card} />
       <div className="u-actions b-actions">
+        <Link className="btn btn-light" href={`/battle?rival=${lb}`}>
+          <Icon name="swords" />
+          Duelar com @{lb} escolhendo a mão
+        </Link>
         <Link className="btn btn-quiet" href={`/battle/${lb}/${la}`}>
           <Icon name="swords" />
           Revanche invertida
