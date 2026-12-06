@@ -28,6 +28,11 @@ describe("cardSvg", () => {
     expect(await cardSvg(data, opts)).toBe(await cardSvg(data, opts));
   }, 20000);
 
+  test("traz a criatura do dev desenhada dentro da imagem", async () => {
+    const svg = await cardSvg(data, { theme: "dark", lang: "pt", avatar: null });
+    expect(svg).toContain("data:image/svg+xml;base64,");
+  }, 20000);
+
   test("funciona sem avatar", async () => {
     expect(await cardSvg(data, { theme: "dark", lang: "pt", avatar: null })).toMatch(/^<svg/);
   }, 20000);

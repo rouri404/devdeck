@@ -49,6 +49,17 @@ O card SHALL exibir avatar, nome, login, tipo, OVR, os seis stats com barras, ra
 - **THEN** todos os elementos listados aparecem no card
 - **AND** o número de série é o mesmo mesmo após o usuário trocar de login
 
+### Requirement: Arte do card
+A arte do card SHALL ser a base isométrica do dev, gerada de forma determinística a partir do login, tipo, estágio, raridade, constância e Codex: cada espécie do Codex vira um prédio na cor da linguagem, com altura pelo nível. O estágio MUST definir o tamanho do terreno e quantos prédios cabem (bit 0, byte 1, kilobyte 2, megabyte 3, gigabyte 4, terabyte 5). O prédio principal MUST ter um telhado próprio do tipo, a lendária MUST ganhar uma bandeira dourada e gigabyte em diante MUST ganhar brilhos. A arte MUST NOT usar criaturas, mascotes ou arte de terceiros.
+
+#### Scenario: Dev em estágio bit
+- **WHEN** o card de um dev em estágio bit é gerado
+- **THEN** a arte mostra um terreno em obra, sem prédios
+
+#### Scenario: Linguagem de nível alto
+- **WHEN** um dev tem Rust no nível 5 e Go no nível 2
+- **THEN** o prédio de Rust é mais alto que o de Go e usa a cor de Rust
+
 ### Requirement: Estados especiais do card
 O sistema SHALL exibir cards próprios para perfil vazio ("Card em branco", estágio Bit, stats zerados), organização, opt-out (sem avatar nem nome), modo somente cache ("na fila") e dados parciais (card normal com selo "dados parciais"), sem exibir erro técnico.
 

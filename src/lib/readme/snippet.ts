@@ -24,8 +24,7 @@ export function readmeSnippet(input: SnippetInput): { markdown: string; workflow
   if (input.mode === "direct") {
     return { markdown: `[![${alt}](${input.origin}/card/${input.login}.svg${qs})](${page})`, workflow: null };
   }
-  const workflow = `# .github/workflows/devdeck.yml, no repositório ${input.login}/${input.login}
-name: Atualizar a carta devdeck
+  const workflow = `name: Atualizar a carta devdeck
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -40,14 +39,16 @@ jobs:
       - name: Baixar a carta
         run: |
           mkdir -p .github/devdeck
-          curl -fsSL --retry 3 --retry-delay 15 "${input.origin}/card/${input.login}.png${qs}" \\
-            -o .github/devdeck/card.png
+          curl -fsSL --retry 3 --retry-delay 15 -o .github/devdeck/card.png \\
+            "${input.origin}/card/${input.login}.png${qs}"
       - name: Commit se mudou
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email \\
+            "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/devdeck/card.png
-          git diff --cached --quiet || git commit -m "chore: atualiza a carta devdeck"
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: atualiza a carta devdeck"
           git push
 `;
   return { markdown: `[![${alt}](./.github/devdeck/card.png)](${page})`, workflow };

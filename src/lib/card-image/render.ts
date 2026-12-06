@@ -2,10 +2,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import { calendarHoles, moveCost, topMoves } from "@/lib/card/view";
+import { moveCost, topMoves } from "@/lib/card/view";
 import { CYCLE } from "@/lib/rules/element";
 import { STAGES } from "@/lib/rules/evolution";
 import type { CardModel, ElementType, StatKey } from "@/lib/types";
+import { EMBLEM, TYPE_COLOR, mixHex } from "@/lib/card/palette";
+import { dioramaFor } from "@/lib/card/diorama";
 
 export const WIDTH = 400;
 export const HEIGHT = 560;
@@ -51,18 +53,7 @@ const T = {
   },
 } as const;
 
-const TYPE_COLOR: Record<ElementType, string> = {
-  metal: "#66768e", corporativo: "#8f6440", mobile: "#138a78", web: "#d99a06",
-  script: "#578a26", dados: "#2c6bd8", lambda: "#c03c7c", neutro: "#a1977f",
-};
-const INK = "#0d2a7d";
 const PAPER = "#f7f4ee";
-const FOIL = "#d6a843";
-const FRAME: Record<Theme, { bg: string; dot: string }> = {
-  dark: { bg: "#12286e", dot: "rgba(255,255,255,0.22)" },
-  light: { bg: "#dfe4ef", dot: "rgba(13,42,125,0.18)" },
-};
-const FRAME_W: Record<string, number> = { bit: 8, byte: 10, kilobyte: 12, megabyte: 14, gigabyte: 16, terabyte: 18 };
 
 type Style = Record<string, string | number>;
 interface El {
@@ -76,22 +67,14 @@ const h = (type: string, style: Style, ...children: Child[]): El => ({
 });
 const img = (src: string, style: Style): El => ({ type: "img", props: { src, style, width: style.width, height: style.height } });
 
-function frame(theme: Theme, stage: string, legendary: boolean, panel: (w: number, h: number) => El): El {
-  const f = FRAME[theme];
-  const w = FRAME_W[stage] ?? 10;
-  const pad = legendary ? 3 : 0;
+function frame(theme: Theme, panel: (w: number, h: number) => El): El {
+  const tc = TYPE_COLOR.neutro;
+  const w = 12;
   return h(
     "div",
-    {
-      width: WIDTH, height: HEIGHT, padding: w, backgroundColor: f.bg,
-      backgroundImage: `radial-gradient(circle at 2px 2px, ${f.dot} 1.2px, transparent 1.6px)`, backgroundSize: "8px 8px",
-      fontFamily: "Pilcrow", color: INK, borderRadius: 12,
-    },
-    h(
-      "div",
-      { width: WIDTH - 2 * w, height: HEIGHT - 2 * w, padding: legendary ? 3 : 0, backgroundColor: legendary ? FOIL : "transparent", borderRadius: 4, overflow: "hidden" },
-      panel(WIDTH - 2 * w - 2 * pad, HEIGHT - 2 * w - 2 * pad),
-    ),
+    { width: WIDTH, height: HEIGHT, padding: w, borderRadius: 22, fontFamily: "Pilcrow", color: mixHex(tc, "#10142c", 0.66),
+      backgroundImage: `linear-gradient(150deg, ${mixHex(tc, "#ffffff", 0.3)}, ${theme === "dark" ? mixHex(tc, "#10142c", 0.18) : tc} 45%, ${mixHex(tc, "#10142c", 0.3)})` },
+    h("div", { width: WIDTH - 2 * w, height: HEIGHT - 2 * w, borderRadius: 13, overflow: "hidden" }, panel(WIDTH - 2 * w, HEIGHT - 2 * w)),
   );
 }
 
@@ -111,118 +94,113 @@ export interface CardImageData {
   calendar: { date: string; count: number }[];
 }
 
+const b64 = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+const emblem = (type: ElementType, size: number, bg: string) =>
+  h("div", { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" },
+    img(b64(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${EMBLEM[type]}</svg>`), { width: size * 0.58, height: size * 0.58 }));
+const tri = (up: boolean) =>
+  img(b64(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 7"><path d="${up ? "M4 0L8 7H0Z" : "M0 0H8L4 7Z"}" fill="${up ? "#1f8a4c" : "#b3403a"}"/></svg>`), { width: 8, height: 7 });
+const CARD_FRAME: Record<string, number> = { bit: 10, byte: 10, kilobyte: 14, megabyte: 14, gigabyte: 18, terabyte: 18 };
+
 export async function cardSvg(data: CardImageData, opts: RenderOptions & { avatar: string | null }): Promise<string> {
   const { card } = data;
   const t = T[opts.lang];
-  const color = TYPE_COLOR[card.type];
   const stage = card.evolution.stage;
   const si = STAGES.findIndex(([s]) => s === stage);
   const tier = card.rarity.tier;
+  const legendary = tier === "lendaria";
+  const type: ElementType = si === 0 ? "neutro" : card.type;
+  const tc = TYPE_COLOR[type];
+  const deep = mixHex(tc, "#10142c", 0.18);
+  const ink = mixHex(tc, "#10142c", 0.66);
+  const soft = (a: number) => mixHex(ink, mixHex(tc, "#fdfbf7", 0.91), 1 - a);
   const moves = topMoves(card.stats, 2);
   const adv = advantage(card.type);
-  const holes = calendarHoles(data.calendar);
-  const fw = FRAME_W[stage] ?? 10;
-  const inner = WIDTH - 2 * fw - (tier === "lendaria" ? 6 : 0) - 32;
-  const cells: (boolean | null)[] = [...Array<null>(holes.offset).fill(null), ...holes.days].slice(-53 * 7);
-  const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => cells.slice(i * 7, i * 7 + 7));
-  const dot = Math.max(2, Math.floor(((inner + 1.5) / Math.max(weeks.length, 1) - 1.5) * 2) / 2);
+  const fw = CARD_FRAME[stage] ?? 10;
   const order: StatKey[] = ["poder", "constancia", "velocidade", "sinergia", "versatilidade", "carisma"];
+  const diorama = dioramaFor(card);
+  const gold = "linear-gradient(100deg, #b8862b, #f6d77c 45%, #fff1bf 60%, #c99a35)";
+  const frameBg = legendary ? "linear-gradient(135deg, #b8862b, #f6d77c 30%, #fff1bf 45%, #c99a35 65%, #f2c14e)"
+    : `linear-gradient(150deg, ${mixHex(tc, "#ffffff", 0.3)}, ${opts.theme === "dark" ? deep : tc} 45%, ${mixHex(tc, "#10142c", 0.3)})`;
+  const tint = mixHex(tc, "#fdfbf7", 0.91);
+  const pw = WIDTH - 2 * fw;
 
-  const panel = (pw: number, ph: number) => h(
+  const root = h(
     "div",
-    { width: pw, height: ph, flexDirection: "column", backgroundColor: PAPER, padding: "14px 16px 12px", borderRadius: 2, overflow: "hidden" },
+    { width: WIDTH, height: HEIGHT, padding: fw, backgroundImage: frameBg, borderRadius: 22, fontFamily: "Pilcrow", color: ink },
     h(
       "div",
-      { justifyContent: "space-between", alignItems: "center", fontSize: 12, color: "rgba(13,42,125,0.72)" },
-      h("div", {}, `${stage}${si > 0 ? t.evolved(STAGES[si - 1][0]) : ""}`),
-      h("div", { gap: 6, alignItems: "center" }, pips({ comum: 1, rara: 2, lendaria: 3 }[tier], INK, 9), t.rarity[tier]),
-    ),
-    h(
-      "div",
-      { justifyContent: "space-between", alignItems: "flex-end", marginTop: 6 },
-      h("div", { fontSize: 22, fontWeight: 500, maxWidth: 270, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, card.name ?? `@${card.login}`),
-      h("div", { alignItems: "baseline", gap: 3 }, h("div", { fontSize: 32, fontWeight: 500, lineHeight: 1 }, String(card.ovr)), h("div", { fontSize: 12 }, "ovr")),
-    ),
-    h(
-      "div",
-      {
-        marginTop: 10, height: 116, alignItems: "center", justifyContent: "center", position: "relative",
-        backgroundColor: "rgba(13,42,125,0.06)",
-        backgroundImage: `radial-gradient(circle at 6px 6px, ${color}55 1.6px, transparent 2px)`, backgroundSize: "12px 12px",
-        ...(tier === "rara" ? { boxShadow: `inset 0 0 0 2px ${FOIL}` } : {}),
-      },
-      opts.avatar
-        ? img(opts.avatar, { width: 88, height: 88, borderRadius: 4, border: `2px solid ${PAPER}` })
-        : h("div", { width: 88, height: 88, backgroundColor: color, opacity: 0.5, borderRadius: 4 }),
-    ),
-    h(
-      "div",
-      { justifyContent: "space-between", marginTop: 8, padding: "5px 8px", backgroundColor: "rgba(13,42,125,0.07)", fontSize: 11, color: "rgba(13,42,125,0.78)" },
-      h("div", { maxWidth: 270 }, card.flags.emptyProfile ? t.empty : t.since(data.createdYear, data.repoCount)),
-      h("div", { fontFamily: "Mono" }, `nº ${card.serial.slice(1)}`),
-    ),
-    h(
-      "div",
-      { flexDirection: "column", gap: 6, marginTop: 12 },
-      ...moves.map((m) =>
-        h(
-          "div",
-          { alignItems: "center", gap: 8 },
-          pips(moveCost(m.value), color, 10),
-          h("div", { flex: 1, fontSize: 15, fontWeight: 500 }, t.move[m.stat]),
-          h("div", { fontSize: 18, fontWeight: 500 }, String(m.value)),
-        ),
-      ),
-    ),
-    h(
-      "div",
-      { flexWrap: "wrap", marginTop: 12, rowGap: 4, fontSize: 11 },
-      ...order.map((s) =>
-        h(
-          "div",
-          { width: Math.floor(inner / 3), justifyContent: "space-between", paddingRight: 12 },
-          h("div", { color: "rgba(13,42,125,0.78)" }, t.stat[s]),
-          h("div", { fontFamily: "Mono" }, String(card.stats[s])),
-        ),
-      ),
-    ),
-    h(
-      "div",
-      { gap: 12, marginTop: 10, fontSize: 11, alignItems: "center" },
-      ...(card.codex.length === 0
-        ? [h("div", { color: "rgba(13,42,125,0.6)" }, t.noLang)]
-        : card.codex.slice(0, 3).map((e) =>
-            h(
-              "div",
-              { alignItems: "center", gap: 4 },
-              h("div", { width: 7, height: 7, backgroundColor: TYPE_COLOR[e.type], borderRadius: 1 }),
-              h("div", {}, e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name),
-              h("div", { color: "rgba(13,42,125,0.55)" }, `${t.level} ${e.level}`),
-            ),
-          )),
-    ),
-    h(
-      "div",
-      { flexDirection: "column", gap: 4, marginTop: "auto" },
+      { width: pw, height: HEIGHT - 2 * fw, flexDirection: "column", padding: "12px 18px 14px", borderRadius: 13, overflow: "hidden",
+        backgroundImage: `linear-gradient(180deg, ${tint}, ${mixHex(tc, "#f4f0e8", 0.95)})`,
+        border: legendary ? "2px solid #c99a35" : `1px solid ${mixHex(tc, tint, 0.55)}` },
       h(
         "div",
-        { gap: 1.5 },
-        ...weeks.map((week) =>
-          h("div", { flexDirection: "column", gap: 1.5 }, ...week.map((on) => h("div", { width: dot, height: dot, borderRadius: 1, backgroundColor: on === null ? "transparent" : on ? INK : "rgba(13,42,125,0.1)" }))),
+        { justifyContent: "space-between", alignItems: "center", fontSize: 13 },
+        h("div", { alignItems: "center", gap: 7 },
+          h("div", { padding: "1px 9px", borderRadius: 7, backgroundColor: deep, color: "#fff", fontWeight: 500 }, stage),
+          si > 0 ? h("div", { color: soft(0.6) }, t.evolved(STAGES[si - 1][0]).replace(/^, /, "")) : null),
+        h("div", { gap: 6, alignItems: "center", color: soft(0.8) }, pips({ comum: 1, rara: 2, lendaria: 3 }[tier], ink, 9), t.rarity[tier]),
+      ),
+      h(
+        "div",
+        { marginTop: 8, marginLeft: -18, marginRight: -18, padding: "7px 18px", alignItems: "center", gap: 10,
+          backgroundImage: legendary ? gold : `linear-gradient(100deg, ${deep}, ${tc})`, color: legendary ? "#2a1d05" : "#fff" },
+        opts.avatar ? img(opts.avatar, { width: 30, height: 30, borderRadius: 15, border: "2px solid rgba(255,255,255,0.9)" }) : null,
+        h("div", { flex: 1, fontSize: 25, fontWeight: 500, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, card.name ?? `@${card.login}`),
+        h("div", { alignItems: "baseline", gap: 4 }, h("div", { fontSize: 12, opacity: 0.8 }, "ovr"), h("div", { fontSize: 34, fontWeight: 500, lineHeight: 1 }, String(card.ovr))),
+      ),
+      h(
+        "div",
+        { marginTop: legendary ? 0 : 10, marginLeft: legendary ? -18 : 0, marginRight: legendary ? -18 : 0, height: legendary ? 240 : 226,
+          borderRadius: legendary ? 0 : 11, position: "relative", alignItems: "center", justifyContent: "center",
+          backgroundImage: legendary
+            ? "radial-gradient(circle at 50% 55%, #fff6d6 0%, #f6d77c 45%, #c99a35 100%)"
+            : `radial-gradient(circle at 50% 42%, rgba(255,255,255,0.75), rgba(255,255,255,0) 55%), linear-gradient(180deg, ${mixHex(tc, "#f7f4ee", 0.54)}, ${mixHex(tc, "#f7f4ee", 0.86)})`,
+          border: legendary ? "none" : `1px solid ${mixHex(tc, tint, 0.45)}` },
+        img(b64(diorama), { width: 260, height: 208, marginTop: 6 }),
+        h("div", { position: "absolute", top: 10, right: 10, borderRadius: 18, border: "2px solid rgba(255,255,255,0.85)" }, emblem(card.type, 30, deep)),
+      ),
+      h(
+        "div",
+        { justifyContent: "space-between", marginTop: 10, padding: "6px 11px", borderRadius: 9, backgroundColor: mixHex(tint, tc, 0.13), fontSize: 12, color: soft(0.75) },
+        h("div", { maxWidth: 270 }, card.flags.emptyProfile ? t.empty : t.since(data.createdYear, data.repoCount)),
+        h("div", { fontFamily: "Mono" }, `nº ${card.serial.slice(1)}`),
+      ),
+      h(
+        "div",
+        { flexDirection: "column", marginTop: 8 },
+        ...moves.map((m, i) =>
+          h(
+            "div",
+            { alignItems: "center", gap: 9, padding: "5px 0", borderTop: i ? `1px dashed ${soft(0.2)}` : "none" },
+            pips(moveCost(m.value), tc, 11),
+            h("div", { flex: 1, fontSize: 17, fontWeight: 500 }, t.move[m.stat]),
+            h("div", { fontSize: 24, fontWeight: 500, color: ink }, String(m.value)),
+          ),
         ),
       ),
-      h("div", { fontSize: 10, fontFamily: "Mono", color: "rgba(13,42,125,0.6)" }, t.days(holes.active)),
-    ),
-    h(
-      "div",
-      { justifyContent: "space-between", alignItems: "center", fontSize: 11, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(13,42,125,0.14)" },
-      h("div", { alignItems: "center", gap: 5 }, h("div", { width: 9, height: 9, backgroundColor: color, borderRadius: 1 }), t.type[card.type]),
-      adv ? h("div", {}, `${t.beats} ${t.type[adv[0]]}`) : null,
-      adv ? h("div", {}, `${t.loses} ${t.type[adv[1]]}`) : null,
-      h("div", { fontFamily: "Mono", fontSize: 10, color: "rgba(13,42,125,0.6)" }, `@${card.login}`),
+      h(
+        "div",
+        { flexWrap: "wrap", marginTop: 6, rowGap: 3, fontSize: 12 },
+        ...order.map((s) =>
+          h(
+            "div",
+            { width: Math.floor((pw - 40) / 3), justifyContent: "space-between", paddingRight: 14 },
+            h("div", { color: soft(0.72) }, t.stat[s]),
+            h("div", { fontWeight: 500 }, String(card.stats[s])),
+          ),
+        ),
+      ),
+      h(
+        "div",
+        { marginTop: "auto", justifyContent: "space-between", alignItems: "center", padding: "6px 10px", borderRadius: 9, backgroundColor: mixHex(tint, tc, 0.13), fontSize: 12 },
+        h("div", { alignItems: "center", gap: 6, fontWeight: 500 }, emblem(type, 18, deep), t.type[type]),
+        adv ? h("div", { alignItems: "center", gap: 5, color: soft(0.75) }, tri(true), `${t.beats} ${t.type[adv[0]]}`) : null,
+        adv ? h("div", { alignItems: "center", gap: 5, color: soft(0.75) }, tri(false), `${t.loses} ${t.type[adv[1]]}`) : null,
+      ),
     ),
   );
-  return satori(frame(opts.theme, stage, tier === "lendaria", panel) as never, { width: WIDTH, height: HEIGHT, fonts: loadFonts() });
+  return satori(root as never, { width: WIDTH, height: HEIGHT, fonts: loadFonts() });
 }
 
 const ERR = {
@@ -248,11 +226,11 @@ export async function errorSvg(code: ImageErrorCode, login: string, opts: Render
   const panel = (pw: number, ph: number) => h(
     "div",
     { width: pw, height: ph, flexDirection: "column", justifyContent: "center", gap: 12, backgroundColor: PAPER, padding: 32 },
-    h("div", { fontSize: 13, fontFamily: "Mono", color: "rgba(13,42,125,0.6)" }, "devdeck"),
+    h("div", { fontSize: 13, fontFamily: "Mono", opacity: 0.6 }, "devdeck"),
     h("div", { fontSize: 26, fontWeight: 500, lineHeight: 1.15 }, title),
-    h("div", { fontSize: 15, lineHeight: 1.45, color: "rgba(13,42,125,0.78)" }, text),
+    h("div", { fontSize: 15, lineHeight: 1.45, opacity: 0.8 }, text),
   );
-  return satori(frame(opts.theme, "bit", false, panel) as never, { width: WIDTH, height: HEIGHT, fonts: loadFonts() });
+  return satori(frame(opts.theme, panel) as never, { width: WIDTH, height: HEIGHT, fonts: loadFonts() });
 }
 
 export function svgToPng(svg: string, scale: 1 | 2): Uint8Array {

@@ -16,7 +16,7 @@
   .deck-side > h2 { order: -2; } .deck-side > .lead { order: -1; }
   .stage { order: 0; margin-top: 32px; }
   .deck-side > :not(h2, .lead) { order: 1; }
-  .origin-grid, .codex, .readme-grid, .faq { grid-template-columns: 1fr; gap: 40px; }
+  .codex, .readme-grid, .faq { grid-template-columns: 1fr; gap: 40px; }
   .battle-grid { grid-template-columns: 1fr; }
   .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
@@ -34,7 +34,8 @@
   .nav-menu summary { list-style: none; height: 36px; padding: 0 12px; display: grid; place-items: center; cursor: pointer; border-radius: 8px; background: var(--raised-2); font-size: 15px; }
   .nav-menu summary::-webkit-details-marker { display: none; }
   .nav-menu ul { position: absolute; right: 0; top: 44px; z-index: 20; min-width: 200px; padding: 8px; background: var(--raised-2); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2), 0 8px 24px rgb(0 0 0 / 0.4); }
-  .nav-menu a { display: block; padding: 8px 12px; text-decoration: none; }
+  .nav-menu a { display: block; padding: 8px 12px; border-radius: 8px; text-decoration: none; color: var(--text-2); }
+  .nav-menu a[aria-current] { color: var(--text); background: var(--raised); }
   .hero-body .hero-text { padding-top: 48px; }
   .hero h1 { font-size: 40px; line-height: 1.08; }
   .hero-sub { margin-top: 16px; font-size: 18px; line-height: 28px; }
@@ -44,6 +45,7 @@
   .gen-prefix + input { margin-left: 0; }
   .btn-light { width: 100%; }
   .art { height: 480px; margin-inline: calc(var(--m) * -1); }
+  .art-hint { right: var(--m); }
   .app-wrap { height: 288px; }
   .chip-name, .chip .i, .app-date { display: none; }
   .chip { padding: 0 4px; }
@@ -60,7 +62,6 @@
   .roster button, .roster-head { grid-template-columns: 1fr 88px 32px; }
   .roster-head span:nth-child(3) { display: none; }
   .roster .rr { display: none; }
-  .origin-photo img { height: 360px; }
   .binder { padding: 16px; margin-inline: calc(var(--m) * -1 + 8px); }
   .pockets { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .pocket { height: 152px; }
@@ -68,10 +69,13 @@
   .arena { padding: 16px 12px; gap: 12px; }
   .fighter { padding: 12px 8px; }
   .fighter .mini { width: 100%; height: auto; }
+  .fighter .mini .c-title strong { font-size: 13px; }
+  .fighter .mini .c-ovr b { font-size: 18px; line-height: 18px; }
+  .fighter .mini .c-ovr small, .fighter .mini .c-face { display: none; }
+  .fighter .mini .c-title { gap: 4px; }
   .fighter .mini .panel { height: auto; }
   .fighter .mini .c-moves, .fighter .mini .c-dex, .fighter .mini .c-stageline { display: none; }
-  .fighter .mini .c-art { height: 72px; }
-  .fighter .mini .c-title { flex-direction: column; gap: 4px; }
+  .fighter .mini .c-art { height: 96px; }
   .fighter .mini .c-foot span:last-child { display: none; }
   .pv { width: 100%; }
   .dialog { padding: 0 12px 12px; }
@@ -82,18 +86,12 @@
   .evo-card .mini { scale: .72 !important; }
   .timeline li { overflow-x: clip; }
   .foot-grid { grid-template-columns: 1fr; }
-  .art-card { left: 50%; scale: .8; }
-  .art-card .tag { display: none; }
   .win-tag { font-size: 11px; padding: 4px 6px; }
   .pockets .empty ~ .empty ~ .empty { display: none; }
-  .origin-back { left: 8px; bottom: -40px; scale: .5; }
-  .p-back { left: 136px; bottom: 196px; max-width: 152px; white-space: normal; }
-  .origin-photo figcaption { padding-left: 176px; }
   .xp-fig { height: 260px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sweep { display: none; }
-  .art-card, .art.dealt .art-card { transform: none; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

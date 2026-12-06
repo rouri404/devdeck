@@ -24,8 +24,13 @@ describe("readmeSnippet", () => {
     expect(s.workflow).toContain('cron: "17 6 * * *"');
     expect(s.workflow).toContain("workflow_dispatch:");
     expect(s.workflow).toContain("contents: write");
-    expect(s.workflow).toContain('curl -fsSL --retry 3 --retry-delay 15 "https://devdeck.example/card/exemplo-dev.png"');
-    expect(s.workflow).toContain("git diff --cached --quiet || git commit");
+    expect(s.workflow).toContain('curl -fsSL --retry 3 --retry-delay 15 -o .github/devdeck/card.png \\\n            "https://devdeck.example/card/exemplo-dev.png"');
+    expect(s.workflow).toContain("git diff --cached --quiet && exit 0\n          git commit");
+  });
+
+  test("nenhuma linha do workflow passa de 80 caracteres com um login comum", () => {
+    const s = readmeSnippet({ ...base, mode: "action", theme: "light", lang: "en" });
+    expect(Math.max(...s.workflow!.split("\n").map((l) => l.length))).toBeLessThanOrEqual(80);
   });
 
   test("sem a carta carregada, o texto alternativo fica só com o login", () => {

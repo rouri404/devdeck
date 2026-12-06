@@ -9,7 +9,6 @@
 .challenge-label { font-size: 15px; color: var(--text-2); }
 .problem .challenge { margin-top: 24px; max-width: 560px; }
 .u-side .challenge { margin-top: 8px; }
-.mini .c-avatar { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; }
 @media (max-width: 720px) {
   .b-main { padding-top: 32px; }
   .b-head h1 { font-size: 36px; }

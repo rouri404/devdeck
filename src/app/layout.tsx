@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ScrollState } from "@/components/layout/ScrollState";
 import { Sprite } from "@/components/ui/Sprite";
 import "@/styles/base.css";
@@ -26,7 +26,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <Sprite />
-        <ScrollState />
+        <Suspense fallback={null}>
+          <ScrollState />
+        </Suspense>
         {children}
       </body>
     </html>

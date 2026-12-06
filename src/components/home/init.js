@@ -1,3 +1,8 @@
+import { cardFxLeave, cardFxMove } from '@/lib/card-fx';
+import { dioramaSvg } from '@/lib/card/diorama';
+import { radarSvg } from '@/lib/card/radar';
+import catalog from '@/lib/rules/codex-catalog.json';
+
 export function initHome({ navigate }) {
   const ac = new AbortController();
   const { signal } = ac;
@@ -66,14 +71,6 @@ export function initHome({ navigate }) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const topMoves = (d, n) => d.stats.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, n);
 
-  function identicon(login) {
-    const r = rng(hash(login)); let cells = '';
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (r() > 0.45) {
-      cells += `<rect x="${x * 14}" y="${y * 14}" width="14" height="14"/>`;
-      if (x < 2) cells += `<rect x="${(4 - x) * 14}" y="${y * 14}" width="14" height="14"/>`;
-    }
-    return `<svg viewBox="0 0 70 70" aria-hidden="true" fill="currentColor">${cells}</svg>`;
-  }
   function holes(login, year, active) {
     const r = rng(hash(login + year)); const on = new Set();
     while (on.size < Math.min(active, 371)) on.add(Math.floor(r() * 371));
@@ -82,27 +79,43 @@ export function initHome({ navigate }) {
   }
   const cost = v => 1 + Math.min(2, Math.floor(v / 35));
   const moveHTML = ([i, v], short) => `<div class="move"><span class="cost" aria-label="custo ${cost(v)}">${'<i></i>'.repeat(cost(v))}</span><strong>${MOVES[i][0]}</strong><b>${v}</b>${short ? '' : `<span class="desc">${MOVES[i][1]}</span>`}</div>`;
-  const holo = '<span class="holo" aria-hidden="true"></span>';
+  const fx = '<span class="fx-holo" aria-hidden="true"></span><span class="fx-glare" aria-hidden="true"></span>';
+  const prism = '<span class="fx-prism" aria-hidden="true"></span>';
+  const LANG = {
+    python: ['py', 'Python', 'dados', 3], sql: ['sql', 'SQL', 'dados', 11], jupyter: ['nb', 'Jupyter', 'dados', 23], r: ['r', 'R', 'dados', 17],
+    javascript: ['js', 'JavaScript', 'web', 1], typescript: ['ts', 'TypeScript', 'web', 2], css: ['css', 'CSS', 'web', 7], html: ['htm', 'HTML', 'web', 6],
+    shell: ['sh', 'Shell', 'script', 9], lua: ['lua', 'Lua', 'script', 31], nix: ['nix', 'Nix', 'script', 64], dockerfile: ['dk', 'Dockerfile', 'script', 14],
+    rust: ['rs', 'Rust', 'metal', 12], go: ['go', 'Go', 'metal', 10], c: ['c', 'C', 'metal', 8], zig: ['zig', 'Zig', 'metal', 52],
+    elixir: ['ex', 'Elixir', 'lambda', 33], erlang: ['erl', 'Erlang', 'lambda', 47], haskell: ['hs', 'Haskell', 'lambda', 29], kotlin: ['kt', 'Kotlin', 'mobile', 15],
+  };
+  function langColor(k) {
+    const nm = (LANG[k]?.[1] || k).toLowerCase();
+    const e = catalog.find(c => c.linguistName.toLowerCase() === nm) || catalog.find(c => c.linguistName.toLowerCase().startsWith(nm));
+    return e?.color ?? null;
+  }
+  const dioramaOf = (d, o = {}) => {
+    const si = o.si ?? d.si;
+    return dioramaSvg({ seed: d.login, type: si === 0 ? 'neutro' : d.type, stage: si, langs: d.species.map(([k, level]) => ({ color: langColor(k), level })), activity: d.stats[1], tier: o.rar || d.rar });
+  };
 
   function cardHTML(d, { flipped = true } = {}) {
-    const st = STAGES[d.si][0]; const prev = d.si > 0 ? `, evolui de ${STAGES[d.si - 1][0]}` : '';
-    const rows = d.stats.map((v, i) => `<div><dt>${STATS[i]}</dt><dd><b>${v}</b></dd></div>`).join('');
-    const years = d.years.map(([y, a]) => `<div class="year"><p class="year-label"><span>${y}</span><span>${a} dias</span></p><div class="holes" aria-hidden="true">${holes(d.login, y, a)}</div></div>`).join('');
+    const st = STAGES[d.si][0]; const prev = d.si > 0 ? `<span class="c-prev">evolui de ${STAGES[d.si - 1][0]}</span>` : '';
+    const years = d.years.slice(0, 1).map(([y, a]) => `<div class="year"><p class="year-label"><span>${y}</span><span>${a} dias</span></p><div class="holes" aria-hidden="true">${holes(d.login, y, a)}</div></div>`).join('');
     return `
       <article class="card${flipped ? ' flipped' : ''}" data-type="${d.type}" data-rarity="${d.rar}" data-stage="${st}" aria-label="Carta de @${esc(d.login)}: ${RAR[d.rar][0]}, tipo ${d.type}, OVR ${d.ovr}, estágio ${st}">
         <div class="card-inner">
           <div class="face face-front"><div class="panel">
-            ${d.rar === 'lendaria' ? holo : ''}
-            <p class="c-stageline"><span>${st}${prev}</span>${rarTag(d.rar)}</p>
-            <p class="c-title"><strong>${esc(d.name)}</strong><span class="c-ovr"><b>${d.ovr}</b>ovr</span></p>
-            <div class="c-art">${d.rar === 'rara' ? holo : ''}${identicon(d.login)}</div>
+            <p class="c-stageline"><span class="c-stage"><b>${st}</b>${prev}</span>${rarTag(d.rar)}</p>
+            <p class="c-title"><strong>${esc(d.name)}</strong><span class="c-ovr"><small>ovr</small><b>${d.ovr}</b></span></p>
+            <div class="c-art">${prism}<span class="c-diorama">${dioramaOf(d)}</span></div>
             <p class="c-dex"><span>${esc(d.flavor)}</span><span class="sn">nº ${d.serial}</span></p>
-            <div class="c-moves">${topMoves(d, 2).map(m => moveHTML(m)).join('')}</div>
-            <dl class="c-stats">${rows}</dl>
-            <p class="c-foot"><span class="type-pip">${d.type}</span><span>vence ${beatsT(d.type)}</span><span>perde para ${losesT(d.type)}</span></p>
-          </div></div>
+            <div class="c-moves">${topMoves(d, 2).map(m => moveHTML(m, true)).join('')}</div>
+            <p class="c-foot"><span class="type-pip">${d.type}</span><span class="c-beats">vence ${beatsT(d.type)}</span><span class="c-loses">perde para ${losesT(d.type)}</span></p>
+          </div>${fx}</div>
           <div class="face face-back" aria-hidden="true"><div class="panel">
             <p class="back-head"><strong>devdeck</strong><span>@${esc(d.login)}</span></p>
+            <div class="back-radar">${radarSvg(d.stats)}</div>
+            <p class="back-species">${d.species.slice(0, 4).map(([k, lv]) => `<span><i style="background:${langColor(k) || 'var(--t-neutro)'}"></i>${LANG[k]?.[1] || k} <span class="lv">nv ${lv}</span></span>`).join('')}</p>
             ${years}
             <p class="back-foot">Um furo para cada dia com contribuição pública</p>
           </div></div>
@@ -114,36 +127,41 @@ export function initHome({ navigate }) {
     return `
       <article class="mini" data-type="${d.type}" data-rarity="${rar}" data-stage="${st}" aria-label="Carta de @${esc(d.login)}, ${RAR[rar][0]}, estágio ${st}">
         <div class="panel">
-          ${rar === 'lendaria' ? holo : ''}
-          <p class="c-stageline"><span>${st}</span>${rarTag(rar)}</p>
-          <p class="c-title"><strong>@${esc(d.login)}</strong><span class="c-ovr"><b>${ov}</b>ovr</span></p>
-          <div class="c-art">${rar === 'rara' ? holo : ''}${identicon(d.login)}</div>
+          <p class="c-stageline"><span class="c-stage"><b>${st}</b></span>${rarTag(rar)}</p>
+          <p class="c-title"><strong>@${esc(d.login)}</strong><span class="c-ovr"><small>ovr</small><b>${ov}</b></span></p>
+          <div class="c-art">${prism}<span class="c-diorama">${dioramaOf(d, { si, rar })}</span></div>
           <div class="c-moves">${moveHTML(topMoves(d, 1)[0], true)}</div>
           <p class="c-dex"><span>${esc(d.flavor)}</span></p>
           <p class="c-foot"><span class="type-pip">${si === 0 ? 'neutro' : d.type}</span><span class="tnum">${fmt(o.xp ?? d.XP)} xp</span></p>
-        </div>
+        </div>${fx}
       </article>`;
   }
 
   document.addEventListener('pointermove', e => {
-    const c = e.target.closest?.('.card, .mini'); if (!c) return;
-    const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    c.style.setProperty('--hx', `${Math.round(x * 100)}%`); c.style.setProperty('--hy', `${Math.round(y * 100)}%`);
-    if (c.classList.contains('card') && !reduced) { c.style.setProperty('--ry', `${((x - .5) * 10).toFixed(1)}deg`); c.style.setProperty('--rx', `${((.5 - y) * 6).toFixed(1)}deg`); }
+    const c = e.target.closest?.('.card, .mini'); if (!c || c.closest('.app')) return;
+    cardFxMove(c, e.clientX, e.clientY, c.classList.contains('mini') ? .7 : 1);
   });
   document.addEventListener('pointerout', e => {
-    const c = e.target.closest?.('.card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--ry'); c.style.removeProperty('--rx'); }
+    const c = e.target.closest?.('.card, .mini'); if (c && !c.contains(e.relatedTarget)) cardFxLeave(c);
   });
 
   document.getElementById('stat-obj').innerHTML = miniHTML(byLogin['carla-meetup']);
-  document.getElementById('origin-back').innerHTML = cardHTML(byLogin['bruno-oss']);
   (function glyphArt() {
     const fig = document.getElementById('art'), canvas = document.getElementById('glyphs');
     const pins = document.getElementById('pins'), lines = document.getElementById('pin-lines');
     const CHARS = '.:/=<>{}#';
     const bruno = byLogin['bruno-oss'];
     let stop = () => {};
+    let art = null;
     cleanups.push(() => stop());
+    const reveal = document.getElementById('art-reveal'), cardBox = document.getElementById('art-card');
+    fig.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') art?.move(e); });
+    fig.addEventListener('pointerleave', () => art?.leave());
+    fig.addEventListener('click', e => art?.toggle(e));
+    fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); art?.toggle(null); } });
+    const dioImg = new Image();
+    dioImg.onload = () => build();
+    dioImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(dioramaOf(bruno))}`;
     function build() {
       if (signal.aborted) return;
       stop();
@@ -155,31 +173,33 @@ export function initHome({ navigate }) {
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const g = src.getContext('2d');
       const sky = g.createRadialGradient(W * .62, H * .42, 20, W * .62, H * .42, Math.max(W, H) * .62);
-      sky.addColorStop(0, 'rgb(64 116 245 / .9)'); sky.addColorStop(.5, 'rgb(36 70 190 / .45)'); sky.addColorStop(1, 'rgb(10 14 30 / 0)');
+      sky.addColorStop(0, 'rgb(150 140 120 / .55)'); sky.addColorStop(.5, 'rgb(90 84 72 / .25)'); sky.addColorStop(1, 'rgb(15 15 17 / 0)');
       g.fillStyle = sky; g.fillRect(0, 0, W, H);
       const s = W < 500 ? Math.min(W / 520, H / 600) : Math.min(W / 720, H / 600), cw = 300 * s, ch = 420 * s, cx = W * (W < 500 ? .5 : .58), cy = H * .5, rot = -13 * Math.PI / 180;
       const P = (x, y) => { const dx = x * s - cw / 2, dy = y * s - ch / 2; return [cx + dx * Math.cos(rot) - dy * Math.sin(rot), cy + dx * Math.sin(rot) + dy * Math.cos(rot)]; };
       g.save(); g.translate(cx, cy); g.rotate(rot); g.translate(-cw / 2, -ch / 2); g.scale(s, s);
-      const cham = (x, y, w, h, c) => { g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); };
-      g.fillStyle = '#2a4bc0'; cham(0, 0, 300, 420, 24); g.fill();
-      g.fillStyle = '#c9d6ff'; for (let x = 20; x < 296; x += 10) { g.fillRect(x, 5, 4, 6); g.fillRect(x, 409, 4, 6); } for (let y = 20; y < 410; y += 12) { g.fillRect(5, y, 6, 4); g.fillRect(289, y, 6, 4); }
-      g.fillStyle = '#efe9dc'; cham(16, 16, 268, 388, 14); g.fill();
-      g.fillStyle = '#0d1a50'; g.fillRect(30, 30, 92, 7);
-      g.fillStyle = '#f2c14e'; [236, 248, 260].forEach(x => g.fillRect(x, 28, 8, 11));
-      g.fillStyle = '#0d1a50'; g.fillRect(30, 52, 132, 14);
-      g.font = '500 44px "Pilcrow Rounded", sans-serif'; g.textAlign = 'right'; g.fillText(String(bruno.ovr), 270, 76);
-      g.fillStyle = '#5d7ad6'; g.fillRect(30, 90, 240, 120);
-      const r = rng(hash('bruno-oss')); g.fillStyle = '#060b24';
-      for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (r() > 0.45) { g.fillRect(114 + x * 14, 115 + y * 14, 14, 14); if (x < 2) g.fillRect(114 + (4 - x) * 14, 115 + y * 14, 14, 14); }
-      g.fillStyle = '#9aa6cf'; g.fillRect(30, 220, 240, 22);
-      g.fillStyle = '#5d6c86'; [258, 292].forEach(y => { [30, 42, 54].forEach(x => g.fillRect(x, y, 9, 9)); });
-      g.fillStyle = '#0d1a50'; g.fillRect(72, 258, 112, 9); g.fillRect(72, 292, 96, 9);
-      g.font = '500 22px "Pilcrow Rounded", sans-serif'; g.fillText('99', 270, 268); g.fillText('98', 270, 302);
-      g.fillStyle = '#1d2a66'; for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) g.fillRect(30 + col * 84, 326 + row * 18, 64, 6);
-      g.fillStyle = '#1d2a66'; g.fillRect(30, 372, 240, 2);
-      g.fillStyle = '#66768e'; g.fillRect(30, 382, 10, 10); g.fillStyle = '#1d2a66'; g.fillRect(46, 384, 40, 6); g.fillRect(190, 384, 80, 6);
+      const rr = (x, y, w, h, c) => { g.beginPath(); g.roundRect(x, y, w, h, c); };
+      g.fillStyle = '#c99a35'; rr(0, 0, 300, 420, 18); g.fill();
+      g.fillStyle = '#f6d77c'; for (let x = 24; x < 280; x += 10) { g.fillRect(x, 5, 3, 3); g.fillRect(x, 412, 3, 3); } for (let y = 24; y < 400; y += 10) { g.fillRect(5, y, 3, 3); g.fillRect(292, y, 3, 3); }
+      g.fillStyle = '#f3ede2'; rr(14, 14, 272, 392, 12); g.fill();
+      g.fillStyle = '#9a4a20'; rr(28, 26, 56, 13, 4); g.fill();
+      g.fillStyle = '#3a2a10'; [238, 250, 262].forEach(x => g.fillRect(x, 27, 8, 11));
+      const band = g.createLinearGradient(14, 0, 286, 0); band.addColorStop(0, '#b8862b'); band.addColorStop(.5, '#f6d77c'); band.addColorStop(1, '#c99a35');
+      g.fillStyle = band; g.fillRect(14, 46, 272, 32);
+      g.fillStyle = '#2a1d05'; g.fillRect(28, 56, 124, 12);
+      g.font = '500 30px "Pilcrow Rounded", sans-serif'; g.textAlign = 'right'; g.fillText(String(bruno.ovr), 272, 73);
+      const sun = g.createRadialGradient(150, 160, 4, 150, 160, 150); sun.addColorStop(0, '#fff3c4'); sun.addColorStop(.5, '#e9a85a'); sun.addColorStop(1, '#a8703a');
+      g.fillStyle = sun; g.fillRect(14, 80, 272, 172);
+      g.fillStyle = '#7a3c1c'; rr(254, 88, 24, 24, 12); g.fill();
+      if (dioImg.naturalWidth) g.drawImage(dioImg, 45, 84, 210, 168);
+      g.fillStyle = '#e6dccb'; rr(28, 262, 244, 30, 8); g.fill();
+      g.fillStyle = '#c8662e'; [[300, 3], [332, 3]].forEach(([y, n]) => { for (let i = 0; i < n; i++) g.fillRect(28 + i * 12, y, 9, 9); });
+      g.fillStyle = '#3a2410'; g.fillRect(72, 300, 112, 9); g.fillRect(72, 332, 96, 9);
+      g.font = '500 22px "Pilcrow Rounded", sans-serif'; g.fillText('99', 272, 310); g.fillText('98', 272, 342);
+      g.fillStyle = '#e6dccb'; rr(24, 362, 252, 26, 8); g.fill();
+      g.fillStyle = '#9a4a20'; g.beginPath(); g.arc(40, 375, 7, 0, 7); g.fill(); g.fillStyle = '#3a2410'; g.fillRect(52, 372, 36, 6); g.fillRect(186, 372, 80, 6);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28;
-      [['#f2c14e', 0], ['#7fd7ff', 26], ['#ff8fd0', 52], ['#f2c14e', 190], ['#9dffb0', 214]].forEach(([c, o]) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, 150 + o); g.lineTo(284, 20 + o); g.lineTo(284, 40 + o); g.lineTo(16, 170 + o); g.fill(); });
+      [['#fff1bf', 0], ['#7fd7ff', 30], ['#ff8fd0', 60]].forEach(([c, o]) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, 150 + o); g.lineTo(284, 20 + o); g.lineTo(284, 40 + o); g.lineTo(16, 170 + o); g.fill(); });
       g.restore();
 
       const cols = Math.floor(W / cell), rows = Math.floor(H / cell);
@@ -192,32 +212,81 @@ export function initHome({ navigate }) {
         const i = (y * cols + x) * 4, a = px[i + 3] / 255; if (a < .05) continue;
         const R = px[i] * a, G = px[i + 1] * a, B = px[i + 2] * a, light = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
         if (light < .035) continue;
-        cells.push({ x, y, light, color: `rgb(${Math.min(255, R * 1.15) | 0} ${Math.min(255, G * 1.15) | 0} ${Math.min(255, B * 1.2) | 0})`, seed: Math.random() * 1000 });
+        const r = Math.min(255, R * 1.15) | 0, gg = Math.min(255, G * 1.15) | 0, b = Math.min(255, B * 1.2) | 0;
+        cells.push({ x, y, light, r, g: gg, b, color: `rgb(${r} ${gg} ${b})`, seed: Math.random() * 1000 });
       }
       const glyphOf = (c, jit) => CHARS[Math.max(0, Math.min(CHARS.length - 1, Math.floor(Math.pow(c.light, 1.2) * CHARS.length) + jit))];
       const put = (c, jit) => { ctx.fillStyle = c.color; ctx.fillText(glyphOf(c, jit), c.x * cell + cell / 2, c.y * cell + cell / 2); };
       ctx.clearRect(0, 0, W, H); cells.forEach(c => put(c, 0));
 
+      cardBox.innerHTML = cardHTML(bruno, { flipped: false });
+      cardBox.style.cssText = `left:${cx - 170}px;top:${cy - 238}px;transform:rotate(-13deg) scale(${cw / 340})`;
+      const lensR = W < 500 ? cell * 13 : cell * 15, ring = cell * 2.5, full = Math.hypot(W, H);
+      let ptr = null, lx = cx, ly = cy, lr = 0, open = false, dirty = true;
+      const target = () => open ? full : ptr ? lensR : 0;
+      const drawAll = () => {
+        ctx.clearRect(0, 0, W, H);
+        for (const c of cells) {
+          if (lr > 1) {
+            const x = c.x * cell + cell / 2, y = c.y * cell + cell / 2, d = Math.hypot(x - lx, y - ly);
+            if (d < lr) continue;
+            if (d < lr + ring) {
+              const k = 1 - (d - lr) / ring;
+              ctx.fillStyle = `rgb(242 193 78 / ${(.35 + k * .65).toFixed(2)})`;
+              ctx.fillText(reduced ? '#' : CHARS[(Math.random() * CHARS.length) | 0], x, y);
+              continue;
+            }
+          }
+          put(c, 0);
+        }
+        reveal.style.setProperty('--lx', `${lx}px`); reveal.style.setProperty('--ly', `${ly}px`); reveal.style.setProperty('--lr', `${lr}px`);
+        fig.classList.toggle('probing', lr > 1 && !open);
+        tagEls.forEach((el, i) => {
+          const [[ax, ay]] = tags[i], on = open || (lr > 1 && Math.hypot(ax - lx, ay - ly) < lr + 24);
+          el.classList.toggle('on', on); lineEls[i * 2]?.classList.toggle('off', !on); lineEls[i * 2 + 1]?.classList.toggle('off', !on);
+        });
+      };
+      const step = () => {
+        const tg = target();
+        lr = reduced || Math.abs(tg - lr) < .5 ? tg : lr + (tg - lr) * (open ? .12 : .25);
+        drawAll();
+        return lr !== tg;
+      };
+      const local = e => { const b = canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+      art = {
+        move(e) { ptr = local(e); if (!open) { lx = ptr.x; ly = ptr.y; } dirty = true; if (reduced) step(); },
+        leave() { ptr = null; dirty = true; if (reduced) step(); },
+        toggle(e) {
+          open = !open;
+          if (e && e.clientX) { const p = local(e); lx = p.x; ly = p.y; } else if (!ptr) { lx = cx; ly = cy; }
+          dirty = true; if (reduced) step();
+        },
+      };
+
       const tags = W < 500
-        ? [[P(262, 66), 'ovr 91', 40, -64], [P(250, 32), 'lendária', -100, -60], [P(120, 262), 'ofensiva diária 99', -20, 120]]
-        : [[P(80, 58), '@bruno-oss', -150, -60], [P(250, 32), 'lendária', 70, -70], [P(262, 66), 'ovr 91', 130, 10], [P(150, 150), '3.200 estrelas', -210, 40], [P(120, 262), 'ofensiva diária 99', -170, 110], [P(220, 390), 'gigabyte, 41.800 xp', 110, 90]];
+        ? [[P(262, 62), 'ovr 91', 40, -64], [P(250, 32), 'lendária', -100, -60], [P(110, 305), 'ofensiva diária 99', -20, 120]]
+        : [[P(80, 62), '@bruno-oss', -150, -60], [P(250, 32), 'lendária', 70, -70], [P(262, 62), 'ovr 91', 130, 10], [P(150, 186), 'prédios de Rust, Go e Shell', -210, 40], [P(110, 305), 'ofensiva diária 99', -170, 110], [P(56, 32), 'gigabyte, 41.800 xp', -100, -110]];
       pins.innerHTML = tags.map(([[x, y], t, dx, dy]) => `<span class="tag" style="left:${x + dx}px;top:${y + dy}px">${t}</span>`).join('');
       lines.setAttribute('viewBox', `0 0 ${W} ${H}`);
       lines.innerHTML = tags.map(([[x, y], , dx, dy]) => `<line x1="${x}" y1="${y}" x2="${x + dx * .82}" y2="${y + dy * .82}"/><rect x="${x - 3}" y="${y - 3}" width="6" height="6"/>`).join('');
+      const tagEls = [...pins.children], lineEls = [...lines.children];
+      drawAll();
 
-      if (reduced) return;
-      let raf = 0, last = 0, step = 0, visible = true;
+      if (reduced) { stop = () => { art = null; }; return; }
+      let raf = 0, last = 0, tick = 0, visible = true;
       const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(canvas);
       const loop = now => {
         raf = requestAnimationFrame(loop);
-        if (!visible || now - last < 125) return; last = now; step++;
+        if (!visible) return;
+        if (dirty || lr > 1) { dirty = step(); return; }
+        if (now - last < 125) return; last = now; tick++;
         for (let k = 0; k < cells.length * .02; k++) {
           const c = cells[(Math.random() * cells.length) | 0];
-          ctx.clearRect(c.x * cell, c.y * cell, cell, cell); put(c, Math.sin(c.seed + step) > .6 ? 1 : 0);
+          ctx.clearRect(c.x * cell, c.y * cell, cell, cell); put(c, Math.sin(c.seed + tick) > .6 ? 1 : 0);
         }
       };
       raf = requestAnimationFrame(loop);
-      stop = () => { cancelAnimationFrame(raf); io.disconnect(); };
+      stop = () => { cancelAnimationFrame(raf); io.disconnect(); art = null; };
     }
     let t; const rebuild = () => { clearTimeout(t); t = setTimeout(build, 120); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
@@ -274,13 +343,6 @@ export function initHome({ navigate }) {
     navigate(v);
   });
 
-  const LANG = {
-    python: ['py', 'Python', 'dados', 3], sql: ['sql', 'SQL', 'dados', 11], jupyter: ['nb', 'Jupyter', 'dados', 23], r: ['r', 'R', 'dados', 17],
-    javascript: ['js', 'JavaScript', 'web', 1], typescript: ['ts', 'TypeScript', 'web', 2], css: ['css', 'CSS', 'web', 7], html: ['htm', 'HTML', 'web', 6],
-    shell: ['sh', 'Shell', 'script', 9], lua: ['lua', 'Lua', 'script', 31], nix: ['nix', 'Nix', 'script', 64], dockerfile: ['dk', 'Dockerfile', 'script', 14],
-    rust: ['rs', 'Rust', 'metal', 12], go: ['go', 'Go', 'metal', 10], c: ['c', 'C', 'metal', 8], zig: ['zig', 'Zig', 'metal', 52],
-    elixir: ['ex', 'Elixir', 'lambda', 33], erlang: ['erl', 'Erlang', 'lambda', 47], haskell: ['hs', 'Haskell', 'lambda', 29], kotlin: ['kt', 'Kotlin', 'mobile', 15],
-  };
   const LEVELS = ['ovo', 'filhote', 'jovem', 'adulto', 'ancião', 'mítico'];
   function renderCodex() {
     const d = byLogin[current]; const slots = 12;
@@ -401,7 +463,7 @@ export function initHome({ navigate }) {
     const q = []; if (state.theme) q.push('theme=light'); if (state.lang) q.push('lang=en'); if (state.compact) q.push('layout=compact');
     const qs = q.length ? `?${q.join('&')}` : ''; const alt = `Carta devdeck de @${current}`;
     snippet.textContent = state.action
-      ? `![${alt}](./.github/devdeck/card.png)\n\n# .github/workflows/devdeck.yml\non:\n  schedule:\n    - cron: "17 6 * * *"\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  update:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          mkdir -p .github/devdeck\n          curl -fsSL --retry 3 "https://devdeck.example/card/${current}.png${qs}" \\\n            -o .github/devdeck/card.png\n      - run: |\n          git add .github/devdeck/card.png\n          git diff --cached --quiet || git commit -m "chore: atualiza carta devdeck"\n          git push`
+      ? `![${alt}](./.github/devdeck/card.png)\n\n# .github/workflows/devdeck.yml\non:\n  schedule:\n    - cron: "17 6 * * *"\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  update:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          mkdir -p .github/devdeck\n          curl -fsSL --retry 3 -o .github/devdeck/card.png \\\n            "https://devdeck.example/card/${current}.png${qs}"\n      - run: |\n          git add .github/devdeck/card.png\n          git diff --cached --quiet && exit 0\n          git commit -m "chore: atualiza a carta devdeck"\n          git push`
       : `![${alt}](https://devdeck.example/card/${current}.svg${qs})`;
   }
   document.getElementById('bands').addEventListener('click', e => {

@@ -40,11 +40,12 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
         </form>
         <p class="gen-help" id="gen-help" aria-live="polite">Só dados públicos do GitHub. Experimente o seu usuário</p>
       </div>
-      <figure class="art" id="art">
+      <figure class="art" id="art" tabindex="0" aria-describedby="art-hint">
         <canvas id="glyphs" aria-hidden="true"></canvas>
-        <div class="art-card" id="art-card"></div>
+        <div class="art-reveal" id="art-reveal"><div class="art-card" id="art-card"></div></div>
         <svg class="pins-lines" id="pin-lines" aria-hidden="true"></svg>
         <div class="pins" id="pins" aria-hidden="true"></div>
+        <p class="art-hint" id="art-hint"><span class="h-mouse">Passe o cursor para ver a carta renderizada. Clique para revelar tudo</span><span class="h-touch">Toque para revelar a carta renderizada</span></p>
         <figcaption class="sr-only">A carta lendária de @bruno-oss desenhada com caracteres de código: 91 de OVR, 3.200 estrelas, estágio gigabyte</figcaption>
       </figure>
     </div>
@@ -106,22 +107,6 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
       </div>
     </section>
 
-    <section class="origin" aria-labelledby="origin-title">
-      <div class="wrap origin-grid">
-        <div class="origin-text">
-          <h2 id="origin-title">O verso da carta é o seu ano no GitHub</h2>
-          <p>Cada furo no verso é um dia em que você contribuiu em algum repositório público nos últimos 365 dias. Quanto mais furos, mais alta a constância.</p>
-          <p>O desenho vem dos cartões perfurados, que guardavam dados antes das telas: em 1890, foram eles que contaram a população dos Estados Unidos numa máquina Hollerith, como a da foto.</p>
-        </div>
-        <figure class="origin-photo">
-          <div class="origin-back" id="origin-back" aria-hidden="true"></div>
-          <p class="pin p-back" aria-hidden="true">1 furo = 1 dia com contribuição</p>
-          <img src="/assets/close-up-of-the-hollerith-machine-in.jpg" width="1100" height="1452" alt="Mulher operando uma máquina Hollerith, perfurando cartões numa mesa de escritório, em foto antiga em preto e branco." decoding="async">
-          <figcaption>Operadora de uma máquina Hollerith, National Museum of Health and Medicine</figcaption>
-        </figure>
-      </div>
-    </section>
-
     <section class="codex wrap" id="codex" aria-labelledby="codex-title">
       <div class="codex-side">
         <h2 id="codex-title">Codex de linguagens</h2>
@@ -157,7 +142,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
             <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="o2"><span class="knob"></span></button>
           </div>
           <div class="opt on" data-key="theme">
-            <div><p class="opt-title" id="o3">Tema claro</p><p class="opt-desc">Papel claro e tinta cobalto, para READMEs de fundo branco</p></div>
+            <div><p class="opt-title" id="o3">Tema claro</p><p class="opt-desc">Moldura e papel claros, para READMEs de fundo branco</p></div>
             <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="o3"><span class="knob"></span></button>
           </div>
           <div class="opt" data-key="compact">
@@ -271,7 +256,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
         <li><a href="/sobre">Como calculamos</a></li>
         <li><a href="/sobre#d-priv">Privacidade</a></li>
       </ul>
-      <p class="foot-meta">© 2026 devdeck. Os devs do deck, do codex e da batalha são fictícios<br>Foto: National Museum of Health and Medicine, via Wikimedia Commons, CC BY 2.0</p>
+      <p class="foot-meta">© 2026 devdeck. Os devs do deck, do codex e da batalha são fictícios<br></p>
     </div>
   </footer>
 
