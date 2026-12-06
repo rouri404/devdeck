@@ -89,10 +89,10 @@ Para o mesmo snapshot, a mesma `RULES_VERSION` e os mesmos parâmetros, o sistem
 - **THEN** os bytes das duas imagens são idênticos
 
 ### Requirement: Transparência das fórmulas
-O sistema SHALL publicar a página `/sobre` com todas as fórmulas, limiares e a `RULES_VERSION` vigente, e o aviso de que o card mede atividade pública no GitHub, não o valor de uma pessoa.
+O sistema SHALL publicar a página `/about` com todas as fórmulas, limiares e a `RULES_VERSION` vigente, e o aviso de que o card mede atividade pública no GitHub, não o valor de uma pessoa.
 
 #### Scenario: Consulta das fórmulas
-- **WHEN** o usuário abre `/sobre`
+- **WHEN** o usuário abre `/about`
 - **THEN** a página lista as fórmulas de stats, OVR, raridade, níveis, XP e batalha com a versão vigente
 
 ### Requirement: Acessibilidade

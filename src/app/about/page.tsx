@@ -29,7 +29,7 @@ export default function SobrePage() {
       .join(", ");
   return (
     <>
-      <Nav />
+      <Nav current="/about" />
       <main className="wrap b-main doc" id="conteudo">
         <header className="b-head">
           <h1>Como calculamos</h1>
@@ -39,8 +39,8 @@ export default function SobrePage() {
           </p>
         </header>
 
-        <section className="u-block" aria-labelledby="d-dados">
-          <h2 id="d-dados">De onde vêm os números</h2>
+        <section className="u-block" aria-labelledby="d-data">
+          <h2 id="d-data">De onde vêm os números</h2>
           <p>
             Estrelas, repositórios e linguagens contam só os seus repositórios públicos que não são fork. Projetos de organizações ou
             de outras pessoas ficam de fora, para que um PR num projeto famoso não vire poder emprestado. Já commits, PRs, reviews,
@@ -80,8 +80,8 @@ export default function SobrePage() {
           </p>
         </section>
 
-        <section className="u-block" aria-labelledby="d-rar">
-          <h2 id="d-rar">Raridade</h2>
+        <section className="u-block" aria-labelledby="d-rarity">
+          <h2 id="d-rarity">Raridade</h2>
           <p>
             score = 0,6 × normLog(estrelas, 5.000) + 0,4 × normLog(contribuições nos últimos 90 dias, 400). Abaixo de {RARITY.rara} a
             carta é comum, de {RARITY.rara} a {RARITY.lendaria - 1} é rara, e a partir de {RARITY.lendaria} é lendária
@@ -96,8 +96,8 @@ export default function SobrePage() {
           </ul>
         </section>
 
-        <section className="u-block" aria-labelledby="d-tipo">
-          <h2 id="d-tipo">Tipo e vantagem</h2>
+        <section className="u-block" aria-labelledby="d-type">
+          <h2 id="d-type">Tipo e vantagem</h2>
           <p>O tipo vem da espécie de maior nível no seu Codex. No empate, ganha a que tem mais código. Sem linguagem, o tipo é neutro</p>
           <table className="doc-table">
             <thead>
@@ -144,8 +144,8 @@ export default function SobrePage() {
           </ol>
         </section>
 
-        <section className="u-block" aria-labelledby="d-evo">
-          <h2 id="d-evo">Evolução</h2>
+        <section className="u-block" aria-labelledby="d-evolution">
+          <h2 id="d-evolution">Evolução</h2>
           <p>
             Cada ano rende XP: commits (até 5.000 por ano) × 1, PRs × 5, reviews × 3, issues × 2 e repositórios criados × 10. Cada ano
             de conta soma mais 100. A moldura da carta engrossa a cada estágio
@@ -160,8 +160,8 @@ export default function SobrePage() {
           </ol>
         </section>
 
-        <section className="u-block" aria-labelledby="d-bat">
-          <h2 id="d-bat">Batalha</h2>
+        <section className="u-block" aria-labelledby="d-battle">
+          <h2 id="d-battle">Batalha</h2>
           <p>
             Seis rodadas, uma por stat, sempre na mesma ordem. O maior valor leva a rodada, e diferença menor que 1 é empate. Vence
             quem levar mais rodadas. No empate, decide a soma dos valores, depois o XP, e por fim fica o empate técnico. Não há
@@ -169,8 +169,8 @@ export default function SobrePage() {
           </p>
         </section>
 
-        <section className="u-block" aria-labelledby="d-priv">
-          <h2 id="d-priv">Privacidade</h2>
+        <section className="u-block" aria-labelledby="d-privacy">
+          <h2 id="d-privacy">Privacidade</h2>
           <p>
             O devdeck lê só o que qualquer pessoa vê no seu perfil público, e não guarda nada além de um cache de até 7 dias. A opção
             de tirar a sua carta da coleção chega na próxima versão. A carta mede atividade pública no GitHub, não o valor de uma
@@ -179,7 +179,7 @@ export default function SobrePage() {
         </section>
 
         <div className="u-actions">
-          <Link className="btn btn-light" href="/#gerar">
+          <Link className="btn btn-light" href="/#top">
             Gerar minha carta
           </Link>
         </div>

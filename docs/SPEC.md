@@ -405,13 +405,13 @@ src/
     page.tsx                         # Home
     u/[login]/page.tsx               # Página do card
     u/[login]/codex/page.tsx         # (Fase 2)
-    u/[login]/evolucao/page.tsx      # (Fase 2)
-    batalha/page.tsx                 # Formulário de batalha
-    batalha/[a]/[b]/page.tsx         # Resultado da batalha
+    u/[login]/evolution/page.tsx     # (Fase 2)
+    battle/page.tsx                  # Formulário de batalha
+    battle/[a]/[b]/page.tsx          # Resultado da batalha
     readme/page.tsx                  # Gerador de embed + Action
-    privacidade/page.tsx, sobre/page.tsx
+    privacy/page.tsx, about/page.tsx
     card/[file]/route.ts             # /card/{login}.svg | .png
-    batalha-img/[a]/[b]/route.ts     # PNG OG da batalha
+    battle-img/[a]/[b]/route.ts      # PNG OG da batalha
     api/v1/...                       # JSON (ver seção 8)
   lib/
     github/   client.ts, queries/*.graphql, normalize.ts, budget.ts
@@ -695,12 +695,12 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 | `/` | Home: campo de username, galeria de exemplos, CTA de batalha | v1 |
 | `/u/{login}` | Página do card | v1 |
 | `/u/{login}/codex` | Codex de Linguagens | 2 |
-| `/u/{login}/evolucao` | Linha do tempo | 2 |
-| `/batalha` | Formulário com dois usernames | v1 |
-| `/batalha/{a}/{b}` | Resultado. Usa dois segmentos porque logins podem conter hífen, o que tornaria `a-vs-b` ambíguo | v1 |
+| `/u/{login}/evolution` | Linha do tempo | 2 |
+| `/battle` | Formulário com dois usernames | v1 |
+| `/battle/{a}/{b}` | Resultado. Usa dois segmentos porque logins podem conter hífen, o que tornaria `a-vs-b` ambíguo | v1 |
 | `/readme` | Gerador de embed e GitHub Action | v1 |
-| `/sobre` | "Como calculamos" | v1 |
-| `/privacidade` | Política e opt-out | v1 |
+| `/about` | "Como calculamos" | v1 |
+| `/privacy` | Política e opt-out | v1 |
 
 ### 8.2 Imagens
 
@@ -708,7 +708,7 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 |---|---|---|
 | `GET /card/{login}.svg` | `theme=dark\|light` (padrão `dark`), `lang=pt\|en` (padrão `pt`), `layout=card\|compact` (`compact` na Fase 2) | SVG 400×560 |
 | `GET /card/{login}.png` | os mesmos + `scale=1\|2` (padrão 2) | PNG 800×1120 (escala 2) |
-| `GET /batalha-img/{a}/{b}.png` | `lang` | PNG 1200×630 (OG) |
+| `GET /battle-img/{a}/{b}.png` | `lang` | PNG 1200×630 (OG) |
 
 **Erros em imagens** retornam **200 com um card de erro** (usuário não encontrado, organização, opt-out, na fila) e o cabeçalho `X-DevDeck-Error: <CODE>`. Uma imagem quebrada no README é pior do que um card explicando o problema.
 
@@ -818,7 +818,7 @@ O README então referencia `./.github/devdeck/card.png`. **Dois modos** são ofe
 |---|---|---|
 | **Home** `/` | Campo `github.com/ [_____]` com botão "Gerar card"; galeria de cards de exemplo (apenas da equipe ou de quem autorizou); CTA "Desafie alguém" | Validação inline do login |
 | **Card** `/u/{login}` | Card grande com inclinação 3D e brilho holográfico no hover (CSS sobre o SVG); painel lateral com stats e tooltips ("Por que meu PODER é 52?"); ações: **Copiar para README**, **Baixar PNG**, **Desafiar**, **Atualizar agora**, **Codex** e **Evolução** (Fase 2) | Carregando (esqueleto do card virando), velho ("dados de 2 dias atrás"), parcial |
-| **Batalha** `/batalha/{a}/{b}` | Dois cards frente a frente; indicador de vantagem de tipo; 6 rodadas reveladas em sequência (pode pular); placar; narração; botões "Revanche invertida" e "Compartilhar" | Um dos lados inválido ou com opt-out; espelho |
+| **Batalha** `/battle/{a}/{b}` | Dois cards frente a frente; indicador de vantagem de tipo; 6 rodadas reveladas em sequência (pode pular); placar; narração; botões "Revanche invertida" e "Compartilhar" | Um dos lados inválido ou com opt-out; espelho |
 | **README** `/readme` | Preview ao vivo; seletores de tema, idioma e modo (direto ou Action); snippet Markdown com texto alternativo; YAML da Action com botão de copiar | — |
 | **Codex** (Fase 2) | Grade numerada #001–#080: descobertas coloridas com emblema e nível, não descobertas em silhueta "???"; filtro por tipo; barra "12/80 espécies"; ficha da espécie ao clicar | Codex vazio |
 | **Evolução** (Fase 2) | Slider por ano mostrando o card no fim de cada ano; barras de XP por ano; marcos ("Virou Megabyte em 2019") | Conta nova (1 ano) |
@@ -874,7 +874,7 @@ Formato: **Dado** / **Quando** / **Então**. Cada critério deve virar ao menos 
 
 ### 11.2 Batalha (v1)
 
-- **CA-2.1** Dados dois usuários válidos, quando acesso `/batalha/{a}/{b}`, então vejo 6 rodadas, placar, vencedor e narração.
+- **CA-2.1** Dados dois usuários válidos, quando acesso `/battle/{a}/{b}`, então vejo 6 rodadas, placar, vencedor e narração.
 - **CA-2.2** Para quaisquer `a` e `b`, `batalha(a, b)` é o espelho exato de `batalha(b, a)` (teste de propriedade com 1.000 pares gerados).
 - **CA-2.3** Dados os mesmos snapshots, quando repito a batalha, então o resultado e a narração são idênticos.
 - **CA-2.4** Dado um tipo com vantagem, então os valores efetivos desse lado são `stat × 1,15` e a vantagem aparece na tela.

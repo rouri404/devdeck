@@ -11,7 +11,7 @@
 .nav-links a, .nav-quiet { text-decoration: none; color: var(--text-2); transition: color .16s var(--ease); }
 .nav-links a { position: relative; display: block; padding: 8px 0; }
 .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .24s var(--ease); }
-.nav-links a[aria-current] { color: var(--text); }
+.nav-links a[aria-current], .nav-quiet[aria-current] { color: var(--text); }
 .nav-links a[aria-current]::after { transform: scaleX(1); }
 .nav-links a:hover, .nav-quiet:hover { color: var(--text); }
 .nav-quiet { margin-left: auto; font-size: 15px; }
@@ -32,30 +32,17 @@
 
 .art { position: relative; height: 536px; }
 .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.art { cursor: crosshair; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-.art-hint { position: absolute; right: 0; bottom: 8px; font: 12px var(--mono); color: var(--text-3); pointer-events: none; }
-.art-hint .h-touch { display: none; }
-@media (hover: none) { .art-hint .h-mouse { display: none; } .art-hint .h-touch { display: inline; } }
+.art { cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
+.pins .tag, .pins-lines g { transition: opacity .25s var(--ease); }
+.pins .tag.away, .pins-lines g.away { opacity: 0; }
 .pins-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pins-lines line { stroke: var(--accent); stroke-width: 1; }
 .pins-lines rect { fill: var(--accent); }
 .pins { position: absolute; inset: 0; }
 .pins .tag { position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
-.js .pins .tag, .js .pins-lines { animation: pin .4s var(--ease) both; animation-delay: .5s; }
-.js .pins .tag:nth-child(2) { animation-delay: .55s; } .js .pins .tag:nth-child(3) { animation-delay: .6s; }
-.js .pins .tag:nth-child(4) { animation-delay: .65s; } .js .pins .tag:nth-child(5) { animation-delay: .7s; }
 @keyframes pin { from { opacity: 0; } to { opacity: 1; } }
 
-.art-reveal { position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px), #000 var(--lr, 0px), transparent calc(var(--lr, 0px) + 1px));
-  mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px), #000 var(--lr, 0px), transparent calc(var(--lr, 0px) + 1px)); }
-.art-card { position: absolute; width: 340px; height: 476px; transform-origin: 50% 50%; }
 .art:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
-.pins .tag { transition: background-color .2s var(--ease), color .2s var(--ease), scale .2s var(--ease); }
-.art.probing .pins .tag:not(.on) { background: var(--raised-2); color: var(--text-3); }
-.art.probing .pins .tag.on { scale: 1.08; }
-.pins-lines line, .pins-lines rect { transition: opacity .2s var(--ease); }
-.art.probing .pins-lines .off { opacity: .25; }
 .gen-help a { color: var(--text); text-underline-offset: 3px; }
 
 .app-wrap { height: 300px; overflow: hidden; margin-top: 8px; }

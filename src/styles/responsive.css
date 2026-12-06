@@ -45,7 +45,6 @@
   .gen-prefix + input { margin-left: 0; }
   .btn-light { width: 100%; }
   .art { height: 480px; margin-inline: calc(var(--m) * -1); }
-  .art-hint { right: var(--m); }
   .app-wrap { height: 288px; }
   .chip-name, .chip .i, .app-date { display: none; }
   .chip { padding: 0 4px; }

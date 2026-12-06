@@ -11,7 +11,7 @@ type Search = Promise<{ login?: string }>;
 export default function ReadmePage({ searchParams }: { searchParams: Search }) {
   return (
     <>
-      <Nav />
+      <Nav current="/readme" />
       <main className="wrap b-main" id="conteudo">
         <header className="b-head">
           <h1>A carta no seu README</h1>

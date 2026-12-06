@@ -18,7 +18,7 @@ export function ChallengeForm({ login, label = "Desafiar outro dev" }: { login: 
         if (!isValidLogin(v)) return setError("Esse não parece um usuário do GitHub");
         setError(null);
         setPending(true);
-        router.push(`/batalha/${login}/${v}`);
+        router.push(`/battle/${login}/${v}`);
       }}
     >
       <label className="challenge-label" htmlFor="rival">

@@ -14,11 +14,9 @@ export function ScrollState() {
     const spied: [HTMLAnchorElement, HTMLElement][] = [];
     for (const a of links) {
       const url = new URL(a.href, location.href);
-      a.removeAttribute("aria-current");
-      if (url.pathname !== location.pathname) continue;
-      const target = url.hash ? document.getElementById(url.hash.slice(1)) : null;
+      if (url.pathname !== location.pathname || !url.hash) continue;
+      const target = document.getElementById(url.hash.slice(1));
       if (target) spied.push([a, target]);
-      else if (!url.hash) a.setAttribute("aria-current", "page");
     }
 
     let frame = 0;

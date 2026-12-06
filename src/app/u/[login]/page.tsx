@@ -217,7 +217,7 @@ function CardView({ card, snapshot, historyMissing }: { card: CardModel; snapsho
             <Icon name="file" />
             Pôr no README
           </Link>
-          <Link className="btn btn-quiet" href="/#gerar">
+          <Link className="btn btn-quiet" href="/#top">
             <Icon name="card" />
             Gerar outra carta
           </Link>

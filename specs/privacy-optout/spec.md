@@ -9,7 +9,7 @@ Respeitar a privacidade de quem tem o perfil transformado em card: opt-out verif
 O sistema SHALL permitir que a pessoa remova o próprio card após entrar com GitHub (OAuth sem escopos extras), via `POST /api/v1/me/optout`. O opt-out MUST ser registrado pelo `githubId`, para valer mesmo após troca de login.
 
 #### Scenario: Opt-out confirmado
-- **WHEN** a pessoa autenticada como `octocat` confirma o opt-out em `/privacidade`
+- **WHEN** a pessoa autenticada como `octocat` confirma o opt-out em `/privacy`
 - **THEN** o `githubId` de `octocat` é registrado como opt-out sem expiração
 
 #### Scenario: Troca de login após opt-out
@@ -46,10 +46,10 @@ Na v1, os dados do GitHub MUST ficar armazenados apenas durante o TTL do cache (
 - **THEN** nenhum dado desse login permanece armazenado
 
 ### Requirement: Política de privacidade
-A página `/privacidade` SHALL explicar quais dados são usados, por quanto tempo ficam guardados, a base no tratamento de dados públicos (LGPD/GDPR) e como fazer ou desfazer o opt-out.
+A página `/privacy` SHALL explicar quais dados são usados, por quanto tempo ficam guardados, a base no tratamento de dados públicos (LGPD/GDPR) e como fazer ou desfazer o opt-out.
 
 #### Scenario: Leitura da política
-- **WHEN** o usuário abre `/privacidade`
+- **WHEN** o usuário abre `/privacy`
 - **THEN** a página lista os campos usados, os prazos de retenção e o botão "Entrar com GitHub para remover meu card"
 
 ### Requirement: Uso responsável

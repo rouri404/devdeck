@@ -52,7 +52,7 @@ const PROBLEM: Record<string, (login: string) => string> = {
 async function BattleSection({ params }: { params: Params }) {
   const raw = await params;
   const [la, lb] = [normalizeLogin(decodeURIComponent(raw.a)), normalizeLogin(decodeURIComponent(raw.b))];
-  if (la !== raw.a || lb !== raw.b) redirect(`/batalha/${la}/${lb}`);
+  if (la !== raw.a || lb !== raw.b) redirect(`/battle/${la}/${lb}`);
   const [a, b] = await Promise.all([loadCard(la), loadCard(lb)]);
   const bad = [a, b].find((r): r is Extract<CardResult, { ok: false }> => !r.ok);
   if (bad || !a.ok || !b.ok) {
@@ -78,7 +78,7 @@ async function BattleSection({ params }: { params: Params }) {
       </header>
       <BattleArena result={result} a={a.card} b={b.card} />
       <div className="u-actions b-actions">
-        <Link className="btn btn-quiet" href={`/batalha/${lb}/${la}`}>
+        <Link className="btn btn-quiet" href={`/battle/${lb}/${la}`}>
           <Icon name="swords" />
           Revanche invertida
         </Link>

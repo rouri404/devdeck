@@ -2,32 +2,32 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
 
   <nav class="nav wrap" aria-label="Principal">
       <div class="nav-bar">
-        <a class="logo" href="#topo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
+        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
         <ul class="nav-links">
           <li><a href="#deck">Deck</a></li>
           <li><a href="#codex">Codex</a></li>
-          <li><a href="#batalha">Batalha</a></li>
+          <li><a href="#battle">Batalha</a></li>
           <li><a href="#readme">README</a></li>
         </ul>
-        <a class="nav-quiet" href="/sobre">Como calculamos</a>
-        <a class="btn btn-light btn-nav" href="#gerar">Gerar carta</a>
+        <a class="nav-quiet" href="/about">Como calculamos</a>
+        <a class="btn btn-light btn-nav" href="#top">Gerar carta</a>
         <details class="nav-menu">
           <summary>Menu</summary>
           <ul>
             <li><a href="#deck">Deck</a></li>
             <li><a href="#codex">Codex</a></li>
-            <li><a href="#batalha">Batalha</a></li>
+            <li><a href="#battle">Batalha</a></li>
             <li><a href="#readme">README</a></li>
-            <li><a href="/sobre">Como calculamos</a></li>
+            <li><a href="/about">Como calculamos</a></li>
           </ul>
         </details>
       </div>
     </nav>
 
-  <header class="hero" id="topo">
+  <header class="hero" id="top">
 
     <div class="hero-body wrap">
-      <div class="hero-text" id="gerar">
+      <div class="hero-text">
         <h1>Seu GitHub vira uma carta colecionável</h1>
         <p class="hero-sub">Stats, raridade e tipo saem do seu perfil público. Depois é desafiar outro dev ou colar a carta no README.</p>
         <form class="gen" id="gen" autocomplete="off" action="/u" method="get" novalidate>
@@ -40,12 +40,10 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
         </form>
         <p class="gen-help" id="gen-help" aria-live="polite">Só dados públicos do GitHub. Experimente o seu usuário</p>
       </div>
-      <figure class="art" id="art" tabindex="0" aria-describedby="art-hint">
+      <figure class="art" id="art" tabindex="0" role="button" aria-pressed="false" aria-label="Carta lendária de @bruno-oss desenhada em caracteres. Ative para virar a carta">
         <canvas id="glyphs" aria-hidden="true"></canvas>
-        <div class="art-reveal" id="art-reveal"><div class="art-card" id="art-card"></div></div>
         <svg class="pins-lines" id="pin-lines" aria-hidden="true"></svg>
         <div class="pins" id="pins" aria-hidden="true"></div>
-        <p class="art-hint" id="art-hint"><span class="h-mouse">Passe o cursor para ver a carta renderizada. Clique para revelar tudo</span><span class="h-touch">Toque para revelar a carta renderizada</span></p>
         <figcaption class="sr-only">A carta lendária de @bruno-oss desenhada com caracteres de código: 91 de OVR, 3.200 estrelas, estágio gigabyte</figcaption>
       </figure>
     </div>
@@ -157,7 +155,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
       </div>
     </section>
 
-    <section class="battle wrap" id="batalha" aria-labelledby="battle-title">
+    <section class="battle wrap" id="battle" aria-labelledby="battle-title">
       <div class="battle-head">
         <h2 id="battle-title">Batalha</h2>
         <p class="lead">Seis rodadas, uma por stat, sempre na mesma ordem. Quem tem vantagem de tipo multiplica os stats por 1,15.</p>
@@ -189,7 +187,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
       </div>
     </section>
 
-    <section class="evo" id="evolucao" aria-labelledby="evo-title">
+    <section class="evo" id="evolution" aria-labelledby="evo-title">
       <div class="wrap">
         <div class="evo-head">
           <h2 id="evo-title">A carta evolui com os anos</h2>
@@ -208,7 +206,7 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
       </div>
     </section>
 
-    <section class="faq wrap" id="perguntas" aria-labelledby="faq-title">
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Perguntas frequentes</h2>
       <div class="drawer" id="drawer">
         <details open>
@@ -242,19 +240,19 @@ export const HOME_HTML = String.raw`  <a class="skip" href="#deck">Pular para o 
   <footer class="foot">
     <div class="wrap foot-grid">
       <div class="foot-brand">
-        <a class="logo" href="#topo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
+        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
         <p>Projeto pessoal, sem afiliação com o GitHub. A carta mede atividade pública, não o valor de ninguém.</p>
       </div>
       <ul class="foot-links">
         <li><a href="#deck">Deck</a></li>
         <li><a href="#codex">Codex</a></li>
-        <li><a href="#batalha">Batalha</a></li>
+        <li><a href="#battle">Batalha</a></li>
         <li><a href="#readme">README</a></li>
       </ul>
       <ul class="foot-links">
-        <li><a href="#evolucao">Evolução</a></li>
-        <li><a href="/sobre">Como calculamos</a></li>
-        <li><a href="/sobre#d-priv">Privacidade</a></li>
+        <li><a href="#evolution">Evolução</a></li>
+        <li><a href="/about">Como calculamos</a></li>
+        <li><a href="/about#d-privacy">Privacidade</a></li>
       </ul>
       <p class="foot-meta">© 2026 devdeck. Os devs do deck, do codex e da batalha são fictícios<br></p>
     </div>

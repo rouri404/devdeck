@@ -50,7 +50,7 @@ Na página web, as trilhas de circuito do estágio Gigabyte e a aura do Terabyte
 - **THEN** as trilhas de circuito aparecem sem animação
 
 ### Requirement: Linha do tempo
-(Fase 2) A rota `/u/{login}/evolucao` SHALL exibir, para cada ano desde a criação da conta, o XP do ano, o XP acumulado, o estágio no fim do ano e marcos como "Virou Megabyte em 2019", além de um seletor que mostra o card como estava no fim de cada ano.
+(Fase 2) A rota `/u/{login}/evolution` SHALL exibir, para cada ano desde a criação da conta, o XP do ano, o XP acumulado, o estágio no fim do ano e marcos como "Virou Megabyte em 2019", além de um seletor que mostra o card como estava no fim de cada ano.
 
 #### Scenario: Marco de evolução
 - **WHEN** o XP acumulado cruza 10.000 durante 2019

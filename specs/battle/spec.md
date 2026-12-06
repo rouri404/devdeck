@@ -53,7 +53,7 @@ A batalha MUST ser determinística e não usar aleatoriedade: `batalha(a, b)` SH
 O sistema SHALL permitir batalhar um dev contra si mesmo, com resultado de empate e mensagem especial.
 
 #### Scenario: Mesmo login dos dois lados
-- **WHEN** `/batalha/octocat/octocat` é acessado
+- **WHEN** `/battle/octocat/octocat` é acessado
 - **THEN** o resultado é empate com a mensagem "Você enfrentou seu maior rival: você mesmo"
 
 ### Requirement: Narração
@@ -65,7 +65,7 @@ Cada rodada SHALL ter narração escolhida entre 3 variantes por stat e faixa de
 - **AND** não contém termos depreciativos sobre o perdedor
 
 ### Requirement: Página e link compartilhável
-O sistema SHALL exibir a batalha em `/batalha/{a}/{b}` (dois segmentos, pois logins podem conter hífen), com os dois cards, a vantagem de tipo, as rodadas reveladas em sequência que podem ser puladas, o placar e os botões Revanche invertida e Compartilhar.
+O sistema SHALL exibir a batalha em `/battle/{a}/{b}` (dois segmentos, pois logins podem conter hífen), com os dois cards, a vantagem de tipo, as rodadas reveladas em sequência que podem ser puladas, o placar e os botões Revanche invertida e Compartilhar.
 
 #### Scenario: Link colado em rede social
 - **WHEN** o link de uma batalha é colado no Slack, Discord ou X

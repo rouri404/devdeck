@@ -11,11 +11,11 @@ export function LogoMark({ className = "logo-mark" }: { className?: string }) {
 const LINKS: Array<[string, string]> = [
   ["/#deck", "Deck"],
   ["/#codex", "Codex"],
-  ["/#batalha", "Batalha"],
+  ["/#battle", "Batalha"],
   ["/readme", "README"],
 ];
 
-export function Nav() {
+export function Nav({ current }: { current?: string }) {
   return (
     <nav className="nav wrap" aria-label="Principal">
       <div className="nav-bar">
@@ -26,22 +26,26 @@ export function Nav() {
         <ul className="nav-links">
           {LINKS.map(([href, label]) => (
             <li key={href}>
-              <Link href={href}>{label}</Link>
+              <Link href={href} aria-current={href === current ? "page" : undefined}>
+                {label}
+              </Link>
             </li>
           ))}
         </ul>
-        <Link className="nav-quiet" href="/sobre">
+        <Link className="nav-quiet" href="/about" aria-current={current === "/about" ? "page" : undefined}>
           Como calculamos
         </Link>
-        <Link className="btn btn-light btn-nav" href="/#gerar">
+        <Link className="btn btn-light btn-nav" href="/#top">
           Gerar carta
         </Link>
         <details className="nav-menu">
           <summary>Menu</summary>
           <ul>
-            {[...LINKS, ["/sobre", "Como calculamos"] as [string, string]].map(([href, label]) => (
+            {[...LINKS, ["/about", "Como calculamos"] as [string, string]].map(([href, label]) => (
               <li key={href}>
-                <Link href={href}>{label}</Link>
+                <Link href={href} aria-current={href === current ? "page" : undefined}>
+                  {label}
+                </Link>
               </li>
             ))}
           </ul>
