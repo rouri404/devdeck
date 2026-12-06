@@ -53,7 +53,7 @@ export const HOME_HTML = String.raw`
               <div class="app-tools"><p class="app-seg"><span class="on">Frente</span><span>Verso</span></p><p class="app-date"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>2026<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></p></div></div>
             <div class="stats">
               <div class="stat stat-card"><p class="stat-l">OVR</p><p class="stat-v">65</p><p class="stat-c">rara, tipo dados</p><div class="stat-obj" id="stat-obj"></div></div>
-              <div class="stat"><p class="stat-l">Dias ativos em 2026</p><p class="stat-v">150</p><p class="stat-c"><span class="down">−21</span> vs 2025</p></div>
+              <div class="stat"><p class="stat-l">Contribuições em 2026</p><p class="stat-v">684</p><p class="stat-c"><span class="down">−21</span> vs 2025</p></div>
               <div class="stat"><p class="stat-l">Commits em 365 dias</p><p class="stat-v">520</p><p class="stat-c"><span class="hi">81</span> de velocidade</p></div>
               <div class="stat"><p class="stat-l">Experiência</p><p class="stat-v">9.200</p><p class="stat-c"><span class="hi">800</span> até megabyte</p></div>
             </div>

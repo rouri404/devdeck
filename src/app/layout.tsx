@@ -12,6 +12,7 @@ import "@/styles/battle.css";
 import "@/styles/duel.css";
 import "@/styles/readme.css";
 import "@/styles/doc.css";
+import "@/styles/me.css";
 
 export const metadata: Metadata = {
   title: "devdeck: seu GitHub vira uma carta colecionável",

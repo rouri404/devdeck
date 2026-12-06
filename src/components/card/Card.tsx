@@ -43,14 +43,18 @@ export function Card({
   dex,
   size = "full",
   label,
+  initialFlipped = false,
+  flipButton = true,
 }: {
   card: CardModel;
   calendar: GithubSnapshot["lastYear"]["calendar"];
   dex: string;
   size?: "full" | "hero";
   label?: string;
+  initialFlipped?: boolean;
+  flipButton?: boolean;
 }) {
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(initialFlipped);
   const ref = useRef<HTMLDivElement>(null);
   const { stage } = card.evolution;
   const tier = card.rarity.tier;
@@ -174,10 +178,12 @@ export function Card({
           </div>
         </div>
       </div>
-      <button type="button" className="btn btn-quiet" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
-        <Icon name="flip" />
-        {flipped ? "Ver a frente" : "Virar a carta"}
-      </button>
+      {flipButton && (
+        <button type="button" className="btn btn-quiet" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
+          <Icon name="flip" />
+          {flipped ? "Ver a frente" : "Virar a carta"}
+        </button>
+      )}
     </div>
   );
 }

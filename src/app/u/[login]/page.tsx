@@ -7,6 +7,7 @@ import { LoginForm } from "@/components/ui/LoginForm";
 import { Nav } from "@/components/layout/Nav";
 import { Icon } from "@/components/ui/Sprite";
 import { ChallengeForm } from "@/components/battle/ChallengeForm";
+import { DeckToggle } from "@/components/me/DeckToggle";
 import { loadCard } from "@/lib/card/data";
 import type { LoadErrorCode } from "@/lib/card/service";
 import { dexLine, speciesSymbol, STAT_INFO, topMoves } from "@/lib/card/view";
@@ -209,6 +210,9 @@ function CardView({ card, snapshot, historyMissing }: { card: CardModel; snapsho
         </section>
 
         <div className="u-actions">
+          <Suspense fallback={null}>
+            <DeckToggle login={card.login} />
+          </Suspense>
           <a className="btn btn-quiet" href={`https://github.com/${card.login}`} rel="noopener noreferrer" target="_blank">
             <Icon name="at" />
             Ver perfil no GitHub

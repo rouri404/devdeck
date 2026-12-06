@@ -39,7 +39,7 @@ export async function getHistory(login: string, years: number[]): Promise<Histor
 }
 
 export type CardResult =
-  | { ok: true; login: string; card: CardModel; snapshot: GithubSnapshot; historyMissing: boolean }
+  | { ok: true; login: string; card: CardModel; snapshot: GithubSnapshot; history: HistorySnapshot | null; historyMissing: boolean }
   | { ok: false; login: string; code: LoadErrorCode; resetAt?: string };
 
 export async function loadCard(raw: string): Promise<CardResult> {
@@ -53,6 +53,7 @@ export async function loadCard(raw: string): Promise<CardResult> {
     login,
     card: buildCard(r.snapshot, history, new Date(r.snapshot.fetchedAt)),
     snapshot: r.snapshot,
+    history,
     historyMissing: history === null && r.snapshot.contributionYears.some((y) => y < new Date(r.snapshot.fetchedAt).getUTCFullYear()),
   };
 }

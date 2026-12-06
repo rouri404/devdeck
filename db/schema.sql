@@ -37,3 +37,14 @@ create table if not exists duels (
 );
 create index if not exists duels_challenger_idx on duels (challenger, created_at desc);
 create index if not exists duels_opponent_idx on duels (opponent, created_at desc) where mode = 'desafio';
+
+create table if not exists decks (
+  owner text not null,
+  login text not null,
+  ovr integer not null,
+  type text not null,
+  added_at timestamptz not null default now()
+);
+
+create unique index if not exists decks_owner_login_key on decks (owner, lower(login));
+create index if not exists decks_owner_idx on decks (owner, added_at desc);

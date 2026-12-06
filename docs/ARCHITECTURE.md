@@ -8,7 +8,7 @@ flowchart TB
   CAMO[README no GitHub<br/>via proxy camo] --> CDN
   CDN[CDN da Vercel<br/>Vercel-CDN-Cache-Control<br/>tags card:login] -->|miss ou velho| FN
   FN[Função Next.js<br/>Fluid compute, gru1] --> NC
-  NC[Cache do Next<br/>use cache: remote<br/>tags card, duels, duel] -->|miss| R
+  NC[Cache do Next<br/>use cache: remote<br/>tags card, duels, duel, deck] -->|miss| R
   R[(Upstash Redis<br/>cartas frescas, histórico,<br/>locks, cotas)] -->|miss| PG
   PG[(Neon Postgres<br/>última carta conhecida,<br/>duelos, usuários)] -->|miss ou com mais de 6 h| GH[GitHub GraphQL]
 ```
@@ -58,7 +58,7 @@ flowchart TB
 
 ## Esquema do banco
 
-Em [`db/schema.sql`](../db/schema.sql). As tabelas são `users`, `cards`, `card_histories` e `duels`, todas com logins em minúsculas. O esquema é idempotente: `pnpm db:migrate` pode rodar em todo build.
+Em [`db/schema.sql`](../db/schema.sql). As tabelas são `users`, `cards`, `card_histories`, `duels` e `decks`, todas com logins em minúsculas. O esquema é idempotente: `pnpm db:migrate` pode rodar em todo build.
 
 ## Subir na Vercel
 

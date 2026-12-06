@@ -28,6 +28,7 @@ export async function NavUser({ next = "/battle" }: { next?: string }) {
       </summary>
       <div className="nav-user-menu">
         <p className="nav-user-who">@{user.login}</p>
+        <Link href="/me">Meu painel</Link>
         <Link href={`/u/${user.login}`}>Minha carta</Link>
         <Link href="/battle">
           Minhas batalhas
