@@ -18,9 +18,11 @@ export function Nav({ current }: { current?: string }) {
           <Suspense fallback={<NavUserFallback />}>
             <NavUser next={current && !current.includes("#") ? current : "/battle"} />
           </Suspense>
-          <Link className="btn btn-light btn-nav" href={current === "/" ? "#top" : "/#top"}>
-            Gerar carta
-          </Link>
+          {current !== "/" && (
+            <Link className="btn btn-light btn-nav" href="/">
+              Gerar carta
+            </Link>
+          )}
           <details className="nav-menu">
             <summary>Menu</summary>
             <ul>

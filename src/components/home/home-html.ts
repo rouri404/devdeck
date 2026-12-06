@@ -1,11 +1,9 @@
 export const HOME_HTML = String.raw`
-
-
   <header class="hero" id="top">
 
     <div class="hero-body wrap">
       <div class="hero-text">
-        <h1>Seu GitHub vira uma carta colecionável</h1>
+        <h1>Seu GitHub em carta</h1>
         <p class="hero-sub">Stats, raridade e tipo calculados do seu perfil público</p>
         <form class="gen" id="gen" autocomplete="off" action="/u" method="get" novalidate>
           <label class="sr-only" for="login">Usuário do GitHub</label>
@@ -16,6 +14,7 @@ export const HOME_HTML = String.raw`
           <button class="btn btn-light" type="submit">Gerar minha carta</button>
         </form>
         <p class="gen-help" id="gen-help" aria-live="polite">Só dados públicos</p>
+        <p class="gen-try">Exemplos <a href="/u/torvalds">torvalds</a> <a href="/u/gaearon">gaearon</a> <a href="/u/sindresorhus">sindresorhus</a></p>
       </div>
       <figure class="art" id="art" tabindex="0" role="button" aria-pressed="false" aria-label="Carta lendária de @bruno-oss desenhada em caracteres. Ative para virar a carta">
         <canvas id="glyphs" aria-hidden="true"></canvas>
@@ -24,215 +23,17 @@ export const HOME_HTML = String.raw`
         <figcaption class="sr-only">A carta lendária de @bruno-oss desenhada com caracteres de código: 91 de OVR, 3.200 estrelas, estágio gigabyte</figcaption>
       </figure>
     </div>
-
-    <div class="wrap app-wrap">
-      <div class="app" aria-label="Prévia do app devdeck com a carta de @carla-meetup" role="img">
-        <div class="app-top"><i></i><i></i><i></i></div>
-        <div class="app-body">
-          <aside class="app-side">
-            <div class="app-brand"><p class="logo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</p><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></div>
-            <p class="app-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar dev</span><span class="keys"><kbd>⌘</kbd><kbd>K</kbd></span></p>
-            <p class="app-label">Navegação</p>
-            <ul class="app-nav">
-              <li class="on"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Carta</span></li>
-              <li><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Codex</span><span class="cnt">6</span></li>
-              <li><svg class="i" aria-hidden="true"><use href="#i-swords"/></svg><span>Batalhas</span><span class="cnt">12</span></li>
-              <li><svg class="i" aria-hidden="true"><use href="#i-trend"/></svg><span>Evolução</span></li>
-              <li><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span>README</span></li>
-            </ul>
-            <p class="app-label">Deck</p>
-            <ul class="app-nav app-deck">
-              <li data-type="dados"><i class="dot"></i><span>carla-meetup</span><span class="cnt">65</span></li>
-              <li data-type="metal"><i class="dot"></i><span>bruno-oss</span><span class="cnt">91</span></li>
-              <li data-type="lambda"><i class="dot"></i><span>davi-lambda</span><span class="cnt">51</span></li>
-            </ul>
-          </aside>
-          <div class="app-main">
-            <div class="app-bar"><p class="crumb"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg>Carta</p><div class="app-user"><span class="icon-btn"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="chip"><span class="av">CN</span><span class="chip-name">Carla N.</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></div></div>
-            <div class="app-head"><p class="app-title">@carla-meetup <span>kilobyte</span></p>
-              <div class="app-tools"><p class="app-seg"><span class="on">Frente</span><span>Verso</span></p><p class="app-date"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>2026<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></p></div></div>
-            <div class="stats">
-              <div class="stat stat-card"><p class="stat-l">OVR</p><p class="stat-v">65</p><p class="stat-c">rara, tipo dados</p><div class="stat-obj" id="stat-obj"></div></div>
-              <div class="stat"><p class="stat-l">Contribuições em 2026</p><p class="stat-v">684</p><p class="stat-c"><span class="down">−21</span> vs 2025</p></div>
-              <div class="stat"><p class="stat-l">Commits em 365 dias</p><p class="stat-v">520</p><p class="stat-c"><span class="hi">81</span> de velocidade</p></div>
-              <div class="stat"><p class="stat-l">Experiência</p><p class="stat-v">9.200</p><p class="stat-c"><span class="hi">800</span> até megabyte</p></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </header>
 
-  <main>
-    <section class="deck wrap" id="deck" aria-labelledby="deck-title">
-      <div class="deck-side">
-        <h2 id="deck-title">Deck de exemplo</h2>
-        <p class="lead">Devs fictícios, regras reais.</p>
-        <p class="roster-head" aria-hidden="true"><span>Dev</span><span>Tipo</span><span>Raridade</span><span>OVR</span></p>
-        <div class="roster" role="listbox" id="names" aria-labelledby="deck-title"></div>
-        <p class="hint"><kbd>↑</kbd> <kbd>↓</kbd> trocam de dev</p>
-        <p class="fact" id="show-fact" aria-live="polite"></p>
-        <button class="btn btn-quiet" type="button" id="flip"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Virar a carta</span></button>
-      </div>
-      <div class="stage">
-        <div class="show-card" id="show-card"></div>
-        <p class="pin p-ovr" aria-hidden="true">média ponderada dos 6 stats</p>
-        <p class="pin p-moves" aria-hidden="true">os 2 stats mais altos viram golpes</p>
-        <p class="pin p-type" aria-hidden="true" id="pin-type">vence lambda, perde para script</p>
-      </div>
-    </section>
-
-    <section class="codex wrap" id="codex" aria-labelledby="codex-title">
-      <div class="codex-side">
-        <h2 id="codex-title">Codex de linguagens</h2>
-        <p class="lead">Cada linguagem vira uma espécie. O nível sobe com o número de repositórios.</p>
-        <dl class="levels">
-          <div><dt>Ovo</dt><dd>1 repositório</dd></div>
-          <div><dt>Filhote</dt><dd>2</dd></div>
-          <div><dt>Jovem</dt><dd>4</dd></div>
-          <div><dt>Adulto</dt><dd>8</dd></div>
-          <div><dt>Ancião</dt><dd>16</dd></div>
-          <div><dt>Mítico</dt><dd>32 ou mais</dd></div>
-        </dl>
-      </div>
-      <div class="binder">
-        <p class="binder-head"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span id="codex-owner">Codex de @carla-meetup</span><span class="tnum" id="codex-count">6 de 80</span></p>
-        <ul class="pockets" id="pockets"></ul>
-      </div>
-    </section>
-
-    <section class="readme wrap" id="readme" aria-labelledby="readme-title">
-      <div class="readme-head">
-        <h2 id="readme-title">Carta no README</h2>
-      </div>
-      <div class="readme-grid">
-        <div class="opts" id="bands">
-          <div class="opt on" data-key="action">
-            <div><p class="opt-title" id="o1">Atualizar a carta todo dia</p><p class="opt-desc">Todo dia às 06h17 UTC. Commit só quando muda</p></div>
-            <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="o1"><span class="knob"></span></button>
-          </div>
-          <div class="opt" data-key="lang">
-            <div><p class="opt-title" id="o2">Carta em inglês</p><p class="opt-desc">Rótulos em inglês</p></div>
-            <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="o2"><span class="knob"></span></button>
-          </div>
-          <div class="opt on" data-key="theme">
-            <div><p class="opt-title" id="o3">Tema claro</p><p class="opt-desc">Para fundo branco</p></div>
-            <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="o3"><span class="knob"></span></button>
-          </div>
-          <div class="opt" data-key="compact">
-            <div><p class="opt-title" id="o4">Banner em vez de carta</p><p class="opt-desc">Em breve</p></div>
-            <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="o4"><span class="knob"></span></button>
-          </div>
-        </div>
-        <div class="code">
-          <div class="code-bar"><span class="file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span id="snippet-label">README.md e devdeck.yml</span></span><button class="btn btn-code" type="button" id="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar</span></button></div>
-          <pre aria-labelledby="snippet-label"><code id="snippet"></code></pre>
-        </div>
-      </div>
-    </section>
-
-    <section class="battle wrap" id="battle" aria-labelledby="battle-title">
-      <div class="battle-head">
-        <h2 id="battle-title">Batalha</h2>
-        <p class="lead">Seis rodadas, uma por stat. Vantagem de tipo: ×1,15.</p>
-        <div class="rivals">
-          <p><strong id="hero-name">carla-meetup</strong> enfrenta</p>
-          <div class="seg" id="rival-list" role="radiogroup" aria-label="Escolha o oponente"></div>
-        </div>
-      </div>
-      <div class="battle-grid">
-        <div class="arena-wrap">
-          <div class="arena" id="arena">
-            <div class="fighter" id="fighter-a"></div>
-            <div class="fighter" id="fighter-b"></div>
-          </div>
-          <div class="dialog"><p id="dialog" aria-live="polite"></p></div>
-          <div class="arena-ctrl">
-            <button class="btn" type="button" id="next"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Começar a batalha</span></button>
-            <button class="btn btn-quiet" type="button" id="skip"><svg class="i" aria-hidden="true"><use href="#i-skip"/></svg><span>Ver o resultado</span></button>
-            <a class="btn btn-quiet arena-duel" href="/battle"><svg class="i" aria-hidden="true"><use href="#i-swords"/></svg><span>Duelar com a sua carta</span></a>
-          </div>
-        </div>
-        <div class="scoreboard">
-          <p class="score tnum" id="score"></p>
-          <p class="verdict" id="verdict"></p>
-          <table class="rounds">
-            <thead><tr><th scope="col">Rodada</th><th scope="col" class="num" id="col-a">A</th><th scope="col" class="num" id="col-b">B</th></tr></thead>
-            <tbody id="rounds"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="evo" id="evolution" aria-labelledby="evo-title">
-      <div class="wrap">
-        <div class="evo-head">
-          <h2 id="evo-title">Evolução</h2>
-          <p class="lead">Commits, PRs e reviews somam XP. Cada estágio muda a moldura.</p>
-        </div>
-        <figure class="xp">
-          <div class="xp-fig" id="xp-fig"><svg id="xp" role="img" aria-label="Experiência acumulada de @bruno-oss de 2015 a 2026, em escala logarítmica: bit em 2015, kilobyte em 2017, megabyte em 2020 e gigabyte desde 2024, com 41.800 xp hoje"></svg></div>
-          <figcaption>Experiência acumulada de @bruno-oss, em escala logarítmica, com o limiar de cada estágio</figcaption>
-        </figure>
-        <ol class="timeline">
-          <li><div class="evo-card" data-stage="bit"></div><p class="evo-year tnum">2015</p><p class="evo-note">Bit, 320 xp</p></li>
-          <li><div class="evo-card" data-stage="kilobyte"></div><p class="evo-year tnum">2017</p><p class="evo-note">Kilobyte, 3.100 xp</p></li>
-          <li><div class="evo-card" data-stage="megabyte"></div><p class="evo-year tnum">2020</p><p class="evo-note">Megabyte, 12.400 xp</p></li>
-          <li><div class="evo-card" data-stage="gigabyte"></div><p class="evo-year tnum">Hoje</p><p class="evo-note">Gigabyte, 41.800 xp</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Perguntas</h2>
-      <div class="drawer" id="drawer">
-        <details open>
-          <summary>Quais dados são usados?</summary>
-          <p>Só dados públicos: estrelas, repositórios, linguagens, seguidores e calendário de contribuições. Sem e-mail, localização, empresa ou bio. A última versão de cada carta fica salva.</p>
-        </details>
-        <details>
-          <summary>Como a raridade é calculada?</summary>
-          <p>60% estrelas, 40% atividade nos últimos 90 dias, em escala logarítmica. Comum abaixo de 60, rara de 60 a 85, lendária acima. Com mil estrelas ou mais, no mínimo rara.</p>
-        </details>
-        <details>
-          <summary>A batalha tem sorte?</summary>
-          <p>Não. Seis rodadas, uma por stat, sempre na mesma ordem. Vantagem de tipo: ×1,15. Trocar os lados troca o resultado.</p>
-        </details>
-        <details>
-          <summary>Posso remover minha carta?</summary>
-          <p>Na próxima versão. Até lá, só a última versão pública da carta fica salva.</p>
-        </details>
-        <details>
-          <summary>A carta mede se sou bom dev?</summary>
-          <p>Não. Mede atividade pública no GitHub. Repositórios privados e trabalho fora do GitHub não entram.</p>
-        </details>
-        <details>
-          <summary>De quanto em quanto tempo atualiza?</summary>
-          <p>A cada 6 horas no máximo. Com a GitHub Action, o README atualiza uma vez por dia.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot-grid">
-      <div class="foot-brand">
-        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>devdeck</a>
-        <p>Projeto pessoal, sem afiliação com o GitHub.</p>
-      </div>
+  <footer class="foot foot-min">
+    <div class="wrap foot-row">
+      <p>Projeto pessoal, sem afiliação com o GitHub</p>
       <ul class="foot-links">
-        <li><a href="#deck">Deck</a></li>
-        <li><a href="#codex">Codex</a></li>
-        <li><a href="#battle">Batalha</a></li>
-        <li><a href="#readme">README</a></li>
-      </ul>
-      <ul class="foot-links">
-        <li><a href="#evolution">Evolução</a></li>
+        <li><a href="/battle">Batalhas</a></li>
+        <li><a href="/readme">README</a></li>
         <li><a href="/about">Como calculamos</a></li>
         <li><a href="/about#d-privacy">Privacidade</a></li>
       </ul>
-      <p class="foot-meta">© 2026 devdeck. Os devs do deck, do codex e da batalha são fictícios<br></p>
     </div>
   </footer>
-
 `;

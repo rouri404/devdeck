@@ -694,7 +694,7 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 
 | Rota | Descrição | Fase |
 |---|---|---|
-| `/` | Home: campo de username, galeria de exemplos, CTA de batalha | v1 |
+| `/` | Home: campo de username, carta de exemplo em caracteres e logins de exemplo | v1 |
 | `/u/{login}` | Página do card | v1 |
 | `/u/{login}/codex` | Codex de Linguagens | 2 |
 | `/u/{login}/evolution` | Linha do tempo | 2 |
@@ -818,7 +818,7 @@ O README então referencia `./.github/devdeck/card.png`. **Dois modos** são ofe
 
 | Tela | Elementos principais | Estados |
 |---|---|---|
-| **Home** `/` | Campo `github.com/ [_____]` com botão "Gerar card"; galeria de cards de exemplo (apenas da equipe ou de quem autorizou); CTA "Desafie alguém" | Validação inline do login |
+| **Home** `/` | Uma tela só: título, campo `github.com/ [_____]` com "Gerar minha carta", três logins de exemplo e a carta lendária desenhada em caracteres, que inclina com o cursor e vira no clique. Rodapé de uma linha com Batalhas, README, Como calculamos e Privacidade | Validação inline do login |
 | **Card** `/u/{login}` | Card grande com inclinação 3D e brilho holográfico no hover (CSS sobre o SVG); painel lateral com stats e tooltips ("Por que meu PODER é 52?"); ações: **Copiar para README**, **Baixar PNG**, **Desafiar**, **Atualizar agora**, **Codex** e **Evolução** (Fase 2) | Carregando (esqueleto do card virando), velho ("dados de 2 dias atrás"), parcial |
 | **Batalha** `/battle/{a}/{b}` | Dois cards frente a frente; indicador de vantagem de tipo; 6 rodadas reveladas em sequência (pode pular); placar; narração; botões "Revanche invertida" e "Compartilhar" | Um dos lados inválido ou com opt-out; espelho |
 | **README** `/readme` | Preview ao vivo; seletores de tema, idioma e modo (direto ou Action); snippet Markdown com texto alternativo; YAML da Action com botão de copiar | — |

@@ -15,17 +15,9 @@
   .hero-body .hero-text { padding-top: 64px; }
   .art { height: 520px; }
   .stats { grid-template-columns: 1fr 1fr; }
-  .app-body { grid-template-columns: 1fr; }
-  .app-side { display: none; }
-  .deck { grid-template-columns: 1fr; gap: 0; }
-  .deck-side { display: contents; }
-  .deck-side > h2 { order: -2; } .deck-side > .lead { order: -1; }
   .stage { order: 0; margin-top: 32px; }
-  .deck-side > :not(h2, .lead) { order: 1; }
-  .codex, .readme-grid, .faq { grid-template-columns: 1fr; gap: 40px; }
+  .readme-grid { grid-template-columns: 1fr; gap: 40px; }
   .battle-grid { grid-template-columns: 1fr; }
-  .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
-  .foot-grid { grid-template-columns: 1fr 1fr; }
 }
 
 /* Celular */
@@ -39,7 +31,7 @@
   .nav-end { gap: 8px; }
   .nav-login { padding: 0 8px; }
   .hero-body .hero-text { padding-top: 48px; }
-  .hero h1 { font-size: 40px; line-height: 1.08; }
+  .hero h1 { font-size: 34px; line-height: 1.1; }
   .hero-sub { margin-top: 16px; font-size: 18px; line-height: 28px; }
   .gen { flex-direction: column; margin-top: 32px; }
   .gen-field { flex: none; }
@@ -47,23 +39,14 @@
   .gen-prefix + input { margin-left: 0; }
   .btn-light { width: 100%; }
   .art { height: 480px; margin-inline: calc(var(--m) * -1); }
-  .app-wrap { height: 288px; }
-  .chip-name, .chip .i, .app-date { display: none; }
+  .chip-name, .chip .i { display: none; }
   .chip { padding: 0 4px; }
-  .app-tools { width: 100%; }
-  .app-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .app-title { font-size: 22px; }
   .stats { gap: 8px; }
   .stat { padding: 12px 16px; }
   .stat-v { font-size: 24px; }
   .stat-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stat-obj { display: none; }
   .stage { height: auto; padding: 24px 0; }
-  .show-card .card { scale: var(--s, 1); transform-origin: top center; }
-  .roster button, .roster-head { grid-template-columns: 1fr 88px 32px; }
-  .roster-head span:nth-child(3) { display: none; }
-  .roster .rr { display: none; }
-  .binder { padding: 16px; margin-inline: calc(var(--m) * -1 + 8px); }
   .pockets { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .pocket { height: 152px; }
   .opt { padding: 16px 0; }
@@ -82,14 +65,8 @@
   .dialog { padding: 0 12px 12px; }
   .dialog p { padding: 16px; font-size: 13px; line-height: 20px; }
   .score { font-size: 40px; }
-  .timeline { grid-template-columns: 1fr 1fr; gap: 32px 12px; }
-  .evo-card { height: 236px; }
-  .evo-card .mini { scale: .72 !important; }
-  .timeline li { overflow-x: clip; }
-  .foot-grid { grid-template-columns: 1fr; }
   .win-tag { font-size: 11px; padding: 4px 6px; }
   .pockets .empty ~ .empty ~ .empty { display: none; }
-  .xp-fig { height: 260px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

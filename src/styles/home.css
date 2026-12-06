@@ -1,24 +1,5 @@
 /* Deck de exemplo */
-.deck { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
-.roster-head { display: grid; grid-template-columns: 1fr 112px 96px 40px; gap: 12px; margin-top: var(--head-gap); padding: 0 12px 8px; border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--text-3); }
-.roster-head span:last-child { text-align: right; }
-.roster { display: grid; gap: 2px; margin-top: 8px; }
-.roster button { display: grid; grid-template-columns: 1fr 112px 96px 40px; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-ctl);
-  background: none; cursor: pointer; text-align: left; color: var(--text-2); transition: background-color .16s var(--ease), color .16s var(--ease); }
-.roster button:hover { background: var(--raised); color: var(--text); }
-.roster button[aria-selected="true"] { background: linear-gradient(#27272b, #202024); color: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px var(--line-2); }
-.roster button[aria-selected="true"] .ov { color: var(--accent); }
-.roster .who { font-weight: 500; }
-.roster .typ { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.roster .typ::before { content: ""; width: 8px; height: 8px; background: var(--t); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t) 22%, transparent); }
-.roster .rr { font-size: 14px; }
-.roster .ov { text-align: right; font: 500 14px var(--mono); }
-.hint { display: flex; align-items: center; gap: 4px; margin-top: 12px; padding-left: 12px; font-size: 13px; color: var(--text-3); }
-.fact { margin-top: 24px; max-width: 32rem; color: var(--text-2); }
-#flip { margin-top: 20px; }
 .stage { position: relative; display: grid; place-items: center; height: 640px; border-radius: var(--r-panel); }
-.show-card { transition: opacity .2s var(--ease); }
-.show-card.swap { opacity: 0; }
 .stage .pin { position: absolute; max-width: 152px; white-space: normal; }
 .stage .pin::before { content: ""; position: absolute; top: 11px; width: 24px; height: 1px; background: var(--accent); }
 .p-ovr { left: calc(50% + 194px); top: calc(50% - 212px); }
@@ -29,15 +10,6 @@
 .stage .pin { clip-path: none; border-radius: 4px; }
 
 /* Codex */
-.codex { display: grid; grid-template-columns: 4fr 8fr; gap: 64px; align-items: start; }
-.levels { margin-top: var(--head-gap); border-top: 1px solid var(--line); max-width: 24rem; }
-.levels div { display: flex; justify-content: space-between; height: 40px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px; }
-.levels dd { color: var(--text-3); font: 13px var(--mono); }
-.binder { padding: 24px; border-radius: var(--r-panel); }
-.binder-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-weight: 500; }
-.binder-head .i { color: var(--text-3); }
-.binder-head .tnum { margin-left: auto; }
-.binder-head .tnum { color: var(--text-3); font: 13px var(--mono); }
 .pockets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .pocket { display: flex; flex-direction: column; height: 176px; padding: 12px; border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--t) 10%, transparent), transparent 70%), var(--raised-2); box-shadow: inset 0 2px 0 var(--t), inset 0 0 0 1px var(--line); }
 .pocket .no { font: 12px var(--mono); color: var(--text-3); }
@@ -113,45 +85,14 @@
 .rounds tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent); padding-left: 8px; }
 
 /* Evolução */
-.evo { background: var(--raised); border-block: 1px solid var(--line); }
-.timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: var(--head-gap); }
-.timeline li { display: flex; flex-direction: column; align-items: flex-start; }
-.evo-card { display: flex; align-items: flex-end; height: 324px; }
-.evo-card .mini { transform-origin: 0 100%; }
-.timeline li:nth-child(1) .mini { scale: .82; } .timeline li:nth-child(2) .mini { scale: .88; } .timeline li:nth-child(3) .mini { scale: .94; }
-.evo-year { position: relative; align-self: stretch; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-2); font-size: 20px; font-weight: 500; }
-.evo-year::before { content: ""; position: absolute; left: 0; top: -5px; width: 8px; height: 8px; background: var(--text-3); }
-.timeline li:last-child .evo-year::before { background: var(--accent); }
-.evo-note { margin-top: 4px; font: 13px var(--mono); color: var(--text-2); }
 
 .xp { margin-top: var(--head-gap); }
-.xp-fig { position: relative; height: 340px; }
-.xp-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.xp-fig .th { stroke: var(--line-2); stroke-dasharray: 2 4; }
-.xp-fig .thl, .xp-fig .yl { font: 12px var(--mono); fill: var(--text-3); }
-.xp-fig .xl { fill: none; stroke: var(--accent); stroke-width: 2; }
-.xp-fig .ml { stroke: var(--accent); }
-.xp-fig .md { fill: var(--accent); }
-.xp-fig .tag { position: absolute; transform: translate(-100%, -100%); }
 .xp figcaption { margin-top: 12px; font-size: 13px; color: var(--text-3); }
-.xp + .timeline { margin-top: 64px; }
 
 /* Perguntas */
-.faq { display: grid; grid-template-columns: 4fr 8fr; gap: 64px; align-items: start; }
-.drawer { border-top: 1px solid var(--line); }
-.drawer details { border-bottom: 1px solid var(--line); }
-.drawer summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 64px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 500; transition: color .16s var(--ease); }
-.drawer summary::-webkit-details-marker { display: none; }
-.drawer summary::after { content: ""; flex: none; width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8296' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat; transition: transform .2s var(--ease); }
-.drawer details[open] summary::after { transform: rotate(180deg); }
-.drawer summary:hover { color: #fff; }
-.drawer p { max-width: 40rem; padding-bottom: 24px; color: var(--text-2); }
 
 /* Rodapé */
 .foot { margin-top: var(--section); padding-block: 64px 48px; border-top: 1px solid var(--line); background: var(--deep); }
-.foot-grid { display: grid; grid-template-columns: 4fr 2fr 2fr 4fr; gap: 32px; font-size: 14px; line-height: 20px; }
-.foot-brand p { margin-top: 12px; max-width: 24rem; color: var(--text-2); }
 .foot-links { display: grid; gap: 8px; align-content: start; }
 .foot-links a { text-decoration: none; color: var(--text-2); }
 .foot-links a:hover { color: var(--text); }
-.foot-meta { color: var(--text-3); font: 12px/20px var(--mono); }
