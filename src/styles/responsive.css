@@ -17,7 +17,6 @@
   .stats { grid-template-columns: 1fr 1fr; }
   .stage { order: 0; margin-top: 32px; }
   .readme-grid { grid-template-columns: 1fr; gap: 40px; }
-  .battle-grid { grid-template-columns: 1fr; }
 }
 
 /* Celular */
@@ -50,22 +49,6 @@
   .pockets { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .pocket { height: 152px; }
   .opt { padding: 16px 0; }
-  .arena { padding: 16px 12px; gap: 12px; }
-  .fighter { padding: 12px 8px; }
-  .fighter .mini { width: 100%; height: auto; }
-  .fighter .mini .c-title strong { font-size: 13px; }
-  .fighter .mini .c-ovr b { font-size: 18px; line-height: 18px; }
-  .fighter .mini .c-ovr small, .fighter .mini .c-face { display: none; }
-  .fighter .mini .c-title { gap: 4px; }
-  .fighter .mini .panel { height: auto; }
-  .fighter .mini .c-moves, .fighter .mini .c-dex, .fighter .mini .c-stageline { display: none; }
-  .fighter .mini .c-art { height: 96px; }
-  .fighter .mini .c-foot span:last-child { display: none; }
-  .pv { width: 100%; }
-  .dialog { padding: 0 12px 12px; }
-  .dialog p { padding: 16px; font-size: 13px; line-height: 20px; }
-  .score { font-size: 40px; }
-  .win-tag { font-size: 11px; padding: 4px 6px; }
   .pockets .empty ~ .empty ~ .empty { display: none; }
 }
 

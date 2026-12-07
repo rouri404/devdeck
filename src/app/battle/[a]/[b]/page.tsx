@@ -66,39 +66,32 @@ async function BattleSection({ params }: { params: Params }) {
     );
   }
   const result = battle(a.card, b.card);
+  const adv = result.typeAdvantage === "a" ? a.card : result.typeAdvantage === "b" ? b.card : null;
+  const other = adv === a.card ? b.card : a.card;
   return (
     <>
       <header className="b-head">
         <h1>
-          @{la} <span>contra</span> @{lb}
+          <Link href={`/u/${la}`}>@{la}</Link> <span>contra</span> <Link href={`/u/${lb}`}>@{lb}</Link>
         </h1>
         <p className="lead">
-          Seis rodadas, uma por stat. O maior valor leva a rodada, e quem tem vantagem de tipo multiplica os stats por 1,15
+          Seis rodadas, uma por stat. {adv ? `Tipo ${adv.type} vence ${other.type}: @${adv.login} joga com ×1,15` : "Sem vantagem de tipo"}
         </p>
       </header>
       <BattleArena result={result} a={a.card} b={b.card} />
-      <div className="u-actions b-actions">
+      <div className="b-actions">
         <Link className="btn btn-light" href={`/battle?rival=${lb}`}>
           <Icon name="swords" />
           Duelar com @{lb} escolhendo a mão
         </Link>
         <Link className="btn btn-quiet" href={`/battle/${lb}/${la}`}>
-          <Icon name="swords" />
+          <Icon name="flip" />
           Revanche invertida
         </Link>
         <CopyLink />
-        <Link className="btn btn-quiet" href={`/u/${la}`}>
-          <Icon name="card" />
-          Carta de @{la}
-        </Link>
-        <Link className="btn btn-quiet" href={`/u/${lb}`}>
-          <Icon name="card" />
-          Carta de @{lb}
-        </Link>
       </div>
-      <p className="u-meta">
-        Calculado com {result.rulesVersion}. Sem sorteio: a mesma dupla sempre dá o mesmo resultado, e inverter os dois inverte o
-        resultado. A batalha compara atividade pública no GitHub, não o valor de uma pessoa
+      <p className="u-meta b-meta">
+        Regras {result.rulesVersion}, sem sorteio: a mesma dupla sempre dá o mesmo resultado. A batalha compara atividade pública no GitHub, não o valor de uma pessoa
       </p>
     </>
   );

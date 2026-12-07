@@ -34,7 +34,7 @@ test("desafio completo: pendente, terceiros, resposta, replay e cartel", async (
   await B.page.goto(url);
   await B.page.getByRole("button", { name: "Usar os três maiores" }).click();
   await B.page.getByRole("button", { name: "Aceitar o duelo" }).click();
-  await expect(B.page.locator(".duel-grid")).toBeVisible();
+  await expect(B.page.locator(".mesa.kind-duel")).toBeVisible();
   await expect(B.page.getByRole("heading", { name: `@${U.a} contra @${U.b}` })).toBeVisible();
 
   await B.page.getByRole("button", { name: "Ver o resultado" }).click();
@@ -82,7 +82,7 @@ test("duas respostas ao mesmo tempo: só uma vale", async ({ browser }) => {
   }
   await Promise.all([B1.page.getByRole("button", { name: "Aceitar o duelo" }).click(), B2.page.getByRole("button", { name: "Aceitar o duelo" }).click()]);
   await Promise.all([B1.page.waitForLoadState("networkidle"), B2.page.waitForLoadState("networkidle")]);
-  const replays = (await B1.page.locator(".duel-grid").count()) + (await B2.page.locator(".duel-grid").count());
+  const replays = (await B1.page.locator(".mesa.kind-duel").count()) + (await B2.page.locator(".mesa.kind-duel").count());
   const errors = (await B1.page.locator(".df-error").count()) + (await B2.page.locator(".df-error").count());
   expect(replays + errors).toBe(2);
   expect(replays).toBeGreaterThanOrEqual(1);
@@ -103,7 +103,7 @@ test("replay passo a passo", async ({ browser }) => {
   await p.getByRole("button", { name: "Próxima rodada" }).click();
   await expect(p.locator(".pc.open")).toHaveCount(6);
   await expect(p.getByRole("button", { name: "Ver o resultado" })).toBeDisabled();
-  await expect(p.locator(".dialog [aria-live]")).toContainText(/vence|Empate/);
+  await expect(p.locator(".narration [aria-live]")).toContainText(/vence|Empate/);
   await p.getByRole("button", { name: "Assistir de novo" }).click();
   await expect(p.getByRole("button", { name: "Pausar" })).toBeVisible();
   await expect(p.locator(".pc.open")).toHaveCount(6, { timeout: 15_000 });

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { io } from "next/cache";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Nav } from "@/components/layout/Nav";
 import { MiniCard } from "@/components/card/MiniCard";
+import { GlyphField } from "@/components/battle/GlyphField";
 import { AnswerDuelForm } from "@/components/duel/DuelForms";
-import { CounterRing } from "@/components/duel/CounterRing";
 import { DuelReplay } from "@/components/duel/DuelReplay";
+import { CardBack, FaceDown } from "@/components/duel/Seats";
 import { CopyLink } from "@/components/ui/CopyLink";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
 import { cachedDuel } from "@/lib/duel/cached";
+import type { CardModel } from "@/lib/types";
 
 type Params = Promise<{ id: string }>;
 
@@ -34,17 +36,19 @@ export default function DuelPage({ params }: { params: Params }) {
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const until = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
 
-function FaceDown({ n = 3 }: { n?: number }) {
+function Waiting({ challenger, opponent, login, dim, children }: { challenger: CardModel; opponent: CardModel | null; login: string; dim?: boolean; children: ReactNode }) {
   return (
-    <ol className="played closed" aria-label="Mão virada para baixo">
-      {Array.from({ length: n }, (_, i) => (
-        <li key={i} className="pc">
-          <span className="pc-in">
-            <span className="pc-back" aria-hidden="true" />
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className={`mesa mesa-wait${dim ? " is-dim" : ""}`}>
+      <div className="mesa-set">
+        <GlyphField seed={`${challenger.login}:${login}`} />
+        <div className="seat seat-a">
+          <MiniCard card={challenger} />
+          <FaceDown />
+        </div>
+        <div className="mesa-center wait-msg">{children}</div>
+        <div className="seat seat-b">{opponent ? <MiniCard card={opponent} /> : <CardBack login={login} />}</div>
+      </div>
+    </div>
   );
 }
 
@@ -66,12 +70,12 @@ async function DuelView({ params }: { params: Params }) {
           <p className="lead">{d.mode === "treino" ? "Treino. Não conta no cartel" : "Desafio concluído. Conta no cartel"}</p>
         </header>
         <DuelReplay a={d.challenger} b={{ card: d.opponent.card, hand: d.opponent.hand }} result={d.result} />
-        <div className="b-actions duel-actions">
-          <CopyLink label="Copiar o link do duelo" />
-          <Link className="btn btn-quiet" href={`/battle?rival=${user && same(user.login, ch.login) ? d.opponent.card.login : ch.login}`}>
+        <div className="b-actions">
+          <Link className="btn btn-light" href={`/battle?rival=${user && same(user.login, ch.login) ? d.opponent.card.login : ch.login}`}>
             <Icon name="swords" />
             {d.mode === "treino" ? `Desafiar @${d.opponent.card.login} de verdade` : "Pedir revanche"}
           </Link>
+          <CopyLink label="Copiar o link do duelo" />
         </div>
       </>
     );
@@ -82,86 +86,82 @@ async function DuelView({ params }: { params: Params }) {
       <h1>
         @{ch.login} <span>desafiou</span> @{d.opponent.login}
       </h1>
-      <p className="lead">
-        {d.status === "expirado" ? "Desafio expirado" : `Válido até ${until(d.expiresAt)}`}
-      </p>
+      <p className="lead">{d.status === "expirado" ? "Desafio expirado" : `Válido até ${until(d.expiresAt)}`}</p>
     </header>
   );
+
+  const isOpponent = !!user && same(user.login, d.opponent.login);
+  const isChallenger = !!user && same(user.login, ch.login);
+  const them = await loadCard(isOpponent && user ? user.login : d.opponent.login);
+  const opp = them.ok ? them.card : null;
 
   if (d.status === "expirado") {
     return (
       <>
         {head}
-        <div className="b-actions">
+        <Waiting challenger={ch} opponent={opp} login={d.opponent.login} dim>
+          <h2 className="pm-title">Ninguém respondeu</h2>
           <Link className="btn" href="/battle">
             Voltar para as batalhas
           </Link>
-        </div>
+        </Waiting>
       </>
     );
   }
 
-  const isOpponent = user && same(user.login, d.opponent.login);
-  const isChallenger = user && same(user.login, ch.login);
-  const me = isOpponent ? await loadCard(user.login) : null;
+  if (isOpponent) {
+    return (
+      <>
+        {head}
+        {opp ? (
+          <AnswerDuelForm id={d.id} me={opp} rival={ch} />
+        ) : (
+          <Waiting challenger={ch} opponent={null} login={d.opponent.login}>
+            <p className="df-error">Carta indisponível</p>
+          </Waiting>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
       {head}
-      <div className="pending-grid">
-        <div className="pending-side" data-type={ch.type}>
-          <MiniCard card={ch} />
-          <FaceDown />
-        </div>
-        <div className="pending-main">
-          {isOpponent && me?.ok && (
-            <>
-              <h2 className="pm-title">Sua mão</h2>
-                            <AnswerDuelForm
-                id={d.id}
-                me={{ login: me.card.login, type: me.card.type, stats: me.card.stats }}
-                rival={{ login: ch.login, name: ch.name, avatarUrl: ch.avatarUrl, type: ch.type, stats: ch.stats, ovr: ch.ovr }}
-              />
-            </>
-          )}
-          {isOpponent && me && !me.ok && <p className="df-error">Carta indisponível</p>}
-          {isChallenger && (
-            <>
-              <h2 className="pm-title">Esperando @{d.opponent.login}</h2>
-              <p className="df-hint">Mande o link para @{d.opponent.login}. Quando @{d.opponent.login} entrar com o GitHub e escolher a mão, o duelo acontece e o replay aparece aqui</p>
-              <div className="b-actions">
-                <CopyLink label="Copiar o link do desafio" />
-              </div>
-            </>
-          )}
-          {!user && (
-            <>
-              <h2 className="pm-title">É você, @{d.opponent.login}?</h2>
-              <p className="df-hint">Entre com o GitHub para responder</p>
-              {loginAvailable() ? (
-                <a className="btn btn-light" href={`/auth/github?next=${encodeURIComponent(`/duel/${d.id}`)}`}>
-                  <Icon name="github" />
-                  Entrar com GitHub
-                </a>
-              ) : (
-                <p className="df-hint">Login indisponível neste servidor</p>
-              )}
-            </>
-          )}
-          {user && !isOpponent && !isChallenger && (
-            <>
-              <h2 className="pm-title">Este duelo é entre @{ch.login} e @{d.opponent.login}</h2>
-              <p className="df-hint">Quando @{d.opponent.login} responder, o replay fica aberto para todo mundo</p>
-              <Link className="btn" href={`/battle?rival=${ch.login}`}>
-                <Icon name="swords" />
-                Desafiar @{ch.login}
-              </Link>
-            </>
-          )}
-          <CounterRing />
-        </div>
-      </div>
+      <Waiting challenger={ch} opponent={opp} login={d.opponent.login}>
+        {isChallenger && (
+          <>
+            <h2 className="pm-title">Esperando @{d.opponent.login}</h2>
+            <p className="df-hint">O replay aparece aqui quando @{d.opponent.login} escolher a mão</p>
+            <CopyLink label="Copiar o link do desafio" />
+          </>
+        )}
+        {!user && (
+          <>
+            <h2 className="pm-title">É você, @{d.opponent.login}?</h2>
+            <p className="df-hint">Entre com o GitHub para responder</p>
+            {loginAvailable() ? (
+              <a className="btn btn-light" href={`/auth/github?next=${encodeURIComponent(`/duel/${d.id}`)}`}>
+                <Icon name="github" />
+                Entrar com GitHub
+              </a>
+            ) : (
+              <p className="df-hint">Login indisponível neste servidor</p>
+            )}
+          </>
+        )}
+        {user && !isChallenger && (
+          <>
+            <h2 className="pm-title">
+              Este duelo é entre @{ch.login} e @{d.opponent.login}
+            </h2>
+            <p className="df-hint">Quando @{d.opponent.login} responder, o replay fica aberto para todo mundo</p>
+            <Link className="btn" href={`/battle?rival=${ch.login}`}>
+              <Icon name="swords" />
+              Desafiar @{ch.login}
+            </Link>
+          </>
+        )}
+      </Waiting>
     </>
   );
 }
-

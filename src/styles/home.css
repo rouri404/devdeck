@@ -41,48 +41,10 @@
 .code pre { padding: 20px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/20px var(--mono); }
 
 /* Batalha */
-.rivals { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
-.rivals p { color: var(--text-2); }
-.rivals strong { color: var(--text); font-weight: 500; }
 .seg { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--page); border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line-2); }
 .seg button { height: 32px; border-radius: 8px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--text-2); transition: background-color .16s var(--ease), color .16s var(--ease); }
 .seg button:hover { color: var(--text); }
 .seg button[aria-checked="true"] { background: var(--raised-2); color: var(--text); box-shadow: var(--lift), inset 0 0 0 1px var(--line); }
-.battle-grid { display: grid; grid-template-columns: 8fr 4fr; gap: 32px; margin-top: var(--head-gap); align-items: start; }
-.arena { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px 24px 24px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 160px), radial-gradient(circle at 2px 2px, rgb(240 238 232 / 0.06) 1px, transparent 1.4px) 0 0 / 12px 12px, var(--mat); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 1px 0 0 rgb(255 255 255 / 0.06), inset -1px 0 0 rgb(255 255 255 / 0.06); }
-.fighter { display: grid; justify-items: center; gap: 12px; padding: 16px 0; border-radius: 12px; background: rgb(9 9 11 / 0.18); box-shadow: inset 0 0 0 1px rgb(240 238 232 / 0.12); }
-.fighter .mini { transition: transform .3s var(--ease); }
-.fighter.hit .mini { animation: hit .4s var(--ease); }
-.fighter.win .mini { transform: translateY(-8px); }
-.fighter { position: relative; transition: box-shadow .3s var(--ease), background-color .3s var(--ease); }
-.fighter.win { box-shadow: inset 0 0 0 2px var(--foil); background: rgb(242 193 78 / 0.08); }
-.fighter.win .mini { background-color: var(--foil); transition: transform .3s var(--ease), background-color .4s var(--ease); }
-.fighter.lose .mini { opacity: .5; filter: grayscale(.7); transition: opacity .4s var(--ease), filter .4s var(--ease); }
-.win-tag { background: var(--foil); color: var(--on-foil); position: absolute; z-index: 3; top: -12px; left: 50%; translate: -50% 0; clip-path: none; border-radius: 4px; }
-.sweep { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 240 200 / 0.7) 50%, transparent 62%) no-repeat; background-size: 260% 100%; animation: sweep .9s var(--ease) .1s both; }
-@keyframes sweep { from { background-position: 120% 0; } to { background-position: -20% 0; } }
-@keyframes hit { 0%, 100% { transform: none; } 25% { transform: translateX(-8px) rotate(-2deg); } 60% { transform: translateX(6px) rotate(1deg); } }
-.fighter .pv-slot { justify-self: stretch; display: grid; justify-items: center; }
-.pv { width: 232px; display: grid; gap: 8px; color: var(--text); }
-.pv-label { display: flex; justify-content: space-between; font: 12px/1 "Silkscreen", var(--mono); }
-.pv-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.pv-bar i { height: 12px; background: var(--t, var(--text)); transition: background-color .3s var(--ease); clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); }
-.pv-bar i.lost { background: rgb(240 238 232 / 0.14); }
-.dialog { padding: 0 24px 24px; background: var(--mat); border-radius: 0 0 16px 16px; }
-.dialog p { min-height: 96px; padding: 20px 24px; background: var(--card-paper); color: var(--card-ink); font: 15px/24px "Silkscreen", var(--mono);
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
-.arena-ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.scoreboard { padding: 24px; border-radius: var(--r-panel); }
-.score { font-size: 56px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; }
-.verdict { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.rounds { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 15px; }
-.rounds th { height: 32px; text-align: left; font: 12px var(--mono); color: var(--text-3); border-bottom: 1px solid var(--line); }
-.rounds td { height: 44px; border-bottom: 1px solid var(--line); color: var(--text-2); }
-.rounds .num { text-align: right; font-family: var(--mono); font-size: 13px; width: 72px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rounds td.w { color: var(--text); }
-.rounds td.l { color: var(--text-3); }
-.rounds tr.now td { background: var(--raised-2); }
-.rounds tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent); padding-left: 8px; }
 
 /* Evolução */
 
