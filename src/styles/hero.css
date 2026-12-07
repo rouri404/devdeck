@@ -1,5 +1,3 @@
-/* Abertura */
-.hero { position: relative; overflow: hidden; background: var(--page); }
 .nav { position: sticky; top: 0; z-index: 50; padding-top: 16px; }
 .nav::before { content: ""; position: absolute; z-index: -1; top: 0; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 20px); background: linear-gradient(var(--page) 55%, rgb(15 15 17 / 0)); opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); }
 :root[data-scrolled] .nav::before { opacity: 1; }
@@ -30,9 +28,6 @@
 .nav-user-menu a:hover, .nav-user-menu button:hover { background: var(--raised); color: var(--text); }
 .nav-user-skel { width: 28px; height: 28px; border-radius: 50%; background: var(--raised-2); }
 
-.hero-body { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; min-height: max(536px, calc(100svh - 149px)); }
-.hero h1 { font-size: 48px; line-height: 1.08; letter-spacing: -0.02em; max-width: 9.5em; }
-.hero-sub { margin-top: 24px; max-width: 30rem; font-size: 20px; line-height: 30px; color: var(--text-2); }
 .gen { display: flex; gap: 12px; margin-top: 40px; max-width: 520px; }
 .gen-field { flex: 1; display: flex; align-items: center; gap: 8px; height: 48px; padding-left: 14px; border-radius: 12px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 2px rgb(0 0 0 / 0.3); color: var(--text-3); transition: box-shadow .16s var(--ease); }
 .gen-field:hover { box-shadow: inset 0 0 0 1px rgb(240 238 232 / 0.22), inset 0 1px 2px rgb(0 0 0 / 0.3); }
@@ -43,19 +38,6 @@
 .gen-field input::placeholder { color: var(--text-3); }
 .gen-help { margin-top: 12px; max-width: 520px; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 
-.art { position: relative; height: 536px; }
-.art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.art { cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
-.pins .tag, .pins-lines g { transition: opacity .25s var(--ease); }
-.pins .tag.away, .pins-lines g.away { opacity: 0; }
-.pins-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.pins-lines line { stroke: var(--accent); stroke-width: 1; }
-.pins-lines rect { fill: var(--accent); }
-.pins { position: absolute; inset: 0; }
-.pins .tag { position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
-@keyframes pin { from { opacity: 0; } to { opacity: 1; } }
-
-.art:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
 .gen-help a { color: var(--text); text-underline-offset: 3px; }
 
 .app { border-radius: 16px 16px 0 0; box-shadow: var(--lift), inset 0 0 0 1px var(--line-2), 0 -8px 48px rgb(0 0 0 / 0.4); }
@@ -76,9 +58,61 @@
 .stat-c .hi { color: var(--text-2); }
 .stat-obj { position: absolute; right: -24px; top: 12px; transform: rotate(12deg); scale: .44; transform-origin: 100% 0; }
 
-.gen-try { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-.gen-try a { margin-left: 12px; font-family: var(--mono); font-size: 13px; color: var(--text-2); text-decoration: none; }
-.gen-try a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .foot.foot-min { margin-top: 0; padding-block: 24px; background: none; }
 .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 .foot-min .foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.foot-row p a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.foot-row p a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* Home: a mesa com o baralho e a sua carta */
+.home { position: relative; isolation: isolate; }
+.home-field { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.home-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; min-height: max(560px, calc(100svh - 149px)); }
+.home-text h1 { font-size: 48px; line-height: 1.08; letter-spacing: -0.02em; }
+.home-sub { margin-top: 20px; max-width: 30rem; font-size: 20px; line-height: 30px; color: var(--text-2); }
+
+.home-table { --cw: 224px; --ch: 314px; --deck-x: -136px; --deck-y: 10px; --deck-r: -8deg; --mine-x: 122px; --mine-y: -8px; --mine-r: 5deg;
+  position: relative; height: 520px; user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 1360px) and (min-height: 840px) {
+  .home-table { --cw: 244px; --ch: 342px; --deck-x: -150px; --deck-y: 10px; --mine-x: 132px; --mine-y: -8px; height: 580px; }
+}
+.deck, .mine { position: absolute; left: calc(50% - var(--cw) / 2); top: calc(50% - var(--ch) / 2); width: var(--cw); height: var(--ch); border-radius: 18px; }
+.deck, .mine-in { --paper: radial-gradient(circle at 50% 50%, rgb(22 20 15 / 0.2) 1.4px, transparent 2px) 0 0 / 10px 10px, var(--accent);
+  display: grid; place-items: center; border-radius: inherit; background: var(--paper); }
+.deck { border-radius: 18px; translate: var(--deck-x) var(--deck-y); rotate: var(--deck-r); animation: deal-drop .42s var(--ease) backwards;
+  box-shadow: inset 0 0 0 8px var(--accent),
+    -1px 2px 0 #cdbfa2, -1.5px 3px 0 #e9dfc6, -2.5px 5px 0 #cdbfa2, -3px 6px 0 #e6dbc1, -4px 8px 0 #c9bb9d, -4.5px 9px 0 #e2d6bb, -5.5px 11px 0 #c4b697,
+    0 30px 56px -18px rgb(0 0 0 / 0.75); }
+.mine { z-index: 2; translate: var(--mine-x) var(--mine-y); rotate: var(--mine-r); cursor: text; animation: deal-mine 1s backwards;
+  transition: translate .45s var(--ease), scale .45s var(--ease); }
+.mine-in { position: absolute; inset: 0; box-shadow: inset 0 0 0 8px var(--accent), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: translate .3s var(--ease), transform .7s var(--ease), box-shadow .45s var(--ease); }
+.mine-in.fx-on { translate: 0 -4px; transition: translate .3s var(--ease), transform .12s linear, box-shadow .45s var(--ease); }
+.mine.busy { translate: var(--mine-x) calc(var(--mine-y) - 12px); scale: 1.04; }
+.mine.busy .mine-in { animation: wait 1.3s var(--ease) infinite alternate; }
+.mine.busy .mine-in { box-shadow: inset 0 0 0 8px var(--accent), 0 32px 56px -16px rgb(0 0 0 / 0.75); }
+
+.plate { position: absolute; left: 18px; right: 18px; bottom: 22px; display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 10px; border-radius: 8px;
+  background: var(--accent); box-shadow: inset 0 0 0 1px rgb(22 20 15 / 0.2); color: var(--on-accent);
+  font: 500 clamp(10px, calc((var(--cw) - 56px) / (var(--len) * 0.6)), 16px)/1 var(--mono); }
+.plate-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plate-ph { color: rgb(22 20 15 / 0.42); }
+.plate-caret { display: none; width: .55em; height: 1.1em; margin: 0 1px; vertical-align: -0.2em; background: var(--on-accent); animation: plate-caret 1s steps(1) infinite; }
+.plate.typing .plate-caret { display: inline-block; }
+@keyframes plate-caret { 50% { opacity: 0; } }
+
+@keyframes deal-drop { from { translate: var(--deck-x) calc(var(--deck-y) - 32px); opacity: 0; } }
+@keyframes deal-mine {
+  0% { translate: var(--deck-x) calc(var(--deck-y) - 32px); rotate: var(--deck-r); opacity: 0; animation-timing-function: var(--ease); }
+  40% { translate: var(--deck-x) var(--deck-y); rotate: var(--deck-r); opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  72% { scale: 1.05; }
+  100% { translate: var(--mine-x) var(--mine-y); rotate: var(--mine-r); scale: 1; }
+}
+@keyframes wait { to { transform: translateY(-6px); } }
+.mine-in.shake { animation: shake .44s cubic-bezier(.36, .07, .19, .97); }
+@keyframes shake { 15%, 85% { translate: -2px 0; } 30%, 70% { translate: 5px 0; } 45%, 55% { translate: -8px 0; } }
+
+.deck::after, .mine-in::after, .card-back::after { content: ""; position: absolute; inset: 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(22 20 15 / 0.22); pointer-events: none; }
+.gen-try { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+.gen-try a { margin-left: 12px; font-family: var(--mono); font-size: 13px; color: var(--text-2); text-decoration: none; }
+.gen-try a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }

@@ -694,7 +694,7 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 
 | Rota | Descrição | Fase |
 |---|---|---|
-| `/` | Home: campo de username, carta de exemplo em caracteres e logins de exemplo | v1 |
+| `/` | Home: campo de username sobre uma mesa com o baralho e a sua carta, e logins de exemplo | v1 |
 | `/u/{login}` | Página do card | v1 |
 | `/u/{login}/codex` | Codex de Linguagens | 2 |
 | `/u/{login}/evolution` | Linha do tempo | 2 |
@@ -818,7 +818,7 @@ O README então referencia `./.github/devdeck/card.png`. **Dois modos** são ofe
 
 | Tela | Elementos principais | Estados |
 |---|---|---|
-| **Home** `/` | Uma tela só: título, campo `github.com/ [_____]` com "Gerar minha carta", três logins de exemplo e a carta lendária desenhada em caracteres, que inclina com o cursor e vira no clique. Rodapé de uma linha com Batalhas, README, Como calculamos e Privacidade | Validação inline do login |
+| **Home** `/` | Uma tela só: título, campo `github.com/ [_____]` com "Gerar minha carta" e três logins de exemplo, ao lado de uma mesa sobre o campo de caracteres das batalhas. O baralho e a sua carta são distribuídos na entrada; a placa da carta mostra o login enquanto você digita e cada letra ondula no campo. Ao enviar, o login se espalha pelo campo antes de abrir `/u/{login}`; passar por um exemplo levanta a carta do topo do baralho com o nome, e o clique a puxa para a mesa. Rodapé de uma linha com crédito, Batalhas, README, Como calculamos e Privacidade | Validação inline do login (a carta balança), buscando, movimento reduzido sem animação |
 | **Card** `/u/{login}` | Card grande com inclinação 3D e brilho holográfico no hover (CSS sobre o SVG); painel lateral com stats e tooltips ("Por que meu PODER é 52?"); ações: **Copiar para README**, **Baixar PNG**, **Desafiar**, **Atualizar agora**, **Codex** e **Evolução** (Fase 2) | Carregando (esqueleto do card virando), velho ("dados de 2 dias atrás"), parcial |
 | **Batalha** `/battle/{a}/{b}` | Dois cards frente a frente; indicador de vantagem de tipo; 6 rodadas reveladas em sequência (pode pular); placar; narração; botões "Revanche invertida" e "Compartilhar" | Um dos lados inválido ou com opt-out; espelho |
 | **README** `/readme` | Preview ao vivo; seletores de tema, idioma e modo (direto ou Action); snippet Markdown com texto alternativo; YAML da Action com botão de copiar | — |
