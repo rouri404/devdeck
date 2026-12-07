@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@resvg/resvg-js"],
   // as fontes da imagem da carta são lidas do disco
   outputFileTracingIncludes: { "/card/[file]": ["./src/lib/card-image/fonts/**"] },
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok.app"],
   cacheComponents: true,
   partialPrefetching: true,
 };
