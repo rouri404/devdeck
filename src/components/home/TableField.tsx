@@ -9,6 +9,7 @@ export interface Wave {
   power: number;
   text?: string;
   reach?: number;
+  gold?: boolean;
 }
 
 export interface TableFieldHandle {
@@ -138,7 +139,7 @@ export function TableField({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         for (const c of cells) {
-          let k = 0, ch = "";
+          let k = 0, ch = "", gold = false;
           for (const p of live) {
             const t = now - p.t0;
             const d = Math.hypot(c.x - p.x, c.y - p.y);
@@ -149,11 +150,12 @@ export function TableField({
             if (e > k) {
               k = e;
               ch = p.text ? p.text[(c.i + c.j * 3) % p.text.length] : "";
+              gold = !!p.gold;
             }
           }
           k *= c.w;
           if (k < 0.05) continue;
-          ctx.fillStyle = `rgb(239 229 207 / ${Math.min(ch ? 0.95 : 0.85, k * (ch ? 1 : 0.8)).toFixed(3)})`;
+          ctx.fillStyle = `rgb(${gold ? "242 193 78" : "239 229 207"} / ${Math.min(ch ? 0.95 : 0.85, k * (ch ? 1 : 0.8)).toFixed(3)})`;
           ctx.fillText(ch || RAMP[Math.min(RAMP.length - 1, Math.floor((k * 0.8 + c.g * 0.2) * RAMP.length))], c.x, c.y);
         }
       }

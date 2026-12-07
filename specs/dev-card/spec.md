@@ -68,11 +68,24 @@ O sistema SHALL exibir cards próprios para perfil vazio ("Card em branco", est�
 - **THEN** o card exibe "Card em branco" com a mensagem "Toda lenda começa com um `git init`"
 
 ### Requirement: Página do card
-A rota `/u/{login}` SHALL exibir o card com inclinação 3D e brilho no hover, explicação de cada stat e as ações Copiar para README, Baixar PNG, Desafiar e Atualizar agora. A página MUST incluir metadados Open Graph com a imagem do card.
+A rota `/u/{login}` SHALL exibir o card na mesa da home, sobre o campo de caracteres: a carta chega virada com o login na placa e vira quando os dados chegam. Enquanto espera, a página MUST mostrar o que está sendo lido no GitHub (perfil, repositórios, contribuições e anos anteriores). Ao lado do card, uma ficha SHALL listar raridade, tipo, estágio, OVR, os seis stats e as espécies do Codex, cada linha com o valor e de onde ele vem, e cada linha MUST abrir a explicação no lugar, com link para a fórmula em `/about`. As ações são Virar a carta, Guardar no deck (com login), Desafiar e Pôr no README. A página MUST incluir metadados Open Graph com a imagem do card.
+
+#### Scenario: Revelação
+- **WHEN** o usuário abre `/u/octocat`
+- **THEN** a carta aparece virada com "@octocat" na placa e vira para mostrar a frente
+- **AND** a ficha mostra os seis stats com o valor bruto de cada um
+
+#### Scenario: Espera
+- **WHEN** o card de um login ainda não está em cache
+- **THEN** a página lista perfil, repositórios, contribuições e anos anteriores com o estado de cada leitura e os números lidos
 
 #### Scenario: Explicação de um stat
-- **WHEN** o usuário passa o mouse ou foca o teclado sobre PODER
-- **THEN** a página mostra a fórmula de PODER e o valor bruto de `S`
+- **WHEN** o usuário clica ou aperta Enter na linha de PODER
+- **THEN** a linha se abre com a regra de PODER e o link para a fórmula, e a ficha já mostra o valor bruto de `S`
+
+#### Scenario: Erro
+- **WHEN** o login é uma organização, não existe, é inválido ou o GitHub não responde
+- **THEN** a carta virada é descartada, a página diz o motivo e oferece o campo para outro login
 
 ### Requirement: API JSON do card
 O sistema SHALL expor `GET /api/v1/users/{login}` retornando o `CardModel` (stats, OVR, tipo, raridade, evolução, Codex, conquistas, flags, valores brutos e `rulesVersion`). Erros MUST seguir o formato `{ "error": { "code", "message" } }`.

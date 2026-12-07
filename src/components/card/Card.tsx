@@ -44,6 +44,7 @@ export function Card({
   size = "full",
   label,
   initialFlipped = false,
+  flipped: controlled,
   flipButton = true,
 }: {
   card: CardModel;
@@ -52,9 +53,11 @@ export function Card({
   size?: "full" | "hero";
   label?: string;
   initialFlipped?: boolean;
+  flipped?: boolean;
   flipButton?: boolean;
 }) {
-  const [flipped, setFlipped] = useState(initialFlipped);
+  const [own, setFlipped] = useState(initialFlipped);
+  const flipped = controlled ?? own;
   const ref = useRef<HTMLDivElement>(null);
   const { stage } = card.evolution;
   const tier = card.rarity.tier;
