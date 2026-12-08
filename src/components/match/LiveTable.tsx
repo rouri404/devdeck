@@ -8,6 +8,7 @@ import { GlyphField, type FieldHandle } from "@/components/battle/GlyphField";
 import { prefersReduced, useTyped } from "@/components/battle/fx";
 import { CardBack } from "@/components/duel/Seats";
 import { Icon } from "@/components/ui/Sprite";
+import { CodeTiles } from "./CodeTiles";
 import { sound } from "@/lib/sfx";
 import { Cycle, cardLabel, EL_NAME, EL_VERB, ElIcon, langName, LiveCardBack, LiveCardFace } from "./LiveCardView";
 import { useCreate } from "./MatchActions";
@@ -174,6 +175,9 @@ function HostWaiting({ id, host, code }: { id: string; host: string; code: strin
   const url = `${origin}/match/${id}`;
   const [copied, setCopied] = useState<string | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
+  useEffect(() => {
+    if (code) sound.play("deal", `code:${code}`);
+  }, [code]);
   return (
     <>
       <Head sub="Desafio ao vivo. Conta no cartel">Mesa de @{host}</Head>
@@ -187,16 +191,14 @@ function HostWaiting({ id, host, code }: { id: string; host: string; code: strin
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(code);
+                sound.play("on");
                 setCodeCopied(true);
-                setTimeout(() => setCodeCopied(false), 2000);
+                setTimeout(() => setCodeCopied(false), 1600);
               } catch {}
             }}
           >
             <small>{codeCopied ? "Código copiado" : "Código"}</small>
-            <b className="tnum">
-              {code.slice(0, 3)}
-              <span>{code.slice(3)}</span>
-            </b>
+            <CodeTiles chars={code} state={codeCopied ? "copied" : "idle"} deal />
           </button>
         )}
         <div className="lt-link">

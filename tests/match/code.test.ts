@@ -56,3 +56,23 @@ describe("código da mesa", () => {
     expect(r.view.code).toBeNull();
   });
 });
+
+describe("rota /join", () => {
+  test("código válido vai para a mesa, inválido volta para Batalhas", async () => {
+    const { d } = deps();
+    vi.doMock("@/lib/match/deps", () => ({ matchDeps: () => d }));
+    const { GET } = await import("@/app/join/route");
+    const r = await createTable(d, ana);
+    if (!r.ok) throw new Error(r.error);
+    const req = (q: string) => {
+      const url = `http://localhost:3000/join?code=${encodeURIComponent(q)}`;
+      return Object.assign(new Request(url), { nextUrl: new URL(url) }) as never;
+    };
+    const ok = await GET(req(r.view.code!.toLowerCase()));
+    expect(ok.status).toBe(303);
+    expect(ok.headers.get("location")).toMatch(new RegExp(`/match/${r.view.id}$`));
+    const bad = await GET(req("ZZZZZZ"));
+    expect(bad.headers.get("location")).toMatch(/\/battle\?code=invalid#entrar$/);
+    vi.doUnmock("@/lib/match/deps");
+  });
+});

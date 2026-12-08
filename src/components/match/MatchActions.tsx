@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState, ViewTransition, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, ViewTransition, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Sprite";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
 import { normalizeCode } from "@/lib/match/code";
+import { prefersReduced } from "@/components/battle/fx";
+import { sound } from "@/lib/sfx";
+import { CodeTiles, type TileState } from "./CodeTiles";
 import { sitDown } from "./sitting";
 
 type Body = { mode: "desafio" } | { mode: "treino"; opponent: string };
@@ -149,51 +152,107 @@ export function TrainForm({ initial = "", recent = [], self }: { initial?: strin
   );
 }
 
+const CODE_CHAR = /[2-9A-HJKMNP-Z]/;
+const noopSub = () => () => {};
+
 export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
+  const router = useRouter();
+  const enhanced = useSyncExternalStore(noopSub, () => true, () => false);
   const [value, setValue] = useState("");
   const [bad, setBad] = useState<string | null>(invalid ? "Código não encontrado" : null);
+  const [state, setState] = useState<TileState>("idle");
+  const [focused, setFocused] = useState(false);
+  const shake = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const busy = state === "checking" || state === "found";
+  const nope = () => {
+    setState("nope");
+    sound.play("nope");
+    clearTimeout(shake.current);
+    shake.current = setTimeout(() => setState("idle"), 450);
+  };
+
+  async function check(code: string) {
+    clearTimeout(shake.current);
+    setState("checking");
+    setBad(null);
+    try {
+      const r = await fetch(`/api/v1/matches/code/${code}`, { cache: "no-store" });
+      const json = await r.json().catch(() => null);
+      if (r.ok && json?.id) {
+        setState("found");
+        sound.play("flip");
+        setTimeout(() => router.push(`/match/${json.id}`), prefersReduced() ? 0 : 520);
+        return;
+      }
+      setBad(json?.error?.message ?? "Código não encontrado");
+    } catch {
+      setBad("Sem conexão");
+    }
+    nope();
+  }
+
   return (
     <form
-      className="join-code"
+      className={`join-code${enhanced ? " ct-on" : ""}`}
       id="entrar"
       action="/join"
       method="get"
       onSubmit={(e) => {
-        if (!normalizeCode(value)) {
-          e.preventDefault();
-          setBad("O código tem 6 letras e números");
+        if (!enhanced) {
+          if (!normalizeCode(value)) {
+            e.preventDefault();
+            setBad("O código tem 6 letras e números");
+          }
+          return;
         }
+        e.preventDefault();
+        const code = normalizeCode(value);
+        if (!code) {
+          setBad("O código tem 6 letras e números");
+          nope();
+          return;
+        }
+        if (!busy) check(code);
       }}
     >
       <label className="df-label" htmlFor="join-code">
         Entrar com código
       </label>
       <div className="gen">
-        <div className="gen-field">
+        <div className="gen-field ct-field" data-focus={focused || undefined}>
           <Icon name="hash" />
           <input
             id="join-code"
             name="code"
             value={value}
             onChange={(e) => {
-              setValue(e.target.value.toUpperCase());
+              const raw = e.target.value.toUpperCase();
+              const next = enhanced ? Array.from(raw).filter((c) => CODE_CHAR.test(c)).join("").slice(0, 6) : raw;
+              if (next.length > value.length) sound.play("deal");
+              setValue(next);
               setBad(null);
+              if (enhanced && next.length === 6 && next !== value && !busy) check(next);
             }}
-            maxLength={7}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            maxLength={enhanced ? 12 : 7}
             spellCheck={false}
             autoCapitalize="characters"
-            autoComplete="off"
+            autoComplete="one-time-code"
+            inputMode="text"
             placeholder="K7QM4P"
             aria-invalid={bad ? true : undefined}
             aria-describedby="join-help"
+            readOnly={busy}
           />
+          {enhanced && <CodeTiles chars={value} state={state} next={focused && state === "idle" ? Math.min(value.length, 5) : undefined} />}
         </div>
-        <button className="btn btn-quiet" type="submit">
-          Entrar
+        <button className="btn btn-quiet" type="submit" disabled={busy}>
+          {state === "checking" ? "Conferindo" : state === "found" ? "Achou" : "Entrar"}
         </button>
       </div>
       <p className={`gen-help${bad ? " is-error" : ""}`} id="join-help" aria-live="polite">
-        {bad ?? "O código aparece na tela de quem criou a mesa"}
+        {bad ?? (state === "found" ? "Sentando à mesa" : "O código aparece na tela de quem criou a mesa")}
       </p>
     </form>
   );
