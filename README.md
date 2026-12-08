@@ -98,6 +98,7 @@ O compose sobe o app em modo de desenvolvimento, com o código montado do host, 
 | `DEV_LOGIN` | Com `1`, fora de produção, `/auth/dev?login=x` entra como qualquer usuário |
 | `DATABASE_URL` | Postgres com duelos, usuários e a última carta de cada dev. Sem ele, duelos ficam na memória do servidor |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Cache, locks e cota de duelos. Na Vercel também vale `KV_REST_API_URL` e `KV_REST_API_TOKEN`. Sem eles, o cache fica na memória |
+| `ABLY_API_KEY` | Avisos em tempo real da luta ao vivo. Use a chave Root do app no Ably (`app.chave:segredo`). Sem ela, o navegador consulta o servidor a cada segundo |
 
 O login não pede nenhuma permissão e o token do usuário não é guardado.
 

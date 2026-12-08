@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BattleArena } from "@/components/battle/BattleArena";
 import { ChallengeForm } from "@/components/battle/ChallengeForm";
 import { CopyLink } from "@/components/ui/CopyLink";
+import { CreateTableButton, TrainButton } from "@/components/match/MatchActions";
 import { Nav } from "@/components/layout/Nav";
 import { Icon } from "@/components/ui/Sprite";
 import { loadCard, type CardResult } from "@/lib/card/data";
@@ -80,10 +81,8 @@ async function BattleSection({ params }: { params: Params }) {
       </header>
       <BattleArena result={result} a={a.card} b={b.card} />
       <div className="b-actions">
-        <Link className="btn btn-light" href={`/battle?rival=${lb}`}>
-          <Icon name="swords" />
-          Duelar com @{lb} escolhendo a mão
-        </Link>
+        <TrainButton login={lb} className="btn btn-light" />
+        <CreateTableButton />
         <Link className="btn btn-quiet" href={`/battle/${lb}/${la}`}>
           <Icon name="flip" />
           Revanche invertida

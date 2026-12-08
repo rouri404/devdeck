@@ -4,14 +4,16 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { Nav } from "@/components/layout/Nav";
 import { HubArt } from "@/components/battle/HubArt";
-import { CounterRing } from "@/components/duel/CounterRing";
 import { DuelList } from "@/components/duel/DuelList";
-import { NewDuelForm } from "@/components/duel/DuelForms";
+import { ElementRing } from "@/components/match/ElementRing";
+import { CreateTableButton, TrainForm } from "@/components/match/MatchActions";
+import { MatchList } from "@/components/match/MatchList";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
 import { cachedDuels, cachedRecord } from "@/lib/duel/cached";
 import { normalizeLogin } from "@/lib/github/login";
+import { matchRepo } from "@/lib/match/deps";
 
 export const metadata: Metadata = { title: "Batalhas no devdeck" };
 
@@ -27,26 +29,29 @@ export default function BattleHub({ searchParams }: { searchParams: Search }) {
         </Suspense>
         <section className="rules" aria-labelledby="rules-t">
           <div>
-            <h2 id="rules-t">Como o duelo é calculado</h2>
+            <h2 id="rules-t">Como a luta funciona</h2>
             <ul className="rules-list">
               <li>
-                <strong>Três rodadas.</strong> A rodada 1 põe o primeiro stat da sua mão contra o primeiro da mão do oponente, e assim por diante
+                <strong>Cinco cartas na mão.</strong> Cada carta tem elemento, número de 2 a 12 e uma linguagem do Codex do dev
               </li>
               <li>
-                <strong>Contra-ataque ×1,2.</strong> Cada stat vence o seguinte no anel. Poder vence carisma, por exemplo
+                <strong>Escolha em segredo.</strong> 15 segundos por rodada. Sem escolha, vai uma carta aleatória
               </li>
               <li>
-                <strong>Tipo ×1,15.</strong> A vantagem de tipo da carta vale em todas as rodadas
+                <strong>Elemento antes de número.</strong> Teste pega bug, bug derruba deploy, deploy atropela teste. Mesmo elemento, vence o número maior
               </li>
               <li>
-                <strong>Embalo ×1,05.</strong> Quem vence uma rodada entra na próxima um pouco mais forte
+                <strong>Quem vence guarda a carta.</strong> Empate não guarda nada
               </li>
               <li>
-                <strong>Placar.</strong> Vence quem levar mais rodadas. Empatou, decide a soma dos valores
+                <strong>Vitória.</strong> Três elementos diferentes guardados, ou o mesmo elemento em três linguagens
+              </li>
+              <li>
+                <strong>Abandono.</strong> 30 segundos fora da mesa é W.O.
               </li>
             </ul>
           </div>
-          <CounterRing />
+          <ElementRing />
         </section>
       </main>
     </>
@@ -60,19 +65,30 @@ async function Hub({ searchParams }: { searchParams: Search }) {
 
   await io();
   const now = new Date();
-  const [me, duels, record] = await Promise.all([loadCard(user.login), cachedDuels(user.login, now), cachedRecord(user.login)]);
+  const [me, duels, record, matches] = await Promise.all([
+    loadCard(user.login),
+    cachedDuels(user.login, now),
+    cachedRecord(user.login),
+    matchRepo()
+      .recent(user.login, 10)
+      .catch(() => []),
+  ]);
   const mine = (login: string) => login.toLowerCase() === user.login.toLowerCase();
   const waiting = duels.filter((d) => d.status === "pendente" && !mine(d.challenger.card.login));
   const sent = duels.filter((d) => d.status === "pendente" && mine(d.challenger.card.login));
   const recent = duels.filter((d) => d.status !== "pendente").slice(0, 10);
-  const rivals = [...new Set(duels.map((d) => (mine(d.challenger.card.login) ? d.opponent.login : d.challenger.card.login)).map((l) => l.toLowerCase()))].slice(0, 5);
+  const rivals = [
+    ...new Set(
+      [...matches.map((m) => (mine(m.a) ? m.b : m.a)), ...duels.map((d) => (mine(d.challenger.card.login) ? d.opponent.login : d.challenger.card.login))].map((l) => l.toLowerCase()),
+    ),
+  ].slice(0, 5);
 
   return (
     <>
       <header className="b-head hub-head">
         <div>
           <h1>Batalhas</h1>
-          <p className="lead">Três stats em ordem. O oponente escolhe sem ver os seus</p>
+          <p className="lead">Luta ao vivo. Cinco cartas na mão, uma por rodada, as duas viram juntas</p>
         </div>
         <dl className="record" aria-label="Cartel dos desafios">
           <div>
@@ -95,17 +111,34 @@ async function Hub({ searchParams }: { searchParams: Search }) {
         </div>
       )}
       <section className="hub-new" aria-labelledby="new-t">
-        {me.ok ? <NewDuelForm me={me.card} rival={rival} recent={rivals} /> : (
-          <>
-            <h2 id="new-t">Novo duelo</h2>
-            <p className="dl-empty">Carta indisponível</p>
-          </>
+        <h2 id="new-t" className="sr-only">
+          Nova luta
+        </h2>
+        {me.ok ? (
+          <div className="hub-live">
+            <div>
+              <h3>Desafio</h3>
+              <p>Abre uma mesa e gera um link. Quem entrar pelo link luta com você na hora. Conta no cartel</p>
+              <CreateTableButton className="btn btn-light" />
+            </div>
+            <div>
+              <h3>Treino</h3>
+              <TrainForm initial={rival} recent={rivals} self={user.login} />
+            </div>
+          </div>
+        ) : (
+          <p className="dl-empty">Carta indisponível</p>
         )}
       </section>
       <div className="hub-lists">
-        {waiting.length === 0 && <DuelList title="Recebidos" duels={waiting} me={user.login} empty="Nenhum" />}
-        <DuelList title="Enviados" duels={sent} me={user.login} empty="Nenhum" />
+        <MatchList title="Últimas lutas" matches={matches} me={user.login} now={now.getTime()} />
         <DuelList title="Últimos duelos" duels={recent} me={user.login} empty="Nenhum" />
+        {waiting.length === 0 && sent.length === 0 ? null : (
+          <div className="hub-pend">
+            {waiting.length === 0 && <DuelList title="Recebidos" duels={waiting} me={user.login} empty="Nenhum" />}
+            <DuelList title="Enviados" duels={sent} me={user.login} empty="Nenhum" />
+          </div>
+        )}
       </div>
     </>
   );
@@ -142,8 +175,8 @@ function LoggedOut({ failed, simInvalid }: { failed?: string | string[]; simInva
           Exemplos <Link href="/battle/torvalds/gaearon">torvalds e gaearon</Link> <Link href="/battle/sindresorhus/torvalds">sindresorhus e torvalds</Link>
         </p>
         <section className="hub-login" aria-labelledby="login-t">
-          <h2 id="login-t">Duelos</h2>
-          <p>Três stats em ordem contra a mão secreta de outro dev. Conta no cartel</p>
+          <h2 id="login-t">Luta ao vivo</h2>
+          <p>Cinco cartas na mão, 15 segundos por rodada, contra outro dev ou contra o computador. Conta no cartel</p>
           {failed === "falhou" && <p className="df-error">Login não confirmado pelo GitHub</p>}
           {can ? (
             <a className="btn btn-quiet" href="/auth/github?next=/battle">

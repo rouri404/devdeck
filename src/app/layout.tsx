@@ -10,6 +10,7 @@ import "@/styles/responsive.css";
 import "@/styles/card-page.css";
 import "@/styles/battle.css";
 import "@/styles/duel.css";
+import "@/styles/match.css";
 import "@/styles/readme.css";
 import "@/styles/doc.css";
 import "@/styles/me.css";

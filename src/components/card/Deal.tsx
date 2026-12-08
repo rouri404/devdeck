@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChallengeForm } from "@/components/battle/ChallengeForm";
+import { CreateTableButton, TrainButton } from "@/components/match/MatchActions";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { Icon } from "@/components/ui/Sprite";
 import type { CardView } from "@/lib/card/readout";
@@ -73,12 +73,6 @@ function Face({ card, flipped, settle }: { card: Promise<CardView>; flipped: boo
 
 function Actions({ card, login, flipped, flip, deck }: { card: Promise<CardView>; login: string; flipped: boolean; flip: () => void; deck: ReactNode }) {
   const r = use(card);
-  const [duel, setDuel] = useState(false);
-
-  useEffect(() => {
-    if (duel) document.getElementById("rival")?.focus();
-  }, [duel]);
-
   if (!r.ok) return null;
   return (
     <div className="u-actions">
@@ -88,17 +82,14 @@ function Actions({ card, login, flipped, flip, deck }: { card: Promise<CardView>
           {flipped ? "Ver a frente" : "Virar a carta"}
         </button>
         {deck}
-        <button className="btn btn-quiet" type="button" onClick={() => setDuel((d) => !d)} aria-expanded={duel} aria-controls="u-duel">
-          <Icon name="swords" />
-          Desafiar
-        </button>
         <Link className="btn btn-quiet" href={`/readme?login=${login}`}>
           <Icon name="file" />
           Pôr no README
         </Link>
       </div>
-      <div className="u-duel" id="u-duel" hidden={!duel}>
-        <ChallengeForm login={login} label={`Oponente de @${login}`} />
+      <div className="u-actions-row u-fight">
+        <TrainButton login={login} />
+        <CreateTableButton />
       </div>
     </div>
   );

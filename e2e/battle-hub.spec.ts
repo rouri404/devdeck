@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginAs, newDuel, noHorizontalScroll, pickHand, U } from "./helpers";
+import { loginAs, noHorizontalScroll, pickHand, seedDuel, U } from "./helpers";
 
 test.describe("sem login", () => {
   test("mostra o login e a simulação rápida @phone", async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe("sessão", () => {
     await context.addCookies([{ ...c, value: `${forged}.${sig}` }]);
     await page.goto("/battle");
     await expect(page.locator(".nav-login")).toBeVisible();
-    await expect(page.locator(".duel-form")).toHaveCount(0);
+    await expect(page.locator(".hub-live")).toHaveCount(0);
   });
 
   test("next externo não redireciona para fora", async ({ request }) => {
@@ -62,8 +62,13 @@ test.describe("sessão", () => {
   });
 });
 
-test.describe("montar a mão", () => {
-  test.beforeEach(async ({ page }) => loginAs(page, U.b));
+test.describe("responder um duelo pendente", () => {
+  test.beforeEach(async ({ page }) => {
+    await loginAs(page, U.a);
+    const url = await seedDuel(page, U.b, ["poder", "carisma", "sinergia"]);
+    await loginAs(page, U.b, url);
+    await expect(page.locator(".hand-pool")).toBeVisible();
+  });
 
   test("no máximo três stats, na ordem do clique, e dá para tirar", async ({ page }) => {
     await pickHand(page, ["carisma", "poder", "sinergia"]);
@@ -89,77 +94,43 @@ test.describe("montar a mão", () => {
     await expect(chip).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("mão incompleta não cria duelo", async ({ page }) => {
-    await page.locator("#opponent").fill(U.a);
+  test("mão incompleta não responde", async ({ page }) => {
     await pickHand(page, ["poder", "carisma"]);
-    await page.locator(".duel-form button[type=submit]").click();
+    await page.getByRole("button", { name: "Aceitar o duelo" }).click();
     await expect(page.locator(".df-error")).toHaveText("Escolha três stats diferentes");
+    await expect(page).toHaveURL(/\/duel\//);
+  });
+});
+
+test.describe("nova luta", () => {
+  test.beforeEach(async ({ page }) => loginAs(page, U.b));
+
+  test("o hub oferece mesa e treino, sem o formulário de duelo por escrito", async ({ page }) => {
+    await expect(page.getByRole("button", { name: "Criar mesa" })).toBeVisible();
+    await expect(page.locator("#train-login")).toBeVisible();
+    await expect(page.locator(".duel-form")).toHaveCount(0);
+    await expect(page.locator(".dl", { hasText: "Últimas lutas" })).toBeVisible();
+    await page.locator("#train-login").fill("@Octocat");
+    await expect(page.getByRole("button", { name: "Treinar contra @octocat" })).toBeVisible();
+  });
+
+  test("treino com login inválido ou organização avisa", async ({ page }) => {
+    await page.locator("#train-login").fill("nome com espaço");
+    await page.locator(".train button[type=submit]").click();
+    await expect(page.locator("#train-help")).toHaveText("Login inválido");
+    await page.locator("#train-login").fill("github");
+    await page.locator(".train button[type=submit]").click();
+    await expect(page.locator("#train-help")).toContainText("organização");
     await expect(page).toHaveURL(/\/battle$/);
   });
 
-  test("oponente inexistente, inválido ou organização", async ({ page }) => {
-    await newDuel(page, "este-usuario-nao-existe-devdeck-9x", ["poder", "carisma", "sinergia"]);
-    await expect(page.locator(".duel-form > .df-error")).toContainText("não existe no GitHub");
-    await newDuel(page, "nome com espaço", ["poder", "carisma", "sinergia"]);
-    await expect(page.locator(".duel-form > .df-error")).toContainText("login inválido");
-    await newDuel(page, "github", ["poder", "carisma", "sinergia"]);
-    await expect(page.locator(".duel-form > .df-error")).toContainText("organização");
+  test("a simulação oferece treino e mesa", async ({ page }) => {
+    await page.goto("/battle/octocat/torvalds");
+    await expect(page.getByRole("button", { name: "Treinar contra @torvalds" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Criar mesa" })).toBeVisible();
   });
 
   test("hub sem rolagem lateral no celular @phone", async ({ page }) => {
     await noHorizontalScroll(page);
-  });
-});
-
-test.describe("conhecer o oponente", () => {
-  test.beforeEach(async ({ page }) => loginAs(page, U.a));
-
-  test("digitar um login mostra a carta, o confronto de tipos e marca os contra-ataques", async ({ page }) => {
-    await page.locator("#opponent").fill("torvalds");
-    await expect(page.locator(".scout")).toContainText("@torvalds");
-    await expect(page.locator(".scout-match")).toContainText(/vence|Sem vantagem/);
-    expect(await page.locator(".scout-stats li.top").count()).toBeGreaterThanOrEqual(3);
-    expect(await page.locator(".chip-stat.is-counter").count()).toBe(await page.locator(".scout-stats li.top").count());
-  });
-
-  test("login inexistente avisa antes de enviar", async ({ page }) => {
-    await page.locator("#opponent").fill("este-usuario-nao-existe-devdeck-9x");
-    await expect(page.locator(".scout-slot .df-error")).toBeVisible();
-  });
-
-  test("erro no envio não apaga o oponente nem a mão", async ({ page }) => {
-    await page.locator("#opponent").fill("github");
-    await pickHand(page, ["poder", "carisma", "sinergia"]);
-    await page.locator(".duel-form button[type=submit]").click();
-    await expect(page.locator(".duel-form > .df-error")).toContainText("organização");
-    await expect(page.locator("#opponent")).toHaveValue("github");
-    await expect(page.locator(".hand-slots .slot.on")).toHaveCount(3);
-  });
-
-  test("o próprio login desativa o envio", async ({ page }) => {
-    await page.locator("#opponent").fill(U.a.toUpperCase());
-    await expect(page.locator(".duel-form button[type=submit]")).toBeDisabled();
-    await expect(page.locator(".scout-slot")).toContainText("Esta é a sua carta");
-  });
-
-  test("login inválido avisa enquanto digita", async ({ page }) => {
-    await page.locator("#opponent").fill("nome com espaço");
-    await expect(page.locator(".scout-slot .df-error")).toContainText("login inválido");
-  });
-
-  test("rivais recentes preenchem o campo", async ({ page }) => {
-    await newDuel(page, U.d, ["poder", "carisma", "sinergia"], "Treino");
-    await expect(page).toHaveURL(/\/duel\//);
-    await page.goto("/battle");
-    const chip = page.locator(".rival-chip").first();
-    await expect(chip).toBeVisible();
-    await chip.click();
-    await expect(page.locator("#opponent")).toHaveValue((await chip.innerText()).replace("@", ""));
-  });
-
-  test("a simulação leva ao duelo com a mão", async ({ page }) => {
-    await page.goto("/battle/octocat/torvalds");
-    await page.getByRole("link", { name: "Duelar com @torvalds escolhendo a mão" }).click();
-    await expect(page.locator("#opponent")).toHaveValue("torvalds");
   });
 });

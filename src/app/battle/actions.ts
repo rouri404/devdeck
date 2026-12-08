@@ -5,9 +5,8 @@ import { redirect } from "next/navigation";
 import { tags } from "@/lib/cache/tags";
 import { currentUser } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
-import { acceptDuel, createDuel, type DuelError } from "@/lib/duel/service";
+import { acceptDuel, type DuelError } from "@/lib/duel/service";
 import { duelDeps } from "@/lib/duel/deps";
-import { normalizeLogin } from "@/lib/github/login";
 
 export type DuelFormState = { error: string | null };
 
@@ -29,21 +28,6 @@ const CARD_ERRORS: Record<string, (l: string) => string> = {
 };
 const cardError = (code: string, login: string) => (CARD_ERRORS[code] ?? (() => "GitHub indisponível"))(login);
 const handOf = (f: FormData) => [f.get("hand0"), f.get("hand1"), f.get("hand2")];
-
-export async function createDuelAction(_: DuelFormState, form: FormData): Promise<DuelFormState> {
-  const user = await currentUser();
-  if (!user) return { error: "Entre com o GitHub" };
-  const opponentLogin = normalizeLogin(String(form.get("opponent") ?? ""));
-  const mode = form.get("mode") === "treino" ? "treino" : "desafio";
-  const [me, them] = await Promise.all([loadCard(user.login), loadCard(opponentLogin)]);
-  if (!me.ok) return { error: cardError(me.code, me.login) };
-  if (!them.ok) return { error: cardError(them.code, them.login) };
-  const r = await createDuel(duelDeps(), { challenger: me.card, hand: handOf(form), mode, opponentLogin: them.card.login, opponent: them.card, now: new Date() });
-  if (!r.ok) return { error: ERRORS[r.error] };
-  updateTag(tags.duels(me.card.login));
-  if (mode === "desafio") updateTag(tags.duels(them.card.login));
-  redirect(`/duel/${r.duel.id}`);
-}
 
 export async function acceptDuelAction(_: DuelFormState, form: FormData): Promise<DuelFormState> {
   const user = await currentUser();

@@ -3,6 +3,7 @@ export interface Kv {
   set(key: string, value: string, ttlSeconds?: number): Promise<void>;
   setnx(key: string, value: string, ttlSeconds: number): Promise<boolean>;
   del(key: string): Promise<void>;
+  delIf(key: string, value: string): Promise<void>;
   lpush(key: string, value: string, keep: number): Promise<void>;
   lrange(key: string, count: number): Promise<string[]>;
   hincrby(key: string, field: string, by: number): Promise<number>;
@@ -33,6 +34,9 @@ export function memoryKv(now: () => number = Date.now): Kv {
     },
     async del(key) {
       strings.delete(key);
+    },
+    async delIf(key, value) {
+      if (alive(key) && strings.get(key)!.v === value) strings.delete(key);
     },
     async lpush(key, value, keep) {
       const l = [value, ...(lists.get(key) ?? [])].slice(0, keep);
@@ -92,6 +96,9 @@ export function upstashKv(url: string, token: string, fetcher: Fetch = fetch): K
     async del(key) {
       await pipeline([["DEL", key]]);
     },
+    async delIf(key, value) {
+      await pipeline([["EVAL", 'if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("DEL", KEYS[1]) end return 0', 1, key, value]]);
+    },
     async lpush(key, value, keep) {
       await pipeline([["LPUSH", key, value], ["LTRIM", key, 0, keep - 1]]);
     },
@@ -135,6 +142,7 @@ export function prefixedKv(inner: Kv, prefix: string): Kv {
     set: (key, value, ttl) => inner.set(k(key), value, ttl),
     setnx: (key, value, ttl) => inner.setnx(k(key), value, ttl),
     del: (key) => inner.del(k(key)),
+    delIf: (key, value) => inner.delIf(k(key), value),
     lpush: (key, value, keep) => inner.lpush(k(key), value, keep),
     lrange: (key, count) => inner.lrange(k(key), count),
     hincrby: (key, field, by) => inner.hincrby(k(key), field, by),

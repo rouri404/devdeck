@@ -1,0 +1,129 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "@/components/ui/Sprite";
+import { isValidLogin, normalizeLogin } from "@/lib/github/login";
+
+type Body = { mode: "desafio" } | { mode: "treino"; opponent: string };
+
+export function useCreate() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function create(body: Body) {
+    setPending(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/v1/matches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const json = await r.json().catch(() => null);
+      if (r.status === 401) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rota do login, não uma página
+        location.assign(`/auth/github?next=${encodeURIComponent(location.pathname)}`);
+        return;
+      }
+      if (!r.ok || !json?.id) throw new Error(json?.error?.message ?? "Falha ao criar a luta");
+      router.push(`/match/${json.id}`);
+    } catch (e) {
+      setError((e as Error).message);
+      setPending(false);
+    }
+  }
+  return { create, pending, error };
+}
+
+export function CreateTableButton({ className = "btn btn-quiet", label = "Criar mesa" }: { className?: string; label?: string }) {
+  const { create, pending, error } = useCreate();
+  return (
+    <>
+      <button className={className} type="button" onClick={() => create({ mode: "desafio" })} disabled={pending} aria-busy={pending || undefined}>
+        <Icon name="swords" />
+        {pending ? "Montando a mesa" : label}
+      </button>
+      {error && (
+        <p className="df-error ma-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function TrainButton({ login, className = "btn btn-quiet" }: { login: string; className?: string }) {
+  const { create, pending, error } = useCreate();
+  return (
+    <>
+      <button className={className} type="button" onClick={() => create({ mode: "treino", opponent: login })} disabled={pending} aria-busy={pending || undefined}>
+        <Icon name="play" />
+        {pending ? "Embaralhando" : `Treinar contra @${login}`}
+      </button>
+      {error && (
+        <p className="df-error ma-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function TrainForm({ initial = "", recent = [], self }: { initial?: string; recent?: string[]; self?: string }) {
+  const { create, pending, error } = useCreate();
+  const [value, setValue] = useState(initial);
+  const [bad, setBad] = useState<string | null>(null);
+  const login = normalizeLogin(value);
+  const shown = error ?? bad;
+  return (
+    <form
+      className="train"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!isValidLogin(login)) return setBad("Login inválido");
+        setBad(null);
+        create({ mode: "treino", opponent: login });
+      }}
+    >
+      <label className="df-label" htmlFor="train-login">
+        Dev do outro lado
+      </label>
+      <div className="gen">
+        <div className="gen-field">
+          <Icon name="at" />
+          <input
+            id="train-login"
+            name="opponent"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setBad(null);
+            }}
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            placeholder="login do GitHub"
+            aria-invalid={shown ? true : undefined}
+            aria-describedby="train-help"
+          />
+        </div>
+        <button className="btn btn-light" type="submit" disabled={pending} aria-busy={pending || undefined}>
+          <Icon name="play" />
+          {pending ? "Embaralhando" : login && isValidLogin(login) ? `Treinar contra @${login}` : "Treinar"}
+        </button>
+      </div>
+      {recent.length > 0 && (
+        <p className="rivals-recent">
+          <span>Recentes</span>
+          {recent
+            .filter((r) => r !== self?.toLowerCase())
+            .map((r) => (
+              <button key={r} type="button" className="rival-chip" aria-pressed={login === r} onClick={() => setValue(r)}>
+                @{r}
+              </button>
+            ))}
+        </p>
+      )}
+      <p className={`gen-help${shown ? " is-error" : ""}`} id="train-help" aria-live="polite">
+        {shown ?? "Contra o computador, com a carta de qualquer dev. Não conta no cartel"}
+      </p>
+    </form>
+  );
+}

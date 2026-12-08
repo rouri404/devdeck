@@ -39,18 +39,16 @@ test("cada linha da ficha abre a explicação no lugar, pelo mouse ou teclado", 
   await expect(more).toBeHidden();
 });
 
-test("vira a carta, leva ao README e abre o desafio", async ({ page }) => {
+test("vira a carta, leva ao README e oferece treino e mesa", async ({ page }) => {
   await page.goto(`/u/${U.a}`);
   await press(page.locator(".u-actions-row button[aria-pressed]"), "aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Ver a frente" })).toBeVisible();
   await expect(page.locator(".u-face .card")).toHaveClass(/flipped/);
   await expect(page.getByRole("link", { name: "Pôr no README" })).toHaveAttribute("href", `/readme?login=${U.a}`);
 
-  await page.getByRole("button", { name: "Desafiar" }).click();
-  await expect(page.locator("#rival")).toBeFocused();
-  await page.locator("#rival").fill(U.b);
-  await page.locator("#rival").press("Enter");
-  await expect(page).toHaveURL(new RegExp(`/battle/${U.a}/${U.b}$`));
+  await expect(page.getByRole("button", { name: "Criar mesa" })).toBeVisible();
+  await page.getByRole("button", { name: `Treinar contra @${U.a}` }).click();
+  await expect(page).toHaveURL(/\/auth\//);
 });
 
 test("o login digitado na home chega virado na mesa", async ({ page }) => {
@@ -94,7 +92,7 @@ test("no celular a carta vem antes da ficha, sem rolagem lateral", async ({ page
   const card = await page.locator(".u-hold").boundingBox();
   const title = await page.getByRole("heading", { level: 1 }).boundingBox();
   expect(card!.y).toBeLessThan(title!.y);
-  await press(page.getByRole("button", { name: "Desafiar" }), "aria-expanded", "true");
+  await page.getByRole("button", { name: "Criar mesa" }).hover();
   await noHorizontalScroll(page);
 });
 

@@ -1,3 +1,4 @@
+import type { MatchRepo } from "@/lib/match/repo";
 import { randomBytes } from "node:crypto";
 import type { Kv } from "@/lib/store/kv";
 import type { DuelRepo } from "@/lib/duel/repo";
@@ -21,7 +22,7 @@ export interface Duel {
 
 export type DuelError = "HAND" | "SELF" | "QUOTA" | "NOT_FOUND" | "NOT_PENDING" | "EXPIRED" | "NOT_OPPONENT";
 export type DuelOutcome = { ok: true; duel: Duel } | { ok: false; error: DuelError };
-export type DuelDeps = { repo: DuelRepo; kv: Kv };
+export type DuelDeps = { repo: DuelRepo; kv: Kv; matches?: MatchRepo };
 
 export const DAILY_QUOTA = 20;
 const PENDING_DAYS = 7;
@@ -30,8 +31,10 @@ const DAY = 86_400;
 const EXISTS_TTL = 30 * DAY;
 const MISSING_TTL = 60;
 
+export const quotaKey = (login: string, now: Date) => `quota:${login.toLowerCase()}:${now.toISOString().slice(0, 10)}`;
+
 const key = {
-  quota: (login: string, now: Date) => `quota:${login.toLowerCase()}:${now.toISOString().slice(0, 10)}`,
+  quota: quotaKey,
   exists: (id: string) => `duel-exists:${id}`,
 };
 
@@ -127,5 +130,8 @@ export async function listDuels(deps: DuelDeps, login: string, now: Date, count 
   return (await deps.repo.listFor(login, count)).map((d) => withStatus(d, now));
 }
 
-export const getRecord = (deps: DuelDeps, login: string) => deps.repo.record(login);
+export async function getRecord(deps: DuelDeps, login: string) {
+  const [d, m] = await Promise.all([deps.repo.record(login), deps.matches?.record(login) ?? { v: 0, d: 0, e: 0 }]);
+  return { v: d.v + m.v, d: d.d + m.d, e: d.e + m.e };
+}
 export const waitingFor = (deps: DuelDeps, login: string, now: Date) => deps.repo.waiting(login, now);

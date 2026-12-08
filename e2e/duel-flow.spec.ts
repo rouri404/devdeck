@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { asUser, newDuel, noHorizontalScroll, record, U } from "./helpers";
+import { asUser, noHorizontalScroll, record, seedDuel, U } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -9,7 +9,7 @@ test("desafio completo: pendente, terceiros, resposta, replay e cartel", async (
   const C = await asUser(browser, U.c);
   const before = { a: await record(A.page), b: await record(B.page) };
 
-  await newDuel(A.page, U.b, ["carisma", "poder", "versatilidade"]);
+  await seedDuel(A.page, U.b, ["carisma", "poder", "versatilidade"]);
   await expect(A.page).toHaveURL(/\/duel\/[\w-]+$/);
   const url = new URL(A.page.url()).pathname;
   await expect(A.page.getByRole("heading", { name: `Esperando @${U.b}` })).toBeVisible();
@@ -58,22 +58,9 @@ test("desafio completo: pendente, terceiros, resposta, replay e cartel", async (
   for (const x of [A, B, C]) await x.ctx.close();
 });
 
-test("treino resolve na hora e não mexe no cartel", async ({ browser }) => {
-  const A = await asUser(browser, U.c);
-  const before = await record(A.page);
-  await newDuel(A.page, U.d, ["poder", "carisma", "sinergia"], "Treino");
-  await expect(A.page).toHaveURL(/\/duel\//);
-  await expect(A.page.getByText("Treino. Não conta no cartel")).toBeVisible();
-  await expect(A.page.getByRole("link", { name: `Desafiar @${U.d} de verdade` })).toBeVisible();
-  expect(await record(A.page)).toEqual(before);
-  await A.ctx.close();
-});
-
 test("duas respostas ao mesmo tempo: só uma vale", async ({ browser }) => {
   const A = await asUser(browser, U.a);
-  await newDuel(A.page, U.b, ["poder", "carisma", "sinergia"]);
-  await expect(A.page).toHaveURL(/\/duel\//);
-  const url = new URL(A.page.url()).pathname;
+  const url = await seedDuel(A.page, U.b, ["poder", "carisma", "sinergia"]);
   const B1 = await asUser(browser, U.b);
   const B2 = await asUser(browser, U.b);
   for (const p of [B1.page, B2.page]) {
@@ -93,7 +80,7 @@ test("duas respostas ao mesmo tempo: só uma vale", async ({ browser }) => {
 
 test("replay passo a passo", async ({ browser }) => {
   const A = await asUser(browser, U.c);
-  await newDuel(A.page, U.a, ["poder", "carisma", "sinergia"], "Treino");
+  await seedDuel(A.page, U.a, ["poder", "carisma", "sinergia"], "treino");
   const p = A.page;
   await expect(p.locator(".pc.open")).toHaveCount(0);
   await p.getByRole("button", { name: "Próxima rodada" }).click();
@@ -120,14 +107,13 @@ test("duelo inexistente mostra a página do site com status 404 @phone", async (
 
 test("o desafiado vê o aviso na barra", async ({ browser }) => {
   const A = await asUser(browser, U.d);
-  await newDuel(A.page, U.c, ["poder", "carisma", "sinergia"]);
-  await expect(A.page).toHaveURL(/\/duel\//);
+  const url = await seedDuel(A.page, U.c, ["poder", "carisma", "sinergia"]);
   const B = await asUser(browser, U.c);
   await expect(B.page.locator(".nav-badge")).toBeVisible();
   await B.page.locator(".nav-user summary").click();
   await expect(B.page.locator(".menu-count")).toContainText(/desafios?/);
   await expect(B.page.locator(".scout")).toHaveCount(0);
-  await B.page.goto(new URL(A.page.url()).pathname);
+  await B.page.goto(url);
   await expect(B.page.locator(".scout")).toContainText(`@${U.d}`);
   expect(await B.page.locator(".chip-stat.is-counter").count()).toBeGreaterThanOrEqual(3);
   for (const x of [A, B]) await x.ctx.close();
@@ -135,8 +121,7 @@ test("o desafiado vê o aviso na barra", async ({ browser }) => {
 
 test("replay sem rolagem lateral no celular @phone", async ({ page }) => {
   await page.goto(`/auth/dev?login=${U.c}&next=/battle`);
-  await newDuel(page, U.d, ["poder", "carisma", "sinergia"], "Treino");
-  await expect(page).toHaveURL(/\/duel\//);
+  await seedDuel(page, U.d, ["poder", "carisma", "sinergia"], "treino");
   await page.getByRole("button", { name: "Ver o resultado" }).click();
   await noHorizontalScroll(page);
 });

@@ -47,6 +47,13 @@ flowchart TB
 - **Abrir `/duel/{id}`:** o proxy confere se o duelo existe. A resposta fica no Redis por 30 dias (ou 60 segundos quando não existe), então o banco não é consultado a cada visita.
 - **Cartel:** é contado pelo banco a partir dos duelos concluídos. Não há contador separado que possa ficar diferente dos duelos.
 
+## Caminho de uma luta ao vivo
+
+- **Estado:** a partida fica no Redis em `match:{id}` por 1 hora. Cada ação pega a trava `match-lock:{id}` (`SET NX`, 5 s), aplica a regra pura de `src/lib/match/engine.ts` e salva. Duas jogadas no mesmo instante esperam a vez, então a rodada resolve uma vez só.
+- **Prazos sem processo ligado:** o prazo de 15 s e o abandono de 30 s são resolvidos na próxima chamada de qualquer jogador. O navegador manda `ping` a cada 10 s e quando o relógio dele zera.
+- **Fim:** a luta terminada é gravada uma vez na tabela `matches`. Luta expirada não grava.
+- **Tempo real:** com `ABLY_API_KEY`, cada mudança publica `{ version }` no canal `devdeck:match:{id}`. O navegador assina pelo SSE do Ably com um token só de leitura e, a cada aviso, busca o próprio estado na API. O aviso nunca carrega cartas. Sem a chave, o navegador consulta a API a cada segundo.
+
 ## Quando algo cai
 
 | Fora do ar | O que acontece |
@@ -58,14 +65,14 @@ flowchart TB
 
 ## Esquema do banco
 
-Em [`db/schema.sql`](../db/schema.sql). As tabelas são `users`, `cards`, `card_histories`, `duels` e `decks`, todas com logins em minúsculas. O esquema é idempotente: `pnpm db:migrate` pode rodar em todo build.
+Em [`db/schema.sql`](../db/schema.sql). As tabelas são `users`, `cards`, `card_histories`, `duels`, `matches` e `decks`, todas com logins em minúsculas. O esquema é idempotente: `pnpm db:migrate` pode rodar em todo build.
 
 ## Subir na Vercel
 
 1. Importe o repositório na Vercel, ou rode `vercel link` na pasta.
 2. No marketplace da Vercel, instale **Neon** e **Upstash Redis** no plano gratuito, os dois na região de São Paulo, para ficarem perto da função (`regions: ["gru1"]` no `vercel.json`). A Vercel cria sozinha `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `KV_REST_API_URL` e `KV_REST_API_TOKEN`.
 3. Crie um OAuth App no GitHub com o callback `https://seu-dominio/auth/callback`.
-4. Em Settings → Environment Variables, adicione `GITHUB_TOKEN`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `AUTH_SECRET` e `APP_URL`. `DEV_LOGIN` fica de fora em produção.
+4. Em Settings → Environment Variables, adicione `GITHUB_TOKEN`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `AUTH_SECRET`, `APP_URL` e `ABLY_API_KEY` (a chave Root do app no Ably, no formato `app.chave:segredo`). `DEV_LOGIN` fica de fora em produção.
 5. Faça o deploy. O build roda `pnpm db:migrate` antes de `pnpm build`, então o esquema é criado no primeiro deploy.
 
 O plano Hobby da Vercel não permite uso comercial. Se o devdeck passar a ganhar dinheiro, o caminho é o plano Pro.

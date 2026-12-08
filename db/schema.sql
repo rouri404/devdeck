@@ -48,3 +48,17 @@ create table if not exists decks (
 
 create unique index if not exists decks_owner_login_key on decks (owner, lower(login));
 create index if not exists decks_owner_idx on decks (owner, added_at desc);
+
+create table if not exists matches (
+  id text primary key,
+  mode text not null check (mode in ('desafio', 'treino')),
+  a text not null,
+  b text not null,
+  winner text not null check (winner in ('a', 'b', 'empate')),
+  ended_by text not null,
+  created_at timestamptz not null,
+  finished_at timestamptz not null,
+  data jsonb not null
+);
+create index if not exists matches_a_idx on matches (a, finished_at desc);
+create index if not exists matches_b_idx on matches (b, finished_at desc);

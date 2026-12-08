@@ -700,6 +700,7 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 | `/u/{login}/evolution` | Linha do tempo | 2 |
 | `/battle` | Formulário com dois usernames | v1 |
 | `/battle/{a}/{b}` | Resultado. Usa dois segmentos porque logins podem conter hífen, o que tornaria `a-vs-b` ambíguo | v1 |
+| `/match/{id}` | Luta ao vivo: mesa de desafio, treino contra o computador, rodadas de 15 s e revelação simultânea (`specs/live-match`) | v1 |
 | `/readme` | Gerador de embed e GitHub Action | v1 |
 | `/about` | "Como calculamos" | v1 |
 | `/privacy` | Política e opt-out | v1 |
@@ -724,6 +725,9 @@ battles        (id, a_github_id, b_github_id, winner, rules_version, created_at)
 | `GET /api/v1/users/{login}/badges` | Conquistas obtidas e bloqueadas | 2 |
 | `POST /api/v1/users/{login}/refresh` | Força atualização (cooldown de 10 min por login, bloqueado no modo econômico) → `202` | v1 |
 | `GET /api/v1/battle?a={a}&b={b}` | `BattleResult` | v1 |
+| `POST /api/v1/matches` | `{ mode: "desafio" }` ou `{ mode: "treino", opponent }` → `MatchView` | v1 |
+| `GET /api/v1/matches/{id}` · `POST .../join` · `POST .../play` `{ card }` · `POST .../ping` | `MatchView` do usuário, mais `now` | v1 |
+| `GET /api/v1/realtime/token?match={id}` | Token do Ably só de leitura do canal da partida | v1 |
 | `POST /api/v1/me/optout` / `DELETE /api/v1/me/optout` | Opt-out / opt-in da conta logada | v1 |
 | `GET /api/health` | Estado do Redis e orçamento do GitHub | v1 |
 

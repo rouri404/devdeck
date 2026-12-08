@@ -10,6 +10,7 @@ import { AnswerDuelForm } from "@/components/duel/DuelForms";
 import { DuelReplay } from "@/components/duel/DuelReplay";
 import { CardBack, FaceDown } from "@/components/duel/Seats";
 import { CopyLink } from "@/components/ui/CopyLink";
+import { CreateTableButton, TrainButton } from "@/components/match/MatchActions";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { loadCard } from "@/lib/card/data";
@@ -71,10 +72,8 @@ async function DuelView({ params }: { params: Params }) {
         </header>
         <DuelReplay a={d.challenger} b={{ card: d.opponent.card, hand: d.opponent.hand }} result={d.result} />
         <div className="b-actions">
-          <Link className="btn btn-light" href={`/battle?rival=${user && same(user.login, ch.login) ? d.opponent.card.login : ch.login}`}>
-            <Icon name="swords" />
-            {d.mode === "treino" ? `Desafiar @${d.opponent.card.login} de verdade` : "Pedir revanche"}
-          </Link>
+          <TrainButton login={user && same(user.login, ch.login) ? d.opponent.card.login : ch.login} className="btn btn-light" />
+          <CreateTableButton />
           <CopyLink label="Copiar o link do duelo" />
         </div>
       </>
@@ -155,10 +154,7 @@ async function DuelView({ params }: { params: Params }) {
               Este duelo é entre @{ch.login} e @{d.opponent.login}
             </h2>
             <p className="df-hint">Quando @{d.opponent.login} responder, o replay fica aberto para todo mundo</p>
-            <Link className="btn" href={`/battle?rival=${ch.login}`}>
-              <Icon name="swords" />
-              Desafiar @{ch.login}
-            </Link>
+            <TrainButton login={ch.login} className="btn" />
           </>
         )}
       </Waiting>

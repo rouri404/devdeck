@@ -24,12 +24,12 @@ export async function record(page: Page) {
   return { v: await read("vitórias"), d: await read("derrotas"), e: await read("empates") };
 }
 
-export async function newDuel(page: Page, opponent: string, hand: string[], mode: "Desafio" | "Treino" = "Desafio") {
-  await page.goto("/battle");
-  await page.locator("#opponent").fill(opponent);
-  await page.getByRole("radio", { name: mode }).click();
-  await pickHand(page, hand);
-  await page.locator(".duel-form button[type=submit]").click();
+export async function seedDuel(page: Page, opponent: string, hand: string[], mode: "desafio" | "treino" = "desafio") {
+  const r = await page.request.post("/auth/dev/duel", { data: { opponent, hand, mode } });
+  expect(r.ok(), await r.text()).toBe(true);
+  const { id } = await r.json();
+  await page.goto(`/duel/${id}`);
+  return `/duel/${id}`;
 }
 
 export async function noHorizontalScroll(page: Page) {

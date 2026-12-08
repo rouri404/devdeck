@@ -35,7 +35,7 @@ Uma rodada com diferença menor que 1 SHALL empatar. Vence o duelo quem levar ma
 - **THEN** vence quem tiver mais XP acumulado
 
 ### Requirement: Desafio
-Um dev logado SHALL poder desafiar qualquer usuário do GitHub que tenha carta. O desafio fica pendente por 7 dias, só o dev desafiado logado MUST poder responder, e a mão de quem desafiou MUST ficar escondida até a resposta. O resultado entra no cartel (vitórias, derrotas, empates) dos dois.
+A criação de novos duelos por escrito SHALL ficar encerrada desde a luta ao vivo (`specs/live-match`); duelos pendentes MUST continuar podendo ser respondidos até expirar, e os concluídos continuam públicos. Um dev logado podia desafiar qualquer usuário do GitHub que tenha carta. O desafio fica pendente por 7 dias, só o dev desafiado logado MUST poder responder, e a mão de quem desafiou MUST ficar escondida até a resposta. O resultado entra no cartel (vitórias, derrotas, empates) dos dois.
 
 #### Scenario: Terceiro tenta responder
 - **WHEN** um dev logado que não é o desafiado abre o duelo pendente

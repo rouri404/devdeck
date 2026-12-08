@@ -43,6 +43,15 @@ describe("lock", () => {
     expect(await s.get("lock:x")).toBeNull();
   });
 
+  test("delIf só apaga a trava do mesmo dono", async () => {
+    const s = memoryKv(() => 0);
+    await s.setnx("lock:y", "meu", 30);
+    await s.delIf("lock:y", "outro");
+    expect(await s.get("lock:y")).toBe("meu");
+    await s.delIf("lock:y", "meu");
+    expect(await s.get("lock:y")).toBeNull();
+  });
+
   test("no Upstash usa SET NX EX e DEL", async () => {
     const bodies: string[][][] = [];
     const answers = ["OK", null, 1];

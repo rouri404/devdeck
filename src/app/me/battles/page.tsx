@@ -32,7 +32,7 @@ async function Battles() {
         <div className="me-tools">
           <Link className="btn btn-light" href="/battle">
             <Icon name="swords" />
-            Novo duelo
+            Nova luta
           </Link>
         </div>
       </header>
