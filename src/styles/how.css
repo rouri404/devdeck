@@ -1,0 +1,84 @@
+.how { margin-top: 96px; padding-top: 48px; border-top: 1px solid var(--line); }
+.how-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.how-head h2 { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; }
+.how-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.how-tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.how-tab span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font: 500 11px var(--mono); background: var(--raised-2); color: var(--text-3); }
+.how-tab:hover { color: var(--text); }
+.how-tab[aria-selected="true"] { background: var(--raised-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.how-tab[aria-selected="true"] span { background: var(--accent); color: var(--on-accent); }
+
+.how-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: center; margin-top: 32px; }
+.how-panel { min-height: 360px; display: flex; flex-direction: column; gap: 24px; animation: how-in .32s var(--ease); }
+@keyframes how-in { from { opacity: 0; translate: 0 6px; } }
+.how-lead { max-width: 38rem; color: var(--text-2); font-size: 16px; line-height: 26px; }
+.how-lead b { color: var(--text); font-weight: 500; }
+
+.how-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.how-card { width: 96px; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; cursor: pointer; perspective: 700px; transition: translate .25s var(--ease), opacity .25s, filter .25s; }
+.how-card.small { width: 84px; }
+.how-card .lc-num { font-size: 40px; }
+.how-card.small .lc-num { font-size: 34px; }
+.how-card .lc-face { padding: 10px 9px 9px; }
+.how-card .lc-top { font-size: 11px; gap: 4px; }
+.how-card .lc-top svg { width: 14px; height: 14px; }
+.how-card .lc-lang { font-size: 10px; gap: 4px; }
+.how-card .lc-lang i { width: 8px; height: 8px; }
+.how-card .lc-back-mark { width: 30px; height: 30px; padding: 6px; }
+.how-card:not(.static):hover, .how-card:focus-visible { translate: 0 -6px; }
+.how-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 18px; }
+.how-card.static { cursor: default; display: block; }
+
+.how-flip { position: absolute; inset: 0; border-radius: 18px; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.25, .5, 1); }
+.how-flip > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.how-flip > .lc-back { transform: rotateY(180deg); }
+.how-card.down { translate: 0 -18px; }
+.how-card.down .how-flip { transform: rotateY(180deg); }
+
+.how-duel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px; }
+.how-them, .how-mine { display: grid; gap: 10px; }
+.how-cap { font: 12px var(--mono); color: var(--text-3); }
+.how-mine .how-card.sel { translate: 0 -10px; }
+.how-mine:has(.sel) .how-card:not(.sel) { opacity: .4; }
+.how-card.sel.voce .lc-face { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 3px var(--el), 0 18px 40px -10px color-mix(in srgb, var(--el) 70%, transparent); }
+.how-card.sel.oponente { filter: saturate(.3) brightness(.75); }
+.how-card.small:not(.kept) { opacity: .45; filter: saturate(.4); }
+.how-card.kept { translate: 0 -8px; }
+.how-card.kept .lc-face { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 2px var(--el), 0 14px 30px -8px rgb(0 0 0 / 0.6); }
+
+.how-out { min-height: 24px; font: 500 15px/24px var(--mono); color: var(--text-2); }
+.how-out.voce { color: var(--accent); }
+.how-out.oponente { color: var(--text-3); }
+.how-hint { color: var(--text-3); font-weight: 400; }
+.how-nav { display: flex; align-items: center; gap: 16px; margin-top: auto; }
+.how-nav .how-link { align-self: center; }
+.how-link { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); cursor: pointer; align-self: flex-start; }
+.how-link:hover { color: var(--text); }
+
+.live-ring.has-hl > g:not(.hl) { opacity: .35; transition: opacity .25s; }
+.live-ring .hl .arc { stroke: var(--accent); stroke-width: 2; }
+.live-ring .hl .verb { fill: var(--accent); }
+
+@media (max-width: 960px) {
+  .how-body { grid-template-columns: 1fr; }
+  .how-body .live-ring { max-width: 240px; justify-self: center; order: -1; }
+  .how-panel { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .how { margin-top: 64px; padding-top: 32px; }
+  .how-tabs { width: 100%; }
+  .how-tab { flex: 1; justify-content: center; padding: 0 8px; }
+  .how-row { gap: 8px; }
+  .how-card { width: calc((100vw - 2 * var(--m) - 4 * 8px) / 5); max-width: 84px; }
+  .how-card.small { width: calc((100vw - 2 * var(--m) - 4 * 8px) / 5); }
+  .how-card .lc-num { font-size: 28px; }
+  .how-card.small .lc-num { font-size: 26px; }
+  .how-card .lc-lang { font-size: 9px; }
+  .how-duel { gap: 16px; }
+  .how-mine .how-card, .how-them .how-card { width: 84px; }
+  .how-mine .how-card .lc-num, .how-them .how-card .lc-num { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-panel { animation: none; }
+  .how-card, .how-flip, .live-ring.has-hl > g { transition: none; }
+}

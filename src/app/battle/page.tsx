@@ -5,7 +5,7 @@ import { io } from "next/cache";
 import { Nav } from "@/components/layout/Nav";
 import { HubArt } from "@/components/battle/HubArt";
 import { DuelList } from "@/components/duel/DuelList";
-import { ElementRing } from "@/components/match/ElementRing";
+import { HowToPlay } from "@/components/match/HowToPlay";
 import { CreateTableButton, TrainForm } from "@/components/match/MatchActions";
 import { MatchList } from "@/components/match/MatchList";
 import { Icon } from "@/components/ui/Sprite";
@@ -27,32 +27,7 @@ export default function BattleHub({ searchParams }: { searchParams: Search }) {
         <Suspense fallback={<div className="hub-skel" aria-busy="true" />}>
           <Hub searchParams={searchParams} />
         </Suspense>
-        <section className="rules" aria-labelledby="rules-t">
-          <div>
-            <h2 id="rules-t">Como a luta funciona</h2>
-            <ul className="rules-list">
-              <li>
-                <strong>Cinco cartas na mão.</strong> Cada carta tem elemento, número de 2 a 12 e uma linguagem do Codex do dev
-              </li>
-              <li>
-                <strong>Escolha em segredo.</strong> 15 segundos por rodada. Sem escolha, vai uma carta aleatória
-              </li>
-              <li>
-                <strong>Elemento antes de número.</strong> Teste pega bug, bug derruba deploy, deploy atropela teste. Mesmo elemento, vence o número maior
-              </li>
-              <li>
-                <strong>Quem vence guarda a carta.</strong> Empate não guarda nada
-              </li>
-              <li>
-                <strong>Vitória.</strong> Três elementos diferentes guardados, ou o mesmo elemento em três linguagens
-              </li>
-              <li>
-                <strong>Abandono.</strong> 30 segundos fora da mesa é W.O.
-              </li>
-            </ul>
-          </div>
-          <ElementRing />
-        </section>
+        <HowToPlay />
       </main>
     </>
   );
