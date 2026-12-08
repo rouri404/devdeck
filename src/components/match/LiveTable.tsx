@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { use, useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { MatchView, PlayerView, RoundLog, Side } from "@/lib/match/engine";
 import { ELEMENTS, type Element, type LiveCard } from "@/lib/rules/match";
 import { GlyphField, type FieldHandle } from "@/components/battle/GlyphField";
 import { prefersReduced, useTyped } from "@/components/battle/fx";
 import { CardBack } from "@/components/duel/Seats";
 import { Icon } from "@/components/ui/Sprite";
+import { sound } from "@/lib/sfx";
 import { Cycle, cardLabel, EL_NAME, EL_VERB, ElIcon, langName, LiveCardBack, LiveCardFace } from "./LiveCardView";
 import { useCreate } from "./MatchActions";
+import { markShown, seated, shownRecently, sitting, stood, untilSeated } from "./sitting";
 import { useMatch } from "./useMatch";
 
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
@@ -74,10 +76,26 @@ function useServerClock(active: boolean, serverNow: () => number) {
 }
 
 export function LiveTable({ id, viewer, canLogin }: { id: string; viewer: string | null; canLogin: boolean }) {
+  const [early] = useState(untilSeated);
+  if (early) use(early);
   const m = useMatch(id);
   const v = m.view;
+  const wait = untilSeated();
+  const [, landed] = useState(0);
+  useEffect(() => {
+    let on = true;
+    wait?.then(() => on && landed((n) => n + 1));
+    return () => {
+      on = false;
+    };
+  }, [wait]);
+  const loaded = (!!v || m.missing) && !wait;
+  useEffect(() => {
+    if (loaded) stood();
+  }, [loaded]);
+  if (!loaded) return <TableShell me={viewer} />;
   if (m.missing) return <Closed id={id} viewer={viewer} />;
-  if (!v) return <div className="hub-skel lt-skel" aria-busy="true" />;
+  if (!v) return null;
   if (v.status === "expirada") return <Closed id={id} viewer={viewer} host={v.players.a.login} />;
   if (v.status === "aberta") {
     if (v.you === "a") return <HostWaiting id={id} host={v.players.a.login} />;
@@ -88,7 +106,33 @@ export function LiveTable({ id, viewer, canLogin }: { id: string; viewer: string
   return <Board key={id} view={v} play={m.play} serverNow={m.serverNow} />;
 }
 
-function Lobby({ host, guest, busy, dim, children, call }: { host?: string; guest?: string; busy?: boolean; dim?: boolean; children: ReactNode; call?: boolean }) {
+function Sit({ on = true, children }: { on?: boolean; children: ReactNode }) {
+  return (
+    <ViewTransition name={on ? "sit" : "auto"} share="sit" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+function Lobby({
+  host,
+  guest,
+  busy,
+  dim,
+  children,
+  call,
+  named,
+  still = true,
+}: {
+  host?: string;
+  guest?: string;
+  busy?: boolean;
+  dim?: boolean;
+  children: ReactNode;
+  call?: boolean;
+  named?: boolean;
+  still?: boolean;
+}) {
   const field = useRef<FieldHandle>(null);
   const seat = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -97,12 +141,14 @@ function Lobby({ host, guest, busy, dim, children, call }: { host?: string; gues
     return () => clearInterval(t);
   }, [call]);
   return (
-    <div className={`mesa mesa-wait lt-lobby${dim ? " is-dim" : ""}`}>
+    <div className={`mesa mesa-wait lt-lobby${dim ? " is-dim" : ""}${still ? " is-still" : ""}`}>
       <div className="mesa-set">
         <GlyphField ref={field} seed={`mesa:${host ?? ""}`} />
-        <div className="seat seat-a">
-          <CardBack login={host} />
-        </div>
+        <Sit on={!!named}>
+          <div className="seat seat-a">
+            <CardBack login={host} />
+          </div>
+        </Sit>
         <div className="mesa-center wait-msg">{children}</div>
         <div className="seat seat-b" ref={seat}>
           <CardBack busy={busy} login={guest} />
@@ -129,7 +175,7 @@ function HostWaiting({ id, host }: { id: string; host: string }) {
   return (
     <>
       <Head sub="Desafio ao vivo. Conta no cartel">Mesa de @{host}</Head>
-      <Lobby host={host} busy call>
+      <Lobby host={host} busy call named>
         <h2 className="pm-title">Esperando oponente</h2>
         <div className="lt-link">
           <input readOnly value={url} aria-label="Link da mesa" onFocus={(e) => e.currentTarget.select()} />
@@ -236,6 +282,94 @@ function Closed({ viewer, host, busy }: { id: string; viewer: string | null; hos
   );
 }
 
+export function TableShell({ me }: { me?: string | null }) {
+  const sit = useSyncExternalStore(noop, sitting, () => null);
+  const [still] = useState(shownRecently);
+  useEffect(() => {
+    markShown();
+    if (sit) seated(sit);
+  }, [sit]);
+  const login = sit ? (me ?? sit.me) : undefined;
+  if (sit?.mode === "treino") return <TrainShell me={login} them={sit.them} named={!still} />;
+  return (
+    <div className={`lt-shell${sit ? " is-arriving" : ""}`}>
+      <Head sub={sit ? "Desafio ao vivo. Conta no cartel" : "\u00a0"}>{login ? `Mesa de @${login}` : "Mesa"}</Head>
+      <Lobby host={login} named={!!sit && !still} still={still || !!sit}>
+        {sit && <h2 className="pm-title">Montando a mesa</h2>}
+      </Lobby>
+    </div>
+  );
+}
+
+function BlankSeat({ login, label, top }: { login?: string; label: string; top?: boolean }) {
+  return (
+    <div className={`lt-seat ${top ? "lt-seat-b lt-them" : "lt-seat-a lt-you"}`}>
+      <div className="lt-who">
+        <span className="lt-ava">{login?.[0] ?? ""}</span>
+        <div>
+          <strong>{login ? `@${login}` : label}</strong>
+          <small>{label}</small>
+        </div>
+      </div>
+      {top && <div className="lt-backs" />}
+      <div className="lt-pile">
+        <div className="pile" aria-hidden="true">
+          {ELEMENTS.map((e) => (
+            <div key={e} className="pile-row" data-el={e}>
+              <ElIcon el={e} className="pile-el" />
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="pile-cell" />
+              ))}
+            </div>
+          ))}
+        </div>
+        <p className="lt-need rule" aria-hidden="true">
+          {top ? "\u00a0" : "três elementos, ou um elemento em três linguagens"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function TrainShell({ me, them, named }: { me?: string; them?: string; named: boolean }) {
+  return (
+    <div className="lt-shell is-arriving">
+      <Head sub="Treino contra o computador. Não conta no cartel" aside={<Cycle />}>
+        {me ? (
+          <>
+            @{me} <span>contra</span> @{them}
+          </>
+        ) : (
+          <>
+            Treino <span>contra</span> @{them}
+          </>
+        )}
+      </Head>
+      <section className="lt lt-contagem" aria-label="Mesa" aria-busy="true">
+        <div className="lt-set">
+          <GlyphField seed={`treino:${them ?? ""}`} className="field lt-field" />
+          <BlankSeat login={them} label="computador" top />
+          <div className="lt-arena">
+            <div className="lt-slot lt-slot-them">
+              <span className="lt-slot-label">@{them}</span>
+            </div>
+            <div className="lt-mid">
+              <p className="lt-shell-msg">Embaralhando</p>
+            </div>
+            <div className="lt-slot lt-slot-me">
+              <span className="lt-slot-label">você</span>
+            </div>
+          </div>
+          <div className="lt-say" />
+          <Sit on={named}>
+            <BlankSeat login={me} label="você" />
+          </Sit>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 type Reveal = { n: number; step: number; fly: { dx: number; dy: number } | null };
 
 function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: string, round: number) => Promise<{ ok: boolean; message?: string }>; serverNow: () => number }) {
@@ -251,6 +385,7 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
   const [seen, setSeen] = useState(v.rounds.length);
   const [rev, setRev] = useState<Reveal | null>(null);
   const [said, setSaid] = useState<string>(() => (v.rounds.length ? narrate(v.rounds[v.rounds.length - 1], P) : ""));
+  const [live] = useState(() => v.status !== "fim");
 
   if (v.rounds.length !== seen) {
     setSeen(v.rounds.length);
@@ -268,13 +403,19 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
     const at = (ms: number, f: () => void) => setTimeout(f, ms);
     const go = (s: number) => setRev((x) => (x && x.n === rev.n ? { ...x, step: Math.max(x.step, s) } : x));
     const power = winner === "empate" ? 0.35 : r.a.element !== r.b.element ? 1.05 : 0.5 + Math.min(0.5, Math.abs(r.a.value - r.b.value) * 0.08);
+    const key = `${v.id}:r${rev.n}`;
+    const verdict = () => sound.play(winner === "empate" ? "tie" : winner === me ? "win" : "lose", `${key}:w`);
     const timers = reduced
-      ? [at(0, () => { go(2); setSaid(narrate(r, P)); }), at(1400, () => go(4))]
+      ? [at(0, () => { go(2); setSaid(narrate(r, P)); sound.play("reveal", key); verdict(); }), at(1400, () => go(4))]
       : [
-          at(280, () => go(1)),
+          at(280, () => {
+            go(1);
+            sound.play("reveal", key);
+          }),
           at(820, () => {
             go(2);
             setSaid(narrate(r, P));
+            verdict();
             const push = winner === "empate" ? 0 : winner === me ? -1 : 1;
             field.current?.pulseFrom(clash.current, power, { push: push as -1 | 0 | 1 });
           }),
@@ -285,6 +426,7 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
               if (from && to) {
                 const fly = { dx: to.left + to.width / 2 - (from.left + from.width / 2), dy: to.top + to.height / 2 - (from.top + from.height / 2) };
                 setRev((x) => (x && x.n === rev.n ? { ...x, step: 3, fly } : x));
+                sound.play("take", `${key}:t`);
                 return;
               }
             }
@@ -304,6 +446,7 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
     const t = setTimeout(() => {
       if (v.winner && v.winner !== "empate") field.current?.pulseFrom(piles[v.winner].current, 1.3, { gold: true });
       else field.current?.pulseFrom(clash.current, 0.7);
+      if (live) sound.play(!v.winner || v.winner === "empate" ? "draw" : v.winner === me ? "victory" : "defeat", `${v.id}:fim`);
     }, 120);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só no fim
@@ -311,7 +454,9 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
 
   const theyPlayed = v.theyPlayed;
   useEffect(() => {
-    if (theyPlayed) field.current?.pulseFrom(slots[them].current, 0.4);
+    if (!theyPlayed) return;
+    field.current?.pulseFrom(slots[them].current, 0.4);
+    sound.play("drop", `${v.id}:o${v.rounds.length}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só quando o oponente baixa a carta
   }, [theyPlayed]);
 
@@ -333,6 +478,7 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
     if (!can) return;
     setPending(c);
     setMsg(null);
+    sound.play("play");
     field.current?.pulseFrom(slots[me].current, 0.4);
     const r = await play(c.id, v.rounds.length);
     setPending(null);
@@ -345,6 +491,21 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
   const left = (t: number | null) => (t && now ? Math.max(0, Math.ceil((t - now) / 1000)) : null);
   const countdown = v.status === "contagem" ? (left(v.startsAt) ?? 3) : null;
   const secs = v.status === "jogando" ? (left(v.roundEndsAt) ?? ROUND_S) : null;
+  const hot = secs !== null && secs > 0 && secs <= 5 && !(myPlayed && v.theyPlayed);
+  const roundNo = v.rounds.length;
+  useEffect(() => {
+    if (countdown !== null) sound.play("count", `${v.id}:c${countdown}`);
+  }, [countdown, v.id]);
+  const [counted, setCounted] = useState(v.status === "contagem");
+  if (v.status === "contagem" && !counted) setCounted(true);
+  const started = counted && v.status === "jogando";
+  useEffect(() => {
+    if (started) sound.play("go", `${v.id}:go`);
+  }, [started, v.id]);
+  useEffect(() => {
+    if (hot) sound.play("tick", `${v.id}:t${roundNo}:${secs}`);
+  }, [hot, secs, roundNo, v.id]);
+
   const res = (s: Side) => (!round || step < 2 ? "" : round.winner === "empate" ? "draw" : round.winner === s ? "won" : "lost");
 
   const slot = (s: Side) => {
@@ -401,7 +562,7 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
                     <b className="tnum">{countdown}</b>
                   </div>
                 ) : (
-                  <Timer secs={secs ?? ROUND_S} n={v.rounds.length + 1} paused={!!(myPlayed && v.theyPlayed)} />
+                  <Timer key={v.rounds.length} secs={secs ?? ROUND_S} n={v.rounds.length + 1} paused={!!(myPlayed && v.theyPlayed)} endsAt={v.roundEndsAt} serverNow={serverNow} />
                 )}
                 {msg && (
                   <p className="lt-msg" role="alert">
@@ -421,7 +582,9 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
               {spoken}
             </p>
           </div>
-          <Seat p={P[me]!} side={me} kept={keptShown(me)} fresh={fresh} win={over && v.winner === me} label={v.you ? "você" : "jogador"} pile={piles[me]} />
+          <Sit on={!!v.you}>
+            <Seat p={P[me]!} side={me} kept={keptShown(me)} fresh={fresh} win={over && v.winner === me} label={v.you ? "você" : "jogador"} pile={piles[me]} />
+          </Sit>
           {!over && v.you && <Hand cards={hand} can={can} onPlay={onPlay} />}
         </div>
       </section>
@@ -429,13 +592,20 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
   );
 }
 
-function Timer({ secs, n, paused }: { secs: number; n: number; paused: boolean }) {
-  const R = 30, C = 2 * Math.PI * R;
+function Timer({ secs, n, paused, endsAt, serverNow }: { secs: number; n: number; paused: boolean; endsAt: number | null; serverNow: () => number }) {
+  const [delay] = useState(() => (endsAt ? Math.max(-ROUND_S * 1000, Math.min(0, endsAt - serverNow() - ROUND_S * 1000)) : 0));
   return (
-    <div className={`lt-timer${secs <= 5 && !paused ? " hot" : ""}`} role="timer" aria-label={`Rodada ${n}, ${secs} segundos`}>
+    <div className={`lt-timer${secs <= 5 && !paused ? " hot" : ""}${paused ? " paused" : ""}`} role="timer" aria-label={`Rodada ${n}, ${secs} segundos`}>
       <svg viewBox="0 0 72 72" aria-hidden="true">
-        <circle cx="36" cy="36" r={R} className="lt-timer-bg" />
-        <circle cx="36" cy="36" r={R} className="lt-timer-fg" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - secs / ROUND_S) }} />
+        <circle cx="36" cy="36" r="30" className="lt-timer-bg" />
+        <circle
+          cx="36"
+          cy="36"
+          r="30"
+          pathLength={100}
+          className="lt-timer-fg"
+          style={{ strokeDashoffset: 100 * (1 - secs / ROUND_S), "--round": `${ROUND_S}s`, "--delay": `${delay}ms` } as CSSProperties}
+        />
       </svg>
       <b className="tnum">{secs}</b>
       <small>rodada {n}</small>
@@ -570,6 +740,7 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
           type="button"
           className="lc lc-hand"
           data-id={c.id}
+          data-sfx
           tabIndex={i === f ? 0 : -1}
           aria-disabled={!can || undefined}
           aria-label={`Jogar ${cardLabel(c)}`}

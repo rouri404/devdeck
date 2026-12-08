@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Nav } from "@/components/layout/Nav";
-import { LiveTable } from "@/components/match/LiveTable";
+import { LiveTable, TableShell } from "@/components/match/LiveTable";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
 import { matchDeps } from "@/lib/match/deps";
 import { readMatch } from "@/lib/match/service";
@@ -20,9 +20,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function MatchPage({ params }: { params: Params }) {
   return (
     <>
-      <Nav current="/battle" />
+      <Nav current="/battle" sound />
       <main className="wrap b-main lt-main" id="conteudo">
-        <Suspense fallback={<div className="hub-skel lt-skel" aria-busy="true" />}>
+        <Suspense fallback={<TableShell />}>
           <Live params={params} />
         </Suspense>
       </main>

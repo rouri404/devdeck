@@ -94,7 +94,7 @@ async function Hub({ searchParams }: { searchParams: Search }) {
             <div>
               <h3>Desafio</h3>
               <p>Abre uma mesa e gera um link. Quem entrar pelo link luta com você na hora. Conta no cartel</p>
-              <CreateTableButton className="btn btn-light" />
+              <CreateTableButton className="btn btn-light" me={user.login} />
             </div>
             <div>
               <h3>Treino</h3>

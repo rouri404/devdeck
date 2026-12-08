@@ -1,16 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState, ViewTransition, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Sprite";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
+import { sitDown } from "./sitting";
 
 type Body = { mode: "desafio" } | { mode: "treino"; opponent: string };
 
-export function useCreate() {
+export function useCreate(me?: string) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // A página fica escondida (Activity) ao navegar; ao voltar, o botão não pode continuar preso em "Montando a mesa".
+  useLayoutEffect(() => () => setPending(false), []);
+
   async function create(body: Body) {
     setPending(true);
     setError(null);
@@ -23,7 +28,8 @@ export function useCreate() {
         return;
       }
       if (!r.ok || !json?.id) throw new Error(json?.error?.message ?? "Falha ao criar a luta");
-      router.push(`/match/${json.id}`);
+      sitDown({ mode: body.mode, me, them: body.mode === "treino" ? body.opponent : undefined });
+      router.push(`/match/${json.id}`, { transitionTypes: ["sit"] });
     } catch (e) {
       setError((e as Error).message);
       setPending(false);
@@ -32,14 +38,24 @@ export function useCreate() {
   return { create, pending, error };
 }
 
-export function CreateTableButton({ className = "btn btn-quiet", label = "Criar mesa" }: { className?: string; label?: string }) {
-  const { create, pending, error } = useCreate();
+function Seat({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <ViewTransition name={on ? "sit" : "auto"} share="sit" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+export function CreateTableButton({ className = "btn btn-quiet", label = "Criar mesa", me }: { className?: string; label?: string; me?: string }) {
+  const { create, pending, error } = useCreate(me);
   return (
     <>
-      <button className={className} type="button" onClick={() => create({ mode: "desafio" })} disabled={pending} aria-busy={pending || undefined}>
-        <Icon name="swords" />
-        {pending ? "Montando a mesa" : label}
-      </button>
+      <Seat on={pending}>
+        <button className={className} type="button" onClick={() => create({ mode: "desafio" })} disabled={pending} aria-busy={pending || undefined}>
+          <Icon name="swords" />
+          {pending ? "Montando a mesa" : label}
+        </button>
+      </Seat>
       {error && (
         <p className="df-error ma-error" role="alert">
           {error}
@@ -53,10 +69,12 @@ export function TrainButton({ login, className = "btn btn-quiet" }: { login: str
   const { create, pending, error } = useCreate();
   return (
     <>
-      <button className={className} type="button" onClick={() => create({ mode: "treino", opponent: login })} disabled={pending} aria-busy={pending || undefined}>
-        <Icon name="play" />
-        {pending ? "Embaralhando" : `Treinar contra @${login}`}
-      </button>
+      <Seat on={pending}>
+        <button className={className} type="button" onClick={() => create({ mode: "treino", opponent: login })} disabled={pending} aria-busy={pending || undefined}>
+          <Icon name="play" />
+          {pending ? "Embaralhando" : `Treinar contra @${login}`}
+        </button>
+      </Seat>
       {error && (
         <p className="df-error ma-error" role="alert">
           {error}
@@ -67,7 +85,7 @@ export function TrainButton({ login, className = "btn btn-quiet" }: { login: str
 }
 
 export function TrainForm({ initial = "", recent = [], self }: { initial?: string; recent?: string[]; self?: string }) {
-  const { create, pending, error } = useCreate();
+  const { create, pending, error } = useCreate(self);
   const [value, setValue] = useState(initial);
   const [bad, setBad] = useState<string | null>(null);
   const login = normalizeLogin(value);
@@ -104,10 +122,12 @@ export function TrainForm({ initial = "", recent = [], self }: { initial?: strin
             aria-describedby="train-help"
           />
         </div>
-        <button className="btn btn-light" type="submit" disabled={pending} aria-busy={pending || undefined}>
-          <Icon name="play" />
-          {pending ? "Embaralhando" : login && isValidLogin(login) ? `Treinar contra @${login}` : "Treinar"}
-        </button>
+        <Seat on={pending}>
+          <button className="btn btn-light" type="submit" disabled={pending} aria-busy={pending || undefined}>
+            <Icon name="play" />
+            {pending ? "Embaralhando" : login && isValidLogin(login) ? `Treinar contra @${login}` : "Treinar"}
+          </button>
+        </Seat>
       </div>
       {recent.length > 0 && (
         <p className="rivals-recent">
