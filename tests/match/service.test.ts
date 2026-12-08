@@ -26,6 +26,7 @@ async function live() {
   const x = deps();
   const v = okv(await createTable(x.d, ana));
   okv(await joinMatch(x.d, v.id, bia));
+  okv(await readyMatch(x.d, v.id, "bia"));
   okv(await readyMatch(x.d, v.id, "ana"));
   x.advance(3_000);
   return { ...x, id: v.id };

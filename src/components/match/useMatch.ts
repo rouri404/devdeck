@@ -88,11 +88,6 @@ export function useMatch(id: string) {
     return () => clearInterval(t);
   }, [isPlayer, over, call]);
 
-  const mustConfirm = isPlayer && status === "contagem" && !view?.startsAt && view?.waitingFor === view?.you;
-  useEffect(() => {
-    if (mustConfirm && visible) call("/ready");
-  }, [mustConfirm, visible, call]);
-
   const deadline = status === "contagem" ? view?.startsAt : status === "jogando" ? view?.roundEndsAt : null;
   useEffect(() => {
     if (!deadline) return;
@@ -129,8 +124,9 @@ export function useMatch(id: string) {
   }, [id, isPlayer, over, refresh]);
 
   const join = useCallback(() => call("/join"), [call]);
+  const ready = useCallback(() => call("/ready"), [call]);
   const play = useCallback((card: string, round: number) => call("/play", { card, round }), [call]);
   const serverNow = useCallback(() => Date.now() + offset.current, []);
 
-  return { view, missing, live, join, play, refresh, serverNow };
+  return { view, missing, live, join, ready, play, refresh, serverNow };
 }

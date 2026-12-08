@@ -58,6 +58,7 @@ test("desafio ao vivo, um lado pelo Ably e outro consultando: mesa, aceite, cont
 
   await B.page.goto(url);
   await B.page.getByRole("button", { name: "Aceitar luta" }).click();
+  for (const p of [A.page, B.page]) await p.getByRole("button", { name: "Pronto", exact: true }).click();
   for (const p of [A.page, B.page]) {
     await expect(p.locator(".lt-count:not(.lt-wait)")).toBeVisible({ timeout: 5000 });
     await expect(hand(p)).toHaveCount(5);
@@ -106,28 +107,27 @@ test("desafio ao vivo, um lado pelo Ably e outro consultando: mesa, aceite, cont
   for (const x of [A, B]) await x.ctx.close();
 });
 
-const setHidden = (p: Page, hidden: boolean) =>
-  p.evaluate((h) => {
-    Object.defineProperty(document, "hidden", { value: h, configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-  }, hidden);
-
-test("a contagem só começa quando a tela de quem criou a mesa está aberta", async ({ browser }) => {
+test("a contagem só começa quando os dois apertam pronto", async ({ browser }) => {
   test.setTimeout(90_000);
   const A = await as(browser, HOST);
   const B = await as(browser, GUEST);
   await A.page.getByRole("button", { name: "Criar mesa" }).click();
   await expect(A.page.getByRole("heading", { name: "Esperando oponente" })).toBeVisible();
-  const url = new URL(A.page.url()).pathname;
-  await setHidden(A.page, true);
-
-  await B.page.goto(url);
+  await B.page.goto(new URL(A.page.url()).pathname);
   await B.page.getByRole("button", { name: "Aceitar luta" }).click();
-  await expect(B.page.locator(".lt-wait")).toContainText(`Esperando @${HOST}`);
-  await B.page.waitForTimeout(2500);
-  await expect(B.page.locator(".lt-count:not(.lt-wait)")).toHaveCount(0);
 
-  await setHidden(A.page, false);
+  const pronto = (p: Page) => p.getByRole("button", { name: "Pronto", exact: true });
+  for (const p of [A.page, B.page]) {
+    await expect(pronto(p)).toBeVisible();
+    await expect(hand(p)).toHaveCount(5);
+  }
+  await pronto(A.page).click();
+  await expect(A.page.locator(".lt-wait")).toContainText(`Esperando @${GUEST}`);
+  await expect(B.page.locator(".lt-wait")).toContainText(`@${HOST} está pronto`);
+  await B.page.waitForTimeout(2500);
+  for (const p of [A.page, B.page]) await expect(p.locator(".lt-count:not(.lt-wait)")).toHaveCount(0);
+
+  await pronto(B.page).click();
   for (const p of [A.page, B.page]) await expect(p.locator(".lt-count:not(.lt-wait)")).toBeVisible({ timeout: 8000 });
   await A.ctx.close();
   await B.ctx.close();

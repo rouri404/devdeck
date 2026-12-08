@@ -124,7 +124,8 @@
 .lt-count { display: grid; justify-items: center; gap: 4px; animation: count .9s var(--ease); }
 .lt-count small { font: 12px/16px var(--mono); color: var(--text-3); }
 .lt-count b { font: 500 84px/1 var(--mono); letter-spacing: -0.04em; }
-.lt-wait { animation: none; }
+.lt-wait { animation: none; gap: 12px; }
+.lt-ready { min-width: 120px; }
 .lt-wait b { color: var(--text-3); animation: wait 1.2s ease-in-out infinite; }
 @keyframes wait { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .lt-wait b { animation: none; } }

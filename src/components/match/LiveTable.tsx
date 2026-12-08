@@ -103,7 +103,7 @@ export function LiveTable({ id, viewer, canLogin }: { id: string; viewer: string
     return <Accept host={v.players.a.login} viewer={viewer} join={m.join} />;
   }
   if (!v.you && v.status !== "fim") return <Closed id={id} viewer={viewer} host={v.players.a.login} busy={v.players.b?.login} />;
-  return <Board key={id} view={v} play={m.play} serverNow={m.serverNow} />;
+  return <Board key={id} view={v} play={m.play} ready={m.ready} serverNow={m.serverNow} />;
 }
 
 function Sit({ on = true, children }: { on?: boolean; children: ReactNode }) {
@@ -372,7 +372,7 @@ function TrainShell({ me, them, named }: { me?: string; them?: string; named: bo
 
 type Reveal = { n: number; step: number; fly: { dx: number; dy: number } | null };
 
-function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: string, round: number) => Promise<{ ok: boolean; message?: string }>; serverNow: () => number }) {
+function Board({ view: v, play, ready, serverNow }: { view: MatchView; play: (card: string, round: number) => Promise<{ ok: boolean; message?: string }>; ready: () => Promise<{ ok: boolean; message?: string }>; serverNow: () => number }) {
   const me: Side = v.you ?? "a";
   const them = other(me);
   const P = v.players;
@@ -490,7 +490,18 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
 
   const left = (t: number | null) => (t && now ? Math.max(0, Math.ceil((t - now) / 1000)) : null);
   const countdown = v.status === "contagem" && v.startsAt ? (left(v.startsAt) ?? 3) : null;
-  const waiting = v.status === "contagem" && !v.startsAt ? v.waitingFor : null;
+  const waiting = v.status === "contagem" && !v.startsAt ? v.ready : null;
+  const [readying, setReadying] = useState(false);
+  const imReady = !!waiting && (waiting[me] || readying);
+  async function onReady() {
+    setReadying(true);
+    const r = await ready();
+    if (!r.ok) {
+      setReadying(false);
+      setMsg(r.message ?? "Falha na conexão");
+      setTimeout(() => setMsg(null), 2500);
+    }
+  }
   const secs = v.status === "jogando" ? (left(v.roundEndsAt) ?? ROUND_S) : null;
   const hot = secs !== null && secs > 0 && secs <= 5 && !(myPlayed && v.theyPlayed);
   const roundNo = v.rounds.length;
@@ -559,8 +570,19 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
               <div className="lt-mid" ref={clash}>
                 {waiting ? (
                   <div className="lt-count lt-wait" aria-live="polite">
-                    <small>{waiting === me ? "Abrindo a mesa" : `Esperando @${v.players[waiting]!.login}`}</small>
-                    <b className="tnum" aria-hidden="true">···</b>
+                    {imReady ? (
+                      <>
+                        <small>Esperando @{P[them]!.login}</small>
+                        <b className="tnum" aria-hidden="true">···</b>
+                      </>
+                    ) : (
+                      <>
+                        <small>{waiting[them] ? `@${P[them]!.login} está pronto` : "Confira sua mão"}</small>
+                        <button type="button" className="btn btn-light lt-ready" onClick={onReady} disabled={readying || !v.you}>
+                          Pronto
+                        </button>
+                      </>
+                    )}
                   </div>
                 ) : countdown !== null ? (
                   <div className="lt-count" key={countdown} aria-live="assertive">

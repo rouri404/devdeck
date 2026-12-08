@@ -11,7 +11,7 @@ const bia = makeCard("bia", "dados", flat(40));
 const T0 = 1_000_000;
 
 function started(): MatchState {
-  const s = markReady(join(openTable("m1", ana, T0), bia, T0 + 1000) as MatchState, "ana", T0 + 1200);
+  const s = markReady(markReady(join(openTable("m1", ana, T0), bia, T0 + 1000) as MatchState, "bia", T0 + 1100), "ana", T0 + 1200);
   return tick(s, s.startsAt!);
 }
 const ok = (r: MatchState | string): MatchState => {
@@ -41,7 +41,7 @@ describe("mesa", () => {
   test("aceitar distribui as mãos e a contagem começa quando os dois estão prontos", () => {
     const j = ok(join(openTable("m1", ana, T0), bia, T0 + 1000));
     expect(j.status).toBe("contagem");
-    const s = markReady(j, "ana", T0 + 1000);
+    const s = markReady(markReady(j, "bia", T0 + 1000), "ana", T0 + 1000);
     expect(s.startsAt).toBe(T0 + 1000 + COUNTDOWN_MS);
     for (const seat of [s.a, s.b!]) {
       expect(seat.hand).toHaveLength(5);
@@ -58,28 +58,30 @@ describe("mesa", () => {
 describe("prontos", () => {
   const joined = () => join(openTable("m1", ana, T0), bia, T0 + 1000) as MatchState;
 
-  test("a contagem espera quem criou a mesa confirmar", () => {
+  test("depois do aceite os dois precisam apertar pronto", () => {
     const s = joined();
     expect(s.status).toBe("contagem");
     expect(s.startsAt).toBeNull();
-    expect(viewFor(s, "bia").waitingFor).toBe("a");
-    expect(viewFor(s, "ana").waitingFor).toBe("a");
+    expect(viewFor(s, "bia").ready).toEqual({ a: false, b: false });
     expect(tick(s, T0 + 10_000).status).toBe("contagem");
     expect(play(s, "bia", s.b!.hand[0].id, T0 + 2000)).toBe("FORA");
+    const one = markReady(s, "bia", T0 + 3000);
+    expect(one.startsAt).toBeNull();
+    expect(viewFor(one, "ana").ready).toEqual({ a: false, b: true });
   });
 
-  test("com os dois prontos a contagem começa a partir da confirmação", () => {
-    const r = markReady(joined(), "ana", T0 + 4000);
+  test("com os dois prontos a contagem começa a partir do segundo pronto", () => {
+    const r = markReady(markReady(joined(), "bia", T0 + 2000), "ana", T0 + 4000);
     expect(r.startsAt).toBe(T0 + 4000 + COUNTDOWN_MS);
-    expect(viewFor(r, "ana").waitingFor).toBeNull();
+    expect(viewFor(r, "ana").ready).toBeNull();
     expect(tick(r, T0 + 4000 + COUNTDOWN_MS).status).toBe("jogando");
   });
 
-  test("confirmar de novo não reinicia a contagem, e quem não joga não confirma", () => {
-    const r = markReady(joined(), "ana", T0 + 4000);
+  test("pronto de novo não reinicia a contagem, e quem não joga não marca pronto", () => {
+    const r = markReady(markReady(joined(), "bia", T0 + 2000), "ana", T0 + 4000);
     expect(markReady(r, "ana", T0 + 5000).startsAt).toBe(r.startsAt);
     expect(markReady(r, "bia", T0 + 5000).startsAt).toBe(r.startsAt);
-    expect(markReady(joined(), "cid", T0 + 4000).startsAt).toBeNull();
+    expect(markReady(joined(), "cid", T0 + 4000).ready).toEqual({ a: false, b: false });
   });
 
   test("sem confirmação a mesa expira", () => {
@@ -91,7 +93,7 @@ describe("prontos", () => {
   test("treino começa sem esperar", () => {
     const s = startTraining("t1", ana, bia, T0);
     expect(s.startsAt).toBe(T0 + COUNTDOWN_MS);
-    expect(viewFor(s, "ana").waitingFor).toBeNull();
+    expect(viewFor(s, "ana").ready).toBeNull();
   });
 
   test("estado antigo com a contagem marcada segue normal", () => {
