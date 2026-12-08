@@ -133,6 +133,33 @@ test("a contagem só começa quando os dois apertam pronto", async ({ browser })
   await B.ctx.close();
 });
 
+test("entrar com código leva à mesa, e código errado avisa", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const A = await as(browser, HOST);
+  const B = await as(browser, GUEST);
+  await A.page.getByRole("button", { name: "Criar mesa" }).click();
+  await expect(A.page.getByRole("heading", { name: "Esperando oponente" })).toBeVisible();
+  const code = (await A.page.locator(".lt-code b").innerText()).replace(/\s/g, "");
+  expect(code).toMatch(/^[2-9A-HJKMNP-Z]{6}$/);
+
+  await B.page.goto("/battle");
+  const field = B.page.getByLabel("Entrar com código");
+  await field.fill("abc");
+  await B.page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(B.page.locator("#join-help")).toHaveText("O código tem 6 letras e números");
+  await field.fill("ZZZ-ZZZ");
+  await B.page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(B.page).toHaveURL(/\/battle\?code=invalid/);
+  await expect(B.page.locator("#join-help")).toHaveText("Código não encontrado");
+
+  await B.page.getByLabel("Entrar com código").fill(`${code.slice(0, 3).toLowerCase()} ${code.slice(3)}`);
+  await B.page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(B.page).toHaveURL(new URL(A.page.url()).pathname);
+  await expect(B.page.getByRole("button", { name: "Aceitar luta" })).toBeVisible();
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
 test("a mesa fecha quando quem criou sai", async ({ browser }) => {
   test.setTimeout(90_000);
   const A = await as(browser, HOST);

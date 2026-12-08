@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState, ViewTransition, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Sprite";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
+import { normalizeCode } from "@/lib/match/code";
 import { sitDown } from "./sitting";
 
 type Body = { mode: "desafio" } | { mode: "treino"; opponent: string };
@@ -143,6 +144,56 @@ export function TrainForm({ initial = "", recent = [], self }: { initial?: strin
       )}
       <p className={`gen-help${shown ? " is-error" : ""}`} id="train-help" aria-live="polite">
         {shown ?? "Contra o computador, com a carta de qualquer dev. Não conta no cartel"}
+      </p>
+    </form>
+  );
+}
+
+export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
+  const [value, setValue] = useState("");
+  const [bad, setBad] = useState<string | null>(invalid ? "Código não encontrado" : null);
+  return (
+    <form
+      className="join-code"
+      id="entrar"
+      action="/join"
+      method="get"
+      onSubmit={(e) => {
+        if (!normalizeCode(value)) {
+          e.preventDefault();
+          setBad("O código tem 6 letras e números");
+        }
+      }}
+    >
+      <label className="df-label" htmlFor="join-code">
+        Entrar com código
+      </label>
+      <div className="gen">
+        <div className="gen-field">
+          <Icon name="hash" />
+          <input
+            id="join-code"
+            name="code"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value.toUpperCase());
+              setBad(null);
+            }}
+            maxLength={7}
+            spellCheck={false}
+            autoCapitalize="characters"
+            autoComplete="off"
+            placeholder="K7QM4P"
+            aria-invalid={bad ? true : undefined}
+            aria-describedby="join-help"
+          />
+        </div>
+        <button className="btn btn-quiet" type="submit">
+          Entrar
+        </button>
+      </div>
+      <p className={`gen-help${bad ? " is-error" : ""}`} id="join-help" aria-live="polite">
+        {bad ?? "O código aparece na tela de quem criou a mesa"}
       </p>
     </form>
   );

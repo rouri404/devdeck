@@ -4,7 +4,7 @@ import { Suspense, type CSSProperties } from "react";
 import { CardTable } from "@/components/card/CardTable";
 import { Slot } from "@/components/card/Deal";
 import { Nav } from "@/components/layout/Nav";
-import { CreateTableButton, TrainForm } from "@/components/match/MatchActions";
+import { CreateTableButton, JoinCodeForm, TrainForm } from "@/components/match/MatchActions";
 import { DeckCard } from "@/components/me/DeckCard";
 import { PanelSkeleton, SignIn } from "@/components/me/Gate";
 import { ReadmeCode } from "@/components/me/ReadmeCode";
@@ -132,7 +132,8 @@ function Lead({ me }: { me: MeData }) {
           <div className="me-play">
             <div className="me-table-new">
               <CreateTableButton className="btn btn-light" />
-              <p>Desafio ao vivo por link. Conta no cartel</p>
+              <p>Desafio ao vivo por link ou código. Conta no cartel</p>
+              <JoinCodeForm />
             </div>
             <TrainForm recent={me.rivals} self={user.login} />
           </div>

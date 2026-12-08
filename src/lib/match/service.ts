@@ -2,8 +2,11 @@ import { randomBytes } from "node:crypto";
 import type { Kv } from "@/lib/store/kv";
 import type { CardModel } from "@/lib/types";
 import { DAILY_QUOTA, quotaKey } from "@/lib/duel/service";
-import { join, markReady, openTable, ping, play, startTraining, tick, viewFor, type MatchState, type MatchView } from "./engine";
+import { TABLE_MS, join, markReady, openTable, ping, play, startTraining, tick, viewFor, type MatchState, type MatchView } from "./engine";
 import type { MatchRepo } from "./repo";
+import { CODE_CHARS, normalizeCode } from "./code";
+
+export { CODE_RE, normalizeCode } from "./code";
 
 export interface Notifier {
   changed(id: string, version: number): Promise<void>;
@@ -19,7 +22,8 @@ const TTL = 3600;
 const DAY = 86_400;
 const LOCK_TTL = 5;
 const ID_RE = /^[A-Za-z0-9_-]{6,24}$/;
-const key = { state: (id: string) => `match:${id}`, lock: (id: string) => `match-lock:${id}` };
+const key = { state: (id: string) => `match:${id}`, lock: (id: string) => `match-lock:${id}`, code: (c: string) => `match-code:${c}` };
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const newMatchId = () => randomBytes(8).toString("base64url");
 
@@ -98,14 +102,29 @@ async function spend(d: MatchDeps, login: string): Promise<boolean> {
   }
 }
 
-async function create(d: MatchDeps, login: string, s: MatchState): Promise<MatchOutcome> {
+async function reserveCode(d: MatchDeps, id: string): Promise<string | undefined> {
+  for (let i = 0; i < 8; i++) {
+    const c = Array.from(randomBytes(6), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+    if (await d.kv.setnx(key.code(c), id, TABLE_MS / 1000)) return c;
+  }
+}
+
+export async function findByCode(d: MatchDeps, raw: string): Promise<string | null> {
+  const c = normalizeCode(raw);
+  const id = c ? await d.kv.get(key.code(c)) : null;
+  const s = id ? await load(d.kv, id) : null;
+  return s && tick(s, d.now()).status === "aberta" ? s.id : null;
+}
+
+async function create(d: MatchDeps, login: string, s: MatchState, withCode = false): Promise<MatchOutcome> {
   if (!(await spend(d, login))) return { ok: false, error: "QUOTA" };
+  if (withCode) s = { ...s, code: await reserveCode(d, s.id) };
   await save(d, null, s);
   await notify(d, null, s);
   return { ok: true, view: viewFor(s, login) };
 }
 
-export const createTable = (d: MatchDeps, host: CardModel) => create(d, host.login, openTable(newMatchId(), host, d.now()));
+export const createTable = (d: MatchDeps, host: CardModel) => create(d, host.login, openTable(newMatchId(), host, d.now()), true);
 export const createTraining = (d: MatchDeps, player: CardModel, bot: CardModel) =>
   create(d, player.login, startTraining(newMatchId(), player, bot, d.now()));
 export const joinMatch = (d: MatchDeps, id: string, guest: CardModel) => mutate(d, id, guest.login, (s, now) => join(s, guest, now));

@@ -6,7 +6,7 @@ import { Nav } from "@/components/layout/Nav";
 import { HubArt } from "@/components/battle/HubArt";
 import { DuelList } from "@/components/duel/DuelList";
 import { HowToPlay } from "@/components/match/HowToPlay";
-import { CreateTableButton, TrainForm } from "@/components/match/MatchActions";
+import { CreateTableButton, JoinCodeForm, TrainForm } from "@/components/match/MatchActions";
 import { MatchList } from "@/components/match/MatchList";
 import { Icon } from "@/components/ui/Sprite";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
@@ -36,7 +36,7 @@ export default function BattleHub({ searchParams }: { searchParams: Search }) {
 async function Hub({ searchParams }: { searchParams: Search }) {
   const [user, sp] = await Promise.all([currentUser(), searchParams]);
   const rival = typeof sp.rival === "string" ? normalizeLogin(sp.rival) : "";
-  if (!user) return <LoggedOut failed={sp.login} simInvalid={sp.sim === "invalido"} />;
+  if (!user) return <LoggedOut failed={sp.login} simInvalid={sp.sim === "invalido"} codeInvalid={sp.code === "invalid"} />;
 
   await io();
   const now = new Date();
@@ -93,8 +93,9 @@ async function Hub({ searchParams }: { searchParams: Search }) {
           <div className="hub-live">
             <div>
               <h3>Desafio</h3>
-              <p>Abre uma mesa e gera um link. Quem entrar pelo link luta com você na hora. Conta no cartel</p>
+              <p>Abre uma mesa com link e código. Quem entrar luta com você na hora. Conta no cartel</p>
               <CreateTableButton className="btn btn-light" me={user.login} />
+              <JoinCodeForm invalid={sp.code === "invalid"} />
             </div>
             <div>
               <h3>Treino</h3>
@@ -119,7 +120,7 @@ async function Hub({ searchParams }: { searchParams: Search }) {
   );
 }
 
-function LoggedOut({ failed, simInvalid }: { failed?: string | string[]; simInvalid: boolean }) {
+function LoggedOut({ failed, simInvalid, codeInvalid }: { failed?: string | string[]; simInvalid: boolean; codeInvalid: boolean }) {
   const can = loginAvailable();
   return (
     <div className="hub-out">
@@ -163,6 +164,7 @@ function LoggedOut({ failed, simInvalid }: { failed?: string | string[]; simInva
           )}
           <p className="df-hint">Só o perfil público. Nenhum acesso a repositórios</p>
         </section>
+        <JoinCodeForm invalid={codeInvalid} />
       </div>
       <HubArt />
     </div>

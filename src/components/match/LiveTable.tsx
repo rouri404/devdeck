@@ -99,7 +99,7 @@ export function LiveTable({ id, viewer, canLogin }: { id: string; viewer: string
   if (!v) return null;
   if (v.status === "expirada") return <Closed id={id} viewer={viewer} host={v.players.a.login} />;
   if (v.status === "aberta") {
-    if (v.you === "a") return <HostWaiting id={id} host={v.players.a.login} />;
+    if (v.you === "a") return <HostWaiting id={id} host={v.players.a.login} code={v.code} />;
     if (!viewer) return <SignIn id={id} host={v.players.a.login} canLogin={canLogin} />;
     return <Accept host={v.players.a.login} viewer={viewer} join={m.join} />;
   }
@@ -169,15 +169,36 @@ function Head({ children, sub, aside }: { children: ReactNode; sub: string; asid
   );
 }
 
-function HostWaiting({ id, host }: { id: string; host: string }) {
+function HostWaiting({ id, host, code }: { id: string; host: string; code: string | null }) {
   const origin = useSyncExternalStore(noop, () => location.origin, () => "");
   const url = `${origin}/match/${id}`;
   const [copied, setCopied] = useState<string | null>(null);
+  const [codeCopied, setCodeCopied] = useState(false);
   return (
     <>
       <Head sub="Desafio ao vivo. Conta no cartel">Mesa de @{host}</Head>
       <Lobby host={host} busy call named>
         <h2 className="pm-title">Esperando oponente</h2>
+        {code && (
+          <button
+            type="button"
+            className="lt-code"
+            aria-label={`Código da mesa ${code.split("").join(" ")}. Copiar`}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                setCodeCopied(true);
+                setTimeout(() => setCodeCopied(false), 2000);
+              } catch {}
+            }}
+          >
+            <small>{codeCopied ? "Código copiado" : "Código"}</small>
+            <b className="tnum">
+              {code.slice(0, 3)}
+              <span>{code.slice(3)}</span>
+            </b>
+          </button>
+        )}
         <div className="lt-link">
           <input readOnly value={url} aria-label="Link da mesa" onFocus={(e) => e.currentTarget.select()} />
           <button
@@ -197,7 +218,7 @@ function HostWaiting({ id, host }: { id: string; host: string }) {
             {copied ?? "Copiar"}
           </button>
         </div>
-        <p className="df-hint">Mande o link para outro dev. A mesa fecha se você sair desta página</p>
+        <p className="df-hint">Mande o link ou o código para outro dev. A mesa fecha se você sair desta página</p>
       </Lobby>
     </>
   );

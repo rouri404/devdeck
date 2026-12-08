@@ -48,6 +48,7 @@ export interface MatchState {
   recorded?: boolean;
   ready?: { a: boolean; b: boolean };
   joinedAt?: number;
+  code?: string;
 }
 
 export interface PlayerView {
@@ -79,6 +80,7 @@ export interface MatchView {
   endedBy: MatchState["endedBy"];
   ready: { a: boolean; b: boolean } | null;
   readyEndsAt: number | null;
+  code: string | null;
   version: number;
 }
 
@@ -262,5 +264,6 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     startsAt: s.startsAt, roundEndsAt: s.roundEndsAt, winner: s.winner, endedBy: s.endedBy, version: s.version,
     ready: waiting ? s.ready! : null,
     readyEndsAt: waiting ? (s.joinedAt ?? s.createdAt) + READY_MS : null,
+    code: s.status === "aberta" ? (s.code ?? null) : null,
   };
 }
