@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { TableField, type TableFieldHandle, type Wave } from "@/components/home/TableField";
+import { arriving } from "./arrival";
 
 type Ripple = Omit<Wave, "x" | "y" | "power">;
 
@@ -19,6 +20,7 @@ export function CardTable({ lead, table }: { lead: ReactNode; table: ReactNode }
   const leadRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const [arrive] = useState(() => !!arriving());
   const stage = useMemo<Stage>(() => ({ card, ripple: (power, opts) => field.current?.waveFrom(card.current, power, opts) }), []);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function CardTable({ lead, table }: { lead: ReactNode; table: ReactNode }
   return (
     <StageCtx value={stage}>
       <TableField ref={field} seed="devdeck" focus={tableRef} clear={leadRef} />
-      <div className="u-body wrap">
+      <div className={`u-body wrap${arrive ? " is-arriving" : ""}`}>
         <div className="u-lead" ref={leadRef}>
           {lead}
         </div>

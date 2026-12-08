@@ -8,7 +8,7 @@ export default function Home() {
       <a className="skip" href="#home-login">
         Pular para o campo de usuário
       </a>
-      <Nav current="/" />
+      <Nav current="/" sound />
       <main className="home" id="top">
         <HomeTable />
       </main>

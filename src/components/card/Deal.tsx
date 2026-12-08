@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, use, useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type ReactNode, type RefObject } from "react";
+import { prefersReduced } from "@/components/battle/fx";
 import { CreateTableButton, TrainButton } from "@/components/match/MatchActions";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { Icon } from "@/components/ui/Sprite";
 import type { CardView } from "@/lib/card/readout";
+import { sound } from "@/lib/sfx";
+import { arrived, arriving, landIn, untilArrived } from "./arrival";
 import { Card } from "./Card";
 import { useStage } from "./CardTable";
 
@@ -18,17 +21,92 @@ function cue(el: Element | null, at: "start" | "end", fn: () => void) {
   return () => clearTimeout(id);
 }
 
-export function Slot() {
-  return <div className="u-slot" aria-hidden="true" />;
+const noop = () => () => {};
+
+function Back({ login }: { login: string }) {
+  return (
+    <div className="u-back" aria-hidden="true">
+      <LogoMark className="card-back-mark" />
+      <span className="u-plate">
+        <span>@{login}</span>
+      </span>
+    </div>
+  );
+}
+
+function Hold({ hold, named = true, children }: { hold?: RefObject<HTMLDivElement | null>; named?: boolean; children: ReactNode }) {
+  return (
+    <ViewTransition name={named ? "dealt" : "auto"} share="dealt" default="none">
+      <div className="u-hold" ref={hold}>
+        {children}
+      </div>
+    </ViewTransition>
+  );
+}
+
+function useLanding(login: string | null, land: () => void, finish = false) {
+  useEffect(() => {
+    const a = login ? arriving(login) : null;
+    if (!a) return;
+    if (a.landed) {
+      if (finish) arrived();
+      return;
+    }
+    const id = setTimeout(() => {
+      a.landed = true;
+      if (finish) arrived();
+      land();
+    }, landIn(a));
+    return () => clearTimeout(id);
+  }, [login, land, finish]);
+}
+
+export function Slot({ arrive }: { arrive?: boolean }) {
+  const stage = useStage();
+  const login = useSyncExternalStore(noop, () => (arrive ? (arriving()?.login ?? null) : null), () => null);
+  const [land] = useState(() => () => {
+    stage?.ripple(0.75);
+    sound.play("land");
+  });
+  useLanding(login, land);
+  useEffect(() => {
+    const a = login ? arriving(login) : null;
+    if (a) a.shown = true;
+  }, [login]);
+  if (!login) return <div className="u-slot" aria-hidden="true" />;
+  return (
+    <div className="u-deal is-handed">
+      <Hold hold={stage?.card}>
+        <Back login={login} />
+      </Hold>
+    </div>
+  );
 }
 
 export function Deal({ login, card, deck }: { login: string; card: Promise<CardView>; deck: ReactNode }) {
+  const [early] = useState(() => untilArrived(login));
+  if (early) use(early);
   const stage = useStage();
   const [flipped, setFlipped] = useState(false);
   const [settled, setSettled] = useState(false);
   const deal = useRef<HTMLDivElement>(null);
+  const [handed] = useState(() => !!arriving(login));
+  const [named] = useState(() => !arriving(login)?.shown);
+  const [played, setPlayed] = useState<"dealt" | "done" | null>(null);
+  const [land] = useState(() => () => {
+    stage?.ripple(0.75);
+    sound.play("land");
+  });
 
-  useEffect(() => cue(deal.current, "end", () => stage?.ripple(0.75)), [stage]);
+  useLanding(handed ? login : null, land, true);
+
+  useEffect(() => {
+    if (handed) return;
+    sound.play("deal");
+    const stop = cue(deal.current, "end", land);
+    if (!stop && prefersReduced()) land();
+    return stop;
+  }, [handed, land]);
 
   useEffect(() => {
     if (settled) return;
@@ -37,18 +115,20 @@ export function Deal({ login, card, deck }: { login: string; card: Promise<CardV
   }, [settled, login, stage]);
 
   return (
-    <div className="u-deal" ref={deal}>
-      <div className="u-hold" ref={stage?.card}>
-        <div className="u-back" aria-hidden="true">
-          <LogoMark className="card-back-mark" />
-          <span className="u-plate">
-            <span>@{login}</span>
-          </span>
-        </div>
+    <div
+      className={`u-deal${handed ? " is-handed" : ""}${played ? ` is-${played}` : ""}`}
+      ref={deal}
+      onAnimationEnd={(e) => {
+        if (e.animationName === "u-rise" && (e.target as Element).classList.contains("u-actions")) setPlayed("done");
+        else if (e.animationName === "u-deal-in") setPlayed((p) => p ?? "dealt");
+      }}
+    >
+      <Hold hold={stage?.card} named={named}>
+        <Back login={login} />
         <Suspense fallback={null}>
           <Face card={card} flipped={flipped} settle={setSettled} />
         </Suspense>
-      </div>
+      </Hold>
       <Suspense fallback={null}>
         <Actions card={card} login={login} flipped={flipped} flip={() => setFlipped((f) => !f)} deck={deck} />
       </Suspense>
@@ -62,7 +142,15 @@ function Face({ card, flipped, settle }: { card: Promise<CardView>; flipped: boo
   const face = useRef<HTMLDivElement>(null);
   const gold = r.ok && r.card.rarity.tier === "lendaria";
   useEffect(() => settle(true), [settle]);
-  useEffect(() => cue(face.current, "start", () => stage?.ripple(1.2, { gold })), [stage, gold]);
+  useEffect(() => {
+    const flip = () => {
+      stage?.ripple(1.2, { gold });
+      sound.play("flip");
+    };
+    const stop = cue(face.current, "start", flip);
+    if (!stop && prefersReduced() && face.current) flip();
+    return stop;
+  }, [stage, gold]);
   if (!r.ok) return <span className="u-discard" hidden />;
   return (
     <div className="u-face" ref={face}>
@@ -77,7 +165,16 @@ function Actions({ card, login, flipped, flip, deck }: { card: Promise<CardView>
   return (
     <div className="u-actions">
       <div className="u-actions-row">
-        <button className="btn btn-quiet" type="button" onClick={flip} aria-pressed={flipped}>
+        <button
+          className="btn btn-quiet"
+          type="button"
+          data-sfx
+          onClick={() => {
+            sound.play("flip");
+            flip();
+          }}
+          aria-pressed={flipped}
+        >
           <Icon name="flip" />
           {flipped ? "Ver a frente" : "Virar a carta"}
         </button>

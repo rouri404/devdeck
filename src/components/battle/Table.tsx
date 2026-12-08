@@ -6,6 +6,7 @@ import { STAT_INFO } from "@/lib/card/view";
 import { bandOf } from "@/lib/rules/narration";
 import { MiniCard } from "@/components/card/MiniCard";
 import { Icon } from "@/components/ui/Sprite";
+import { sound } from "@/lib/sfx";
 import { GlyphField, type FieldHandle } from "./GlyphField";
 import { prefersReduced, useCount, useReduced, useTyped } from "./fx";
 
@@ -112,6 +113,7 @@ export function Table({
   function finish() {
     setFinal(true);
     setAuto(false);
+    sound.play("stamp");
     if (outcome.winner === "empate") field.current?.pulseFrom(clashRef.current, 0.7);
     else field.current?.pulseFrom((outcome.winner === "a" ? seatA : seatB).current, 1.3, { gold: true });
   }
@@ -120,6 +122,7 @@ export function Table({
     const band = bandOf(Math.abs(r.a.eff - r.b.eff));
     const power = r.winner === "empate" ? 0.32 : band === "apertada" ? 0.5 : band === "clara" ? 0.8 : 1.1;
     field.current?.pulseFrom(clashRef.current, power, { push: r.winner === "a" ? 1 : r.winner === "b" ? -1 : 0 });
+    sound.play(r.winner === "empate" ? "tie" : "clash");
   }
 
   function go(n: number, skip = false) {
@@ -130,6 +133,7 @@ export function Table({
     if (n === 0) return setPhase("idle");
     if (skip || prefersReduced()) {
       setPhase("rest");
+      if (!skip) sound.play("reveal");
       if (n === N) {
         if (skip) finish();
         else at(1200, finish);
@@ -139,7 +143,11 @@ export function Table({
     const r = plays[n - 1];
     const t = timeline(r);
     setPhase("deal");
-    at(t.flip, () => setPhase("flip"));
+    sound.play("deal");
+    at(t.flip, () => {
+      setPhase("flip");
+      sound.play("reveal");
+    });
     at(t.count, () => setPhase("count"));
     at(t.lunge, () => setPhase("lunge"));
     at(t.impact, () => {
@@ -290,16 +298,17 @@ export function Table({
         </p>
       </div>
       <div className="controls">
-        <button className="btn" type="button" onClick={auto ? () => setAuto(false) : watch}>
+        <button className="btn" type="button" data-sfx={auto ? undefined : true} onClick={auto ? () => setAuto(false) : watch}>
           <Icon name={auto ? "pause" : "play"} />
           <span>{auto ? "Pausar" : finished ? "Assistir de novo" : step === 0 ? "Assistir" : "Continuar"}</span>
         </button>
-        <button className="btn btn-quiet" type="button" onClick={() => go(step + 1)} disabled={auto || finished}>
+        <button className="btn btn-quiet" type="button" data-sfx onClick={() => go(step + 1)} disabled={auto || finished}>
           Próxima rodada
         </button>
         <button
           className="btn btn-quiet"
           type="button"
+          data-sfx
           onClick={() => {
             setAuto(false);
             go(N, true);

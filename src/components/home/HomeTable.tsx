@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, ViewTransition, type AnimationEvent, type CSSProperties, type FormEvent } from "react";
 import { prefersReduced } from "@/components/battle/fx";
+import { handOff } from "@/components/card/arrival";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { cardFxLeave, cardFxMove } from "@/lib/card-fx";
 import { Icon } from "@/components/ui/Sprite";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
+import { sound } from "@/lib/sfx";
 import { TableField, type TableFieldHandle } from "./TableField";
 
 const LEAVE = 440;
@@ -71,7 +73,11 @@ export function HomeTable() {
     setStatus({ kind: "busy", login });
     router.prefetch(`/u/${login}`);
     field.current?.waveFrom(from, 1.15, { text: login });
-    at(prefersReduced() ? 0 : LEAVE, () => router.push(`/u/${login}`));
+    sound.play("deal");
+    at(prefersReduced() ? 0 : LEAVE, () => {
+      handOff(login);
+      router.push(`/u/${login}`, { transitionTypes: ["deal"] });
+    });
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -82,6 +88,7 @@ export function HomeTable() {
     if (error) {
       setStatus({ kind: "error", text: error });
       setShake((n) => n + 1);
+      sound.play("nope");
       input.current?.focus();
       return;
     }
@@ -123,7 +130,7 @@ export function HomeTable() {
                 onBlur={() => setFocused(false)}
               />
             </div>
-            <button className="btn btn-light" type="submit" aria-busy={busy || undefined}>
+            <button className="btn btn-light" type="submit" data-sfx aria-busy={busy || undefined}>
               {busy ? "Gerando" : "Gerar minha carta"}
             </button>
           </form>
@@ -136,25 +143,27 @@ export function HomeTable() {
           <div className="deck" ref={deck} onAnimationEnd={(e) => landed(e, 0.4)}>
             <LogoMark className="card-back-mark" />
           </div>
-          <div
-            className={`mine${busy ? " busy" : ""}`}
-            ref={mine}
-            onAnimationEnd={(e) => landed(e, 0.75)}
-            onClick={() => input.current?.focus()}
-            onPointerMove={(e) => e.pointerType === "mouse" && !busy && mineIn.current && cardFxMove(mineIn.current, e.clientX, e.clientY, 0.6)}
-            onPointerLeave={() => mineIn.current && cardFxLeave(mineIn.current)}
-          >
-            <div className={`mine-in${shake ? " shake" : ""}`} key={shake} ref={mineIn}>
-              <LogoMark className="card-back-mark" />
-              <span ref={plate} className={`plate${focused && !busy ? " typing" : ""}`} style={{ "--len": (name || "seu-usuario").length + 1 } as CSSProperties}>
-                <span className="plate-text">
-                  @{name}
-                  <i className="plate-caret" />
-                  {!name && <span className="plate-ph">seu-usuario</span>}
+          <ViewTransition name={busy ? "dealt" : "auto"} share="dealt" default="none">
+            <div
+              className={`mine${busy ? " busy" : ""}`}
+              ref={mine}
+              onAnimationEnd={(e) => landed(e, 0.75)}
+              onClick={() => input.current?.focus()}
+              onPointerMove={(e) => e.pointerType === "mouse" && !busy && mineIn.current && cardFxMove(mineIn.current, e.clientX, e.clientY, 0.6)}
+              onPointerLeave={() => mineIn.current && cardFxLeave(mineIn.current)}
+            >
+              <div className={`mine-in${shake ? " shake" : ""}`} key={shake} ref={mineIn}>
+                <LogoMark className="card-back-mark" />
+                <span ref={plate} className={`plate${focused && !busy ? " typing" : ""}`} style={{ "--len": (name || "seu-usuario").length + 1 } as CSSProperties}>
+                  <span className="plate-text">
+                    @{name}
+                    <i className="plate-caret" />
+                    {!name && <span className="plate-ph">seu-usuario</span>}
+                  </span>
                 </span>
-              </span>
+              </div>
             </div>
-          </div>
+          </ViewTransition>
         </div>
       </div>
     </>

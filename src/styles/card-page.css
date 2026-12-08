@@ -60,6 +60,10 @@
 
 .u-deal { display: grid; justify-items: center; gap: 24px; animation: u-deal-in .55s var(--ease) backwards; }
 .u-hold { position: relative; width: 340px; height: 476px; }
+.u-deal.is-handed, .u-deal.is-dealt { animation: none; }
+.u-deal.is-done, .u-deal.is-done .u-hold, .u-deal.is-done .u-hold .u-back, .u-deal.is-done .u-face, .u-deal.is-done .u-actions { animation: none; }
+.u-body.is-arriving .u-lead { animation: vt-in .5s var(--ease) .18s backwards; }
+.u:has(.is-arriving) .home-field { animation: vt-in .7s var(--ease) .1s backwards; }
 .u-back, .u-face { position: absolute; inset: 0; }
 .u-back { display: grid; place-items: center; border-radius: 18px;
   background: radial-gradient(circle at 50% 50%, rgb(22 20 15 / 0.2) 1.4px, transparent 2px) 0 0 / 10px 10px, var(--accent);
@@ -163,3 +167,4 @@
   .u-s { grid-area: s; font-size: 13px; line-height: 18px; }
   .u-row > .i { grid-area: c; }
 }
+

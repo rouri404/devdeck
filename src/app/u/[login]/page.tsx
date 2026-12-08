@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function CardPage({ params }: Props) {
   return (
     <>
-      <Nav />
+      <Nav sound />
       <main className="u" id="conteudo">
         <CardTable
           lead={
@@ -77,7 +77,7 @@ export default function CardPage({ params }: Props) {
             </Suspense>
           }
           table={
-            <Suspense fallback={<Slot />}>
+            <Suspense fallback={<Slot arrive />}>
               <Table params={params} />
             </Suspense>
           }
