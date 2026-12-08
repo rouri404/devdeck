@@ -63,6 +63,7 @@ describe("prontos", () => {
     expect(s.status).toBe("contagem");
     expect(s.startsAt).toBeNull();
     expect(viewFor(s, "bia").ready).toEqual({ a: false, b: false });
+    expect(viewFor(s, "bia").readyEndsAt).toBe(T0 + 1000 + READY_MS);
     expect(tick(s, T0 + 10_000).status).toBe("contagem");
     expect(play(s, "bia", s.b!.hand[0].id, T0 + 2000)).toBe("FORA");
     const one = markReady(s, "bia", T0 + 3000);
@@ -74,6 +75,7 @@ describe("prontos", () => {
     const r = markReady(markReady(joined(), "bia", T0 + 2000), "ana", T0 + 4000);
     expect(r.startsAt).toBe(T0 + 4000 + COUNTDOWN_MS);
     expect(viewFor(r, "ana").ready).toBeNull();
+    expect(viewFor(r, "ana").readyEndsAt).toBeNull();
     expect(tick(r, T0 + 4000 + COUNTDOWN_MS).status).toBe("jogando");
   });
 

@@ -78,6 +78,7 @@ export interface MatchView {
   winner: Side | "empate" | null;
   endedBy: MatchState["endedBy"];
   ready: { a: boolean; b: boolean } | null;
+  readyEndsAt: number | null;
   version: number;
 }
 
@@ -247,6 +248,7 @@ function playerView(x: Seat): PlayerView {
 }
 
 export function viewFor(s: MatchState, login: string | null): MatchView {
+  const waiting = s.status === "contagem" && s.startsAt === null && !!s.ready;
   const you = sideOf(s, login);
   const me = you ? s[you] : null;
   const them = you && s[other(you)];
@@ -258,6 +260,7 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     theyPlayed: !!them?.played,
     rounds: s.rounds,
     startsAt: s.startsAt, roundEndsAt: s.roundEndsAt, winner: s.winner, endedBy: s.endedBy, version: s.version,
-    ready: s.status === "contagem" && s.startsAt === null && s.ready ? s.ready : null,
+    ready: waiting ? s.ready! : null,
+    readyEndsAt: waiting ? (s.joinedAt ?? s.createdAt) + READY_MS : null,
   };
 }

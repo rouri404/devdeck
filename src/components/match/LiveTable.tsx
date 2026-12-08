@@ -17,6 +17,7 @@ import { useMatch } from "./useMatch";
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const ROUND_S = 15;
+const READY_S = 30;
 const noop = () => () => {};
 
 type Cell = LiveCard & { n: number };
@@ -493,7 +494,29 @@ function Board({ view: v, play, ready, serverNow }: { view: MatchView; play: (ca
   const waiting = v.status === "contagem" && !v.startsAt ? v.ready : null;
   const [readying, setReadying] = useState(false);
   const imReady = !!waiting && (waiting[me] || readying);
+  const theyReady = !!waiting?.[them];
+  const readySecs = waiting ? (left(v.readyEndsAt) ?? READY_S) : null;
+  const readyBtn = useRef<HTMLButtonElement>(null);
+  const canReady = !!waiting && !!v.you && !imReady;
+  useEffect(() => {
+    if (canReady) readyBtn.current?.focus({ preventScroll: true });
+  }, [canReady]);
+  useEffect(() => {
+    if (!canReady) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat || (e.target as HTMLElement)?.closest("input, textarea, button, a")) return;
+      e.preventDefault();
+      onReady();
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
+  useEffect(() => {
+    if (theyReady) sound.play("drop", `${v.id}:ready-them`);
+  }, [theyReady, v.id]);
   async function onReady() {
+    if (readying) return;
+    sound.play("play", `${v.id}:ready-me`);
     setReadying(true);
     const r = await ready();
     if (!r.ok) {
@@ -533,6 +556,32 @@ function Board({ view: v, play, ready, serverNow }: { view: MatchView; play: (ca
     const who = mine ? (v.you ? "você" : `@${P[s]!.login}`) : `@${P[s]!.login}`;
     const label = mine && card && !open ? `${who}: ${EL_NAME[card.element]} ${card.value}` : !mine && card === null ? `@${P[s]!.login} jogou` : who;
     const hint = v.status === "contagem" ? "" : mine ? (can ? "Escolha uma carta" : "") : v.status === "jogando" ? "escolhendo" : "";
+    if (waiting) {
+      const ok = mine ? imReady : theyReady;
+      return (
+        <div ref={slots[s]} className={`lt-slot lt-slot-${mine ? "me" : "them"} lt-slot-ready${ok ? " has is-ready" : ""}`}>
+          {ok ? (
+            <div className="lc lc-play">
+              <div className="lc-in">
+                <LiveCardBack />
+              </div>
+              <span className="lt-ok">
+                <Icon name="check" />
+                pronto
+              </span>
+            </div>
+          ) : mine && v.you ? (
+            <button ref={readyBtn} type="button" className="lt-ready" aria-label="Pronto" onClick={onReady} disabled={readying}>
+              <b>Pronto</b>
+              <small>Enter</small>
+            </button>
+          ) : (
+            <span className="lt-slot-hint wait">esperando</span>
+          )}
+          <span className="lt-slot-label">{who}</span>
+        </div>
+      );
+    }
     return (
       <div ref={slots[s]} className={`lt-slot lt-slot-${mine ? "me" : "them"}${card !== undefined ? " has" : ""}${open ? " open" : ""} ${res(s)}${fly ? " fly" : ""}`} style={fly}>
         {card !== undefined ? (
@@ -569,20 +618,13 @@ function Board({ view: v, play, ready, serverNow }: { view: MatchView; play: (ca
               {slot(them)}
               <div className="lt-mid" ref={clash}>
                 {waiting ? (
-                  <div className="lt-count lt-wait" aria-live="polite">
-                    {imReady ? (
-                      <>
-                        <small>Esperando @{P[them]!.login}</small>
-                        <b className="tnum" aria-hidden="true">···</b>
-                      </>
-                    ) : (
-                      <>
-                        <small>{waiting[them] ? `@${P[them]!.login} está pronto` : "Confira sua mão"}</small>
-                        <button type="button" className="btn btn-light lt-ready" onClick={onReady} disabled={readying || !v.you}>
-                          Pronto
-                        </button>
-                      </>
-                    )}
+                  <div className="lt-timer lt-readyring" role="timer" aria-label={`${readySecs} segundos para os dois ficarem prontos`}>
+                    <svg viewBox="0 0 72 72" aria-hidden="true">
+                      <circle cx="36" cy="36" r="30" className="lt-timer-bg" />
+                      <circle cx="36" cy="36" r="30" pathLength={100} className="lt-timer-fg" style={{ strokeDashoffset: 100 * (1 - (readySecs ?? 0) / READY_S) }} />
+                    </svg>
+                    <b className="tnum">{(imReady ? 1 : 0) + (theyReady ? 1 : 0)}/2</b>
+                    <small aria-live="polite">{imReady ? (theyReady ? "começando" : `esperando @${P[them]!.login}`) : theyReady ? `@${P[them]!.login} está pronto` : "confira sua mão"}</small>
                   </div>
                 ) : countdown !== null ? (
                   <div className="lt-count" key={countdown} aria-live="assertive">
