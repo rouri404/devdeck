@@ -58,10 +58,11 @@ const read = cache((login: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const login = normalizeLogin(decode((await params).login));
-  return {
-    title: isValidLogin(login) ? `@${login} no devdeck` : "devdeck",
-    description: isValidLogin(login) ? `A carta colecionável de @${login}, tirada da atividade pública no GitHub` : undefined,
-  };
+  if (!isValidLogin(login)) return { title: "devdeck" };
+  const title = `@${login} no devdeck`;
+  const description = `A carta colecionável de @${login}, tirada da atividade pública no GitHub`;
+  const images = [{ url: `/og?u=${login}`, width: 1200, height: 630 }];
+  return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
 }
 
 export default function CardPage({ params }: Props) {

@@ -21,7 +21,7 @@ export interface RenderOptions {
 
 const FONT_DIR = path.join(process.cwd(), "src/lib/card-image/fonts");
 let fonts: Parameters<typeof satori>[1]["fonts"] | null = null;
-function loadFonts() {
+export function loadFonts() {
   fonts ??= [
     { name: "Pilcrow", data: readFileSync(path.join(FONT_DIR, "pilcrow-400.ttf")), weight: 400, style: "normal" },
     { name: "Pilcrow", data: readFileSync(path.join(FONT_DIR, "pilcrow-500.ttf")), weight: 500, style: "normal" },

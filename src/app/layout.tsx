@@ -16,8 +16,11 @@ import "@/styles/doc.css";
 import "@/styles/me.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://devdeck.cotoo.dev"),
   title: "devdeck: seu GitHub vira uma carta colecionável",
-  description: "Cartas colecionáveis geradas a partir de perfis públicos do GitHub, com stats, raridade, batalhas e carta para o README",
+  description: "Cartas colecionáveis geradas a partir de perfis públicos do GitHub, com stats, raridade, lutas ao vivo e carta para o README",
+  openGraph: { siteName: "devdeck", locale: "pt_BR", type: "website", images: [{ url: "/og", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

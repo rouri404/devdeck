@@ -3,10 +3,19 @@ import { Suspense } from "react";
 import { Nav } from "@/components/layout/Nav";
 import { LiveTable } from "@/components/match/LiveTable";
 import { currentUser, loginAvailable } from "@/lib/auth/current";
+import { matchDeps } from "@/lib/match/deps";
+import { readMatch } from "@/lib/match/service";
+import { matchShare } from "@/lib/og/text";
 
 type Params = Promise<{ id: string }>;
 
-export const metadata: Metadata = { title: "Luta ao vivo no devdeck" };
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  const r = await readMatch(matchDeps(), id, null);
+  const { title, sub: description } = r.ok ? matchShare(r.view) : { title: "Luta ao vivo no devdeck", sub: "Luta de cartas ao vivo no devdeck" };
+  const images = [{ url: `/og?m=${encodeURIComponent(id)}`, width: 1200, height: 630 }];
+  return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
+}
 
 export default function MatchPage({ params }: { params: Params }) {
   return (

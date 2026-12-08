@@ -16,7 +16,11 @@ type Params = Promise<{ a: string; b: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { a, b } = await params;
-  return { title: `@${normalizeLogin(decodeURIComponent(a))} contra @${normalizeLogin(decodeURIComponent(b))} no devdeck` };
+  const [la, lb] = [normalizeLogin(decodeURIComponent(a)), normalizeLogin(decodeURIComponent(b))];
+  const title = `@${la} contra @${lb} no devdeck`;
+  const images = [{ url: `/og?a=${encodeURIComponent(la)}&b=${encodeURIComponent(lb)}`, width: 1200, height: 630 }];
+  const description = "Batalha de cartas no devdeck";
+  return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
 }
 
 export default function BattlePage({ params }: { params: Params }) {
