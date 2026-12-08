@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { memoryKv } from "@/lib/store/kv";
 import { memoryMatchRepo } from "@/lib/match/repo";
-import { createTable, createTraining, joinMatch, pingMatch, playCard, readMatch, type MatchDeps } from "@/lib/match/service";
+import { createTable, createTraining, joinMatch, pingMatch, playCard, readMatch, readyMatch, type MatchDeps } from "@/lib/match/service";
 import { DAILY_QUOTA } from "@/lib/duel/service";
 import { makeCard } from "../helpers/card";
 
@@ -26,6 +26,7 @@ async function live() {
   const x = deps();
   const v = okv(await createTable(x.d, ana));
   okv(await joinMatch(x.d, v.id, bia));
+  okv(await readyMatch(x.d, v.id, "ana"));
   x.advance(3_000);
   return { ...x, id: v.id };
 }

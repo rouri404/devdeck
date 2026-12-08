@@ -489,7 +489,8 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
   }
 
   const left = (t: number | null) => (t && now ? Math.max(0, Math.ceil((t - now) / 1000)) : null);
-  const countdown = v.status === "contagem" ? (left(v.startsAt) ?? 3) : null;
+  const countdown = v.status === "contagem" && v.startsAt ? (left(v.startsAt) ?? 3) : null;
+  const waiting = v.status === "contagem" && !v.startsAt ? v.waitingFor : null;
   const secs = v.status === "jogando" ? (left(v.roundEndsAt) ?? ROUND_S) : null;
   const hot = secs !== null && secs > 0 && secs <= 5 && !(myPlayed && v.theyPlayed);
   const roundNo = v.rounds.length;
@@ -556,7 +557,12 @@ function Board({ view: v, play, serverNow }: { view: MatchView; play: (card: str
             <div className="lt-arena">
               {slot(them)}
               <div className="lt-mid" ref={clash}>
-                {countdown !== null ? (
+                {waiting ? (
+                  <div className="lt-count lt-wait" aria-live="polite">
+                    <small>{waiting === me ? "Abrindo a mesa" : `Esperando @${v.players[waiting]!.login}`}</small>
+                    <b className="tnum" aria-hidden="true">···</b>
+                  </div>
+                ) : countdown !== null ? (
                   <div className="lt-count" key={countdown} aria-live="assertive">
                     <small>começa em</small>
                     <b className="tnum">{countdown}</b>

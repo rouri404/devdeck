@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Kv } from "@/lib/store/kv";
 import type { CardModel } from "@/lib/types";
 import { DAILY_QUOTA, quotaKey } from "@/lib/duel/service";
-import { join, openTable, ping, play, startTraining, tick, viewFor, type MatchState, type MatchView } from "./engine";
+import { join, markReady, openTable, ping, play, startTraining, tick, viewFor, type MatchState, type MatchView } from "./engine";
 import type { MatchRepo } from "./repo";
 
 export interface Notifier {
@@ -112,6 +112,7 @@ export const joinMatch = (d: MatchDeps, id: string, guest: CardModel) => mutate(
 export const playCard = (d: MatchDeps, id: string, login: string, cardId: string, round?: number) =>
   mutate(d, id, login, (s, now) => play(s, login, cardId, now, round));
 export const pingMatch = (d: MatchDeps, id: string, login: string) => mutate(d, id, login, (s, now) => ping(s, login, now));
+export const readyMatch = (d: MatchDeps, id: string, login: string) => mutate(d, id, login, (s, now) => markReady(s, login, now));
 
 export async function readMatch(d: MatchDeps, id: string, login: string | null): Promise<MatchOutcome> {
   const s = await load(d.kv, id);

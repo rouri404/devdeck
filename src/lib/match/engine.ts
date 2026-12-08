@@ -5,6 +5,7 @@ export const ROUND_MS = 15_000;
 export const ABANDON_MS = 30_000;
 export const COUNTDOWN_MS = 3_000;
 export const HOST_WINDOW_MS = 15_000;
+export const READY_MS = 20_000;
 export const TABLE_MS = 600_000;
 export const HAND_SIZE = 5;
 
@@ -45,6 +46,8 @@ export interface MatchState {
   version: number;
   seed: string;
   recorded?: boolean;
+  ready?: { a: boolean; b: boolean };
+  joinedAt?: number;
 }
 
 export interface PlayerView {
@@ -74,6 +77,7 @@ export interface MatchView {
   roundEndsAt: number | null;
   winner: Side | "empate" | null;
   endedBy: MatchState["endedBy"];
+  waitingFor: Side | null;
   version: number;
 }
 
@@ -119,7 +123,18 @@ export function join(s: MatchState, guest: CardModel, now: number): MatchState |
   if (s.b) return "CHEIA";
   if (s.status !== "aberta" || hostGone(s, now)) return "FECHADA";
   if (low(guest.login) === low(s.a.login)) return "PROPRIA";
-  return begin(s, seat(guest, now), now);
+  return { ...begin(s, seat(guest, now), now), startsAt: null, ready: { a: false, b: true }, joinedAt: now };
+}
+
+export function markReady(s: MatchState, login: string, now: number): MatchState {
+  const side = sideOf(s, login);
+  if (!side) return tick(s, now);
+  let r: MatchState = { ...s, [side]: { ...s[side]!, lastSeen: now } };
+  if (r.status === "contagem" && r.startsAt === null && r.ready && !r.ready[side]) {
+    const ready = { ...r.ready, [side]: true };
+    r = { ...r, ready, startsAt: ready.a && ready.b ? now + COUNTDOWN_MS : null, version: r.version + 1 };
+  }
+  return tick(r, now);
 }
 
 function finish(s: MatchState, winner: Side | "empate", endedBy: NonNullable<MatchState["endedBy"]>): MatchState {
@@ -172,6 +187,9 @@ const seen = (s: MatchState, x: Seat) => Math.max(x.lastSeen, s.startsAt ?? 0);
 export function tick(s: MatchState, now: number): MatchState {
   let r = s;
   if (r.status === "aberta" && hostGone(r, now)) return { ...r, status: "expirada", version: r.version + 1 };
+  if (r.status === "contagem" && r.startsAt === null) {
+    return now - (r.joinedAt ?? r.createdAt) > READY_MS ? { ...r, status: "expirada", version: r.version + 1 } : r;
+  }
   if (r.status === "contagem" && now >= r.startsAt!) {
     r = { ...r, status: "jogando", roundEndsAt: r.startsAt! + ROUND_MS, version: r.version + 1 };
   }
@@ -240,5 +258,6 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     theyPlayed: !!them?.played,
     rounds: s.rounds,
     startsAt: s.startsAt, roundEndsAt: s.roundEndsAt, winner: s.winner, endedBy: s.endedBy, version: s.version,
+    waitingFor: s.status === "contagem" && s.startsAt === null && s.ready ? (!s.ready.a ? "a" : !s.ready.b ? "b" : null) : null,
   };
 }

@@ -88,6 +88,11 @@ export function useMatch(id: string) {
     return () => clearInterval(t);
   }, [isPlayer, over, call]);
 
+  const mustConfirm = isPlayer && status === "contagem" && !view?.startsAt && view?.waitingFor === view?.you;
+  useEffect(() => {
+    if (mustConfirm && visible) call("/ready");
+  }, [mustConfirm, visible, call]);
+
   const deadline = status === "contagem" ? view?.startsAt : status === "jogando" ? view?.roundEndsAt : null;
   useEffect(() => {
     if (!deadline) return;
