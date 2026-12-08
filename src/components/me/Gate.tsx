@@ -1,45 +1,29 @@
 import { Icon } from "@/components/ui/Sprite";
 import { loginAvailable } from "@/lib/auth/current";
-import type { LoadErrorCode } from "@/lib/card/service";
 
-export function SignIn({ next }: { next: string }) {
+export function SignIn() {
   return (
-    <section className="me-empty" aria-labelledby="me-empty-h">
-      <h1 id="me-empty-h">Entre com o GitHub</h1>
+    <section className="me-gate wrap" aria-labelledby="me-gate-h">
+      <h1 id="me-gate-h">Entre com o GitHub</h1>
       {loginAvailable() ? (
-        <a className="btn btn-light" href={`/auth/github?next=${encodeURIComponent(next)}`}>
+        <a className="btn btn-light" href="/auth/github?next=%2Fme">
           <Icon name="github" />
           Entrar com o GitHub
         </a>
       ) : (
-        <p className="muted">Login indisponível neste servidor</p>
+        <p className="lead">Login indisponível neste servidor</p>
       )}
     </section>
   );
 }
 
-export function CardDown({ code }: { code: LoadErrorCode }) {
-  const text: Partial<Record<LoadErrorCode, string>> = {
-    RATE_LIMITED: "Limite do GitHub atingido. Tente mais tarde",
-    UPSTREAM: "GitHub indisponível. Tente mais tarde",
-    NO_TOKEN: "GITHUB_TOKEN ausente no servidor",
-    BAD_TOKEN: "GITHUB_TOKEN recusado pelo GitHub",
-  };
+export function PanelSkeleton() {
   return (
-    <section className="me-empty" aria-labelledby="me-empty-h">
-      <h1 id="me-empty-h">Carta indisponível</h1>
-      <p className="lead">{text[code] ?? "Tente mais tarde"}</p>
-    </section>
-  );
-}
-
-export function MainSkeleton() {
-  return (
-    <div className="me-skel" aria-busy="true">
-      <p className="u-status" role="status">
-        <Icon name="search" />
+    <div className="me-skel wrap" aria-busy="true">
+      <p className="sr-only" role="status">
         Carregando
       </p>
+      <div className="u-slot" aria-hidden="true" />
     </div>
   );
 }

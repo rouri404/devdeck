@@ -29,3 +29,11 @@ export async function toggleDeck(prev: DeckState, fd: FormData): Promise<DeckSta
   updateTag(tags.deck(user.login));
   return { inDeck: true, error: null };
 }
+
+export async function removeFromDeck(fd: FormData): Promise<void> {
+  const user = await currentUser();
+  const login = normalizeLogin(String(fd.get("login") ?? ""));
+  if (!user || !isValidLogin(login)) return;
+  await deckRepo().remove(user.login, login);
+  updateTag(tags.deck(user.login));
+}

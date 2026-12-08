@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok.app"],
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/me/battles", destination: "/me#lutas", permanent: true },
+      { source: "/me/codex", destination: "/me#codex", permanent: true },
+      { source: "/me/evolution", destination: "/me#evolucao", permanent: true },
+      { source: "/me/readme", destination: "/me#readme", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
