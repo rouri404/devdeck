@@ -899,6 +899,25 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
   );
 }
 
+function Num({ n, ahead }: { n: number; ahead: boolean }) {
+  const [shown, setShown] = useState(n);
+  const [prev, setPrev] = useState<number | null>(null);
+  if (n !== shown) {
+    setPrev(shown);
+    setShown(n);
+  }
+  return (
+    <b className={`ser-n${ahead ? " ahead" : ""}`}>
+      {prev !== null && (
+        <span className="ser-out" aria-hidden="true" onAnimationEnd={() => setPrev(null)}>
+          {prev}
+        </span>
+      )}
+      <span className={prev !== null ? "ser-in" : undefined}>{n}</span>
+    </b>
+  );
+}
+
 function Series({ v, me, over, side = false }: { v: MatchView; me: Side; over: boolean; side?: boolean }) {
   const s = { ...v.series };
   if (v.status === "fim" && !over) {
@@ -919,11 +938,7 @@ function Series({ v, me, over, side = false }: { v: MatchView; me: Side; over: b
       </span>
     );
   };
-  const num = (k: Side) => (
-    <b key={`${k}${s[k]}`} className={`ser-n${lead === k ? " ahead" : ""}`}>
-      {s[k]}
-    </b>
-  );
+  const num = (k: Side) => <Num n={s[k]} ahead={lead === k} />;
   const mid = <span className="ser-mid">{s.e > 0 ? `${s.e} ${s.e === 1 ? "empate" : "empates"}` : "x"}</span>;
   if (!side)
     return (
