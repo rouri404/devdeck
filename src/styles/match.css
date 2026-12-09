@@ -350,13 +350,14 @@
 .join-foot .join-clear:hover { color: var(--accent); }
 .join-foot .join-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 @media (pointer: coarse) { .join-foot .join-clear { min-height: 44px; padding: 0 10px; } }
-.lt-series { display: flex; width: max-content; max-width: 100%; align-items: center; gap: 4px; margin: 16px auto 0; padding: 6px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-.ser-side { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 14px 4px 4px; border-radius: 10px; color: var(--text-2); transition: background-color .3s var(--ease); }
+.lt-series { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: min(460px, 100%); align-items: center; gap: 4px; margin: 16px auto 0; padding: 6px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.ser-side { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 14px 4px 4px; border-radius: 10px; color: var(--text-2); transition: background-color .3s var(--ease); }
 .ser-side.ser-b { flex-direction: row-reverse; padding: 4px 4px 4px 14px; }
 .ser-side img, .ser-side .lt-ava { flex: none; width: 32px; height: 32px; border-radius: 50%; }
-.ser-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px var(--mono); }
-.ser-n { font-size: 36px; line-height: 40px; font-weight: 500; color: var(--text-3); min-width: 1ch; text-align: center; }
+.ser-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px var(--mono); }
+.ser-b .ser-name { text-align: right; }
+.ser-n { flex: none; width: 2ch; font-size: 36px; line-height: 40px; font-weight: 500; color: var(--text-3); text-align: center; }
 .ser-side.lead { background: var(--raised-2); color: var(--text); }
 .ser-side.lead .ser-n { color: var(--accent); }
 .ser-mid { padding: 0 8px; font: 12px var(--mono); color: var(--text-3); white-space: nowrap; }
-@media (max-width: 560px) { .ser-name { display: none; } .ser-side, .ser-side.ser-b { padding: 4px; } }
+@media (max-width: 560px) { .ser-name { display: none; } .ser-side, .ser-side.ser-b { padding: 4px; justify-content: center; } }
