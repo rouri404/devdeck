@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ScrollState } from "@/components/layout/ScrollState";
 import { Sprite } from "@/components/ui/Sprite";
+import { Analytics } from "@vercel/analytics/next";
 import { Cursor } from "@/components/ui/Cursor";
 import { Visit } from "@/components/ui/Visit";
 import "@/styles/base.css";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <Cursor />
         <Visit />
+        <Analytics />
       </body>
     </html>
   );
