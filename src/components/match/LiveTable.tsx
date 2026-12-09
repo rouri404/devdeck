@@ -110,7 +110,7 @@ export function LiveTable({ id, viewer, canLogin }: { id: string; viewer: string
     return <Accept host={v.players.a.login} viewer={viewer} join={m.join} watch={watch} />;
   }
   if (!v.you && v.mode === "treino" && v.status !== "fim") return <Closed viewer={viewer} />;
-  return <Board key={id} view={v} viewer={viewer} fx={m.fx} play={m.play} ready={m.ready} serverNow={m.serverNow} />;
+  return <Board key={`${id}:${v.game}`} view={v} viewer={viewer} fx={m.fx} play={m.play} ready={m.ready} rematch={m.rematch} serverNow={m.serverNow} />;
 }
 
 function Sit({ on = true, children }: { on?: boolean; children: ReactNode }) {
@@ -427,7 +427,7 @@ function TrainShell({ me, them, named }: { me?: string; them?: string; named: bo
 
 type Reveal = { n: number; step: number; fly: { dx: number; dy: number } | null };
 
-function Board({ view: v, viewer, fx, play, ready, serverNow }: { view: MatchView; viewer: string | null; fx: Fx; play: (card: string, round: number) => Promise<{ ok: boolean; message?: string }>; ready: () => Promise<{ ok: boolean; message?: string }>; serverNow: () => number }) {
+function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view: MatchView; viewer: string | null; fx: Fx; rematch: () => Promise<{ ok: boolean; message?: string }>; play: (card: string, round: number) => Promise<{ ok: boolean; message?: string }>; ready: () => Promise<{ ok: boolean; message?: string }>; serverNow: () => number }) {
   const me: Side = v.you ?? "a";
   const them = other(me);
   const P = v.players;
@@ -676,7 +676,7 @@ function Board({ view: v, viewer, fx, play, ready, serverNow }: { view: MatchVie
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
           <Seat p={P[them]!} side={them} kept={keptShown(them)} fresh={fresh} win={over && v.winner === them} label={v.mode === "treino" ? "computador" : v.you ? "oponente" : "jogador"} pile={piles[them]} top played={has(them) && !revealing} />
           {over ? (
-            <End v={v} me={me} />
+            <End v={v} me={me} rematch={rematch} />
           ) : (
             <div className="lt-arena">
               {slot(them)}
@@ -893,8 +893,14 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
   );
 }
 
-function End({ v, me }: { v: MatchView; me: Side }) {
+function End({ v, me, rematch }: { v: MatchView; me: Side; rematch: () => Promise<{ ok: boolean; message?: string }> }) {
   const { create, pending, error } = useCreate();
+  const live = v.mode === "desafio";
+  const [asking, setAsking] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const foe = v.players[other(me)]!.login;
+  const asked = !!v.rematch?.[me] || asking;
+  const theyAsked = !!v.rematch?.[other(me)];
   const w = v.winner && v.winner !== "empate" ? v.players[v.winner]! : null;
   const kept = w ? w.kept : [];
   return (
@@ -914,13 +920,33 @@ function End({ v, me }: { v: MatchView; me: Side }) {
         </ul>
       )}
       <div className="lt-actions">
-        {v.you && (
+        {v.you && live && (
+          <button
+            className="btn btn-light"
+            type="button"
+            disabled={asked}
+            aria-busy={asked || undefined}
+            onClick={async () => {
+              setAsking(true);
+              setFailed(null);
+              const r = await rematch();
+              if (!r.ok) {
+                setAsking(false);
+                setFailed(r.message ?? "Falha na conexão");
+              }
+            }}
+          >
+            <Icon name="swords" />
+            {asked ? `Esperando @${foe}` : theyAsked ? `Aceitar revanche de @${foe}` : "Revanche"}
+          </button>
+        )}
+        {v.you && !live && (
           <button
             className="btn btn-light"
             type="button"
             disabled={pending}
             aria-busy={pending || undefined}
-            onClick={() => create(v.mode === "treino" ? { mode: "treino", opponent: v.players[other(me)]!.login } : { mode: "desafio" })}
+            onClick={() => create({ mode: "treino", opponent: foe })}
           >
             <Icon name="swords" />
             {pending ? "Montando a mesa" : "Revanche"}
@@ -930,9 +956,9 @@ function End({ v, me }: { v: MatchView; me: Side }) {
           Voltar às batalhas
         </Link>
       </div>
-      {error && (
+      {(error || failed) && (
         <p className="df-error" role="alert">
-          {error}
+          {error ?? failed}
         </p>
       )}
     </div>

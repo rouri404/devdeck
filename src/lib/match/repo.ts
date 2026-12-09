@@ -11,6 +11,8 @@ export interface MatchSummary {
   finishedAt: string;
 }
 
+export const tableOf = (id: string) => id.split("~")[0];
+
 export interface MatchRepo {
   insert(s: MatchState, finishedAt: number): Promise<void>;
   record(login: string): Promise<Record3>;
@@ -20,7 +22,8 @@ export interface MatchRepo {
 const low = (s: string) => s.toLowerCase();
 
 function summary(s: MatchState, finishedAt: number): MatchSummary {
-  return { id: s.id, mode: s.mode, a: low(s.a.login), b: low(s.b!.login), winner: s.winner ?? "empate", finishedAt: new Date(finishedAt).toISOString() };
+  // Cada partida de uma mesa com revanche tem a própria linha.
+  return { id: s.game && s.game > 1 ? `${s.id}~${s.game}` : s.id, mode: s.mode, a: low(s.a.login), b: low(s.b!.login), winner: s.winner ?? "empate", finishedAt: new Date(finishedAt).toISOString() };
 }
 
 function tally(rows: { a: string; winner: string }[], login: string): Record3 {
@@ -37,7 +40,8 @@ export function memoryMatchRepo(): MatchRepo {
   const rows = new Map<string, MatchSummary>();
   return {
     async insert(s, at) {
-      if (!rows.has(s.id)) rows.set(s.id, summary(s, at));
+      const m = summary(s, at);
+      if (!rows.has(m.id)) rows.set(m.id, m);
     },
     async record(login) {
       const l = low(login);

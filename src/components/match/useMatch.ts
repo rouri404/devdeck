@@ -14,7 +14,8 @@ const channel = (id: string) => `devdeck:match:${id}`;
 
 export type Fx = { on: boolean; send: (m: FxMsg) => void; listen: (cb: (from: string, m: FxMsg) => void) => () => void };
 
-const done = (v: MatchView | null) => v?.status === "fim" || v?.status === "expirada";
+// Desafio acabado segue vivo: dá para pedir revanche na mesma mesa.
+const done = (v: MatchView | null) => v?.status === "expirada" || (v?.status === "fim" && v.mode === "treino");
 
 function useVisible() {
   return useSyncExternalStore(
@@ -144,6 +145,7 @@ export function useMatch(id: string, viewer: string | null = null) {
 
   const join = useCallback(() => call("/join"), [call]);
   const ready = useCallback(() => call("/ready"), [call]);
+  const rematch = useCallback(() => call("/rematch"), [call]);
   const play = useCallback((card: string, round: number) => call("/play", { card, round }), [call]);
   const serverNow = useCallback(() => Date.now() + offset.current, []);
   const send = useCallback(
@@ -164,5 +166,5 @@ export function useMatch(id: string, viewer: string | null = null) {
   }, []);
   const fx: Fx = { on: live, send, listen };
 
-  return { view, missing, live, join, ready, play, refresh, serverNow, fx };
+  return { view, missing, live, join, ready, rematch, play, refresh, serverNow, fx };
 }

@@ -49,6 +49,8 @@ export interface MatchState {
   ready?: { a: boolean; b: boolean };
   joinedAt?: number;
   code?: string;
+  game?: number;
+  rematch?: { a: boolean; b: boolean };
 }
 
 export interface PlayerView {
@@ -82,6 +84,8 @@ export interface MatchView {
   ready: { a: boolean; b: boolean } | null;
   readyEndsAt: number | null;
   code: string | null;
+  game: number;
+  rematch: { a: boolean; b: boolean } | null;
   version: number;
 }
 
@@ -216,6 +220,23 @@ export function tick(s: MatchState, now: number): MatchState {
   return r;
 }
 
+// A mesa continua a mesma: quando os dois pedem, só as cartas, o placar e a contagem recomeçam.
+export function rematch(s: MatchState, login: string, now: number): MatchState | "FORA" | "NAO_E_JOGADOR" {
+  const side = sideOf(s, login);
+  if (!side) return "NAO_E_JOGADOR";
+  if (s.mode !== "desafio" || s.status !== "fim" || !s.b) return "FORA";
+  const votes = { ...(s.rematch ?? { a: false, b: false }), [side]: true };
+  if (!(votes.a && votes.b)) return s.rematch?.[side] ? s : { ...s, rematch: votes, version: s.version + 1 };
+  const seed = newSeed();
+  return {
+    ...s, rematch: undefined,
+    status: "contagem", seed, game: (s.game ?? 1) + 1, recorded: false,
+    a: deal({ ...s.a, lastSeen: now }, seed), b: deal({ ...s.b, lastSeen: now }, seed),
+    startsAt: null, roundEndsAt: null, rounds: [], auto: { a: false, b: false }, winner: null, endedBy: null,
+    ready: { a: false, b: false }, joinedAt: now, version: s.version + 1,
+  };
+}
+
 export function ping(s: MatchState, login: string, now: number): MatchState {
   const side = sideOf(s, login);
   if (!side) return tick(s, now);
@@ -267,5 +288,7 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     ready: waiting ? s.ready! : null,
     readyEndsAt: waiting ? (s.joinedAt ?? s.createdAt) + READY_MS : null,
     code: s.status === "aberta" ? (s.code ?? null) : null,
+    game: s.game ?? 1,
+    rematch: s.status === "fim" ? (s.rematch ?? null) : null,
   };
 }

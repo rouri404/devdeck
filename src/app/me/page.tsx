@@ -5,6 +5,7 @@ import { CardTable } from "@/components/card/CardTable";
 import { Slot } from "@/components/card/Deal";
 import { Nav } from "@/components/layout/Nav";
 import { CreateTableButton, JoinCodeForm, TrainForm } from "@/components/match/MatchActions";
+import { tableOf } from "@/lib/match/repo";
 import { DeckCard } from "@/components/me/DeckCard";
 import { PanelSkeleton, SignIn } from "@/components/me/Gate";
 import { ReadmeCode } from "@/components/me/ReadmeCode";
@@ -189,7 +190,7 @@ function Results({ me }: { me: MeData }) {
         mode: m.mode === "treino" ? "treino" : "ao vivo",
         out: m.winner === "empate" ? { text: "empate", cls: "draw" } : m.winner === side ? { text: "vitória", cls: "won" } : { text: "derrota", cls: "lost" },
         at: m.finishedAt,
-        href: now - new Date(m.finishedAt).getTime() < LIVE_MS ? `/match/${m.id}` : null,
+        href: now - new Date(m.finishedAt).getTime() < LIVE_MS ? `/match/${tableOf(m.id)}` : null,
       };
     }),
     ...me.duels.filter((d) => d.status === "concluido").map((d) => duelResult(d, l)),

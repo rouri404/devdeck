@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { MatchSummary } from "@/lib/match/repo";
+import { tableOf, type MatchSummary } from "@/lib/match/repo";
 
 const LIVE_MS = 55 * 60 * 1000;
 const day = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -31,7 +31,7 @@ export function MatchList({ title, matches, me, now }: { title: string; matches:
             );
             return (
               <li key={m.id}>
-                {now - new Date(m.finishedAt).getTime() < LIVE_MS ? <Link href={`/match/${m.id}`}>{body}</Link> : <div className="dl-row">{body}</div>}
+                {now - new Date(m.finishedAt).getTime() < LIVE_MS ? <Link href={`/match/${tableOf(m.id)}`}>{body}</Link> : <div className="dl-row">{body}</div>}
               </li>
             );
           })}
