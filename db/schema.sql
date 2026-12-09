@@ -62,3 +62,8 @@ create table if not exists matches (
 );
 create index if not exists matches_a_idx on matches (a, finished_at desc);
 create index if not exists matches_b_idx on matches (b, finished_at desc);
+
+create table if not exists user_prefs (
+  login text primary key,
+  hide_history boolean not null default false
+);

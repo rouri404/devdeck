@@ -4,6 +4,7 @@ import { cache, Suspense } from "react";
 import { CardTable } from "@/components/card/CardTable";
 import { Deal, Slot } from "@/components/card/Deal";
 import { Problem, Reading } from "@/components/card/Reading";
+import { PublicRecord } from "@/components/card/PublicRecord";
 import { Nav } from "@/components/layout/Nav";
 import { DeckToggle } from "@/components/me/DeckToggle";
 import { getSnapshot, loadCard } from "@/lib/card/data";
@@ -82,6 +83,9 @@ export default function CardPage({ params }: Props) {
             </Suspense>
           }
         />
+        <Suspense fallback={null}>
+          <Record params={params} />
+        </Suspense>
       </main>
     </>
   );
@@ -104,4 +108,9 @@ async function Table({ params }: Props) {
     </Suspense>
   );
   return <Deal login={r.login} card={read(r.login).card} deck={deck} />;
+}
+
+async function Record({ params }: Props) {
+  const r = await routeOf(params);
+  return r.kind === "ok" ? <PublicRecord login={r.login} /> : null;
 }

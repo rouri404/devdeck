@@ -5,6 +5,7 @@ import { CardTable } from "@/components/card/CardTable";
 import { Slot } from "@/components/card/Deal";
 import { Nav } from "@/components/layout/Nav";
 import { CreateTableButton, JoinCodeForm, TrainForm } from "@/components/match/MatchActions";
+import { HistoryToggle } from "@/components/me/HistoryToggle";
 import { Rival, RowCover } from "@/components/ui/RowLinks";
 import { tableOf } from "@/lib/match/repo";
 import { DeckCard } from "@/components/me/DeckCard";
@@ -22,7 +23,7 @@ import { meData, type MeData } from "@/lib/me/load";
 import { buildCodex, CATALOG } from "@/lib/rules/codex";
 import { STAGES } from "@/lib/rules/evolution";
 
-export const metadata: Metadata = { title: "Seu painel no devdeck", robots: { index: false } };
+export const metadata: Metadata = { title: "Seus status no devdeck", robots: { index: false } };
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const day = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -153,6 +154,7 @@ function Lead({ me }: { me: MeData }) {
           </span>
         </h2>
         <Results me={me} />
+        <HistoryToggle visible={!me.historyHidden} />
       </section>
     </div>
   );

@@ -143,3 +143,8 @@ a.me-row:hover .me-go .i { translate: 2px 0; }
   .me-gate { padding-block: 56px 96px; }
   .me-gate h1 { font-size: 32px; }
 }
+.pub-rec { display: grid; gap: 12px; margin-top: 48px; }
+.pub-rec .me-row { grid-template-columns: minmax(0, 1fr) 72px 72px; }
+.hist-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; font-size: 14px; color: var(--text-2); }
+.hist-form label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.hist-form input { accent-color: var(--accent); }

@@ -1,11 +1,12 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { currentUser } from "@/lib/auth/current";
 import { tags } from "@/lib/cache/tags";
 import { loadCard } from "@/lib/card/data";
 import { deckRepo } from "@/lib/deck/deps";
 import { DECK_LIMIT, saveToDeck } from "@/lib/deck/service";
+import { prefsRepo } from "@/lib/prefs/repo";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
 
 export type DeckState = { inDeck: boolean; error: string | null };
@@ -36,4 +37,12 @@ export async function removeFromDeck(fd: FormData): Promise<void> {
   if (!user || !isValidLogin(login)) return;
   await deckRepo().remove(user.login, login);
   updateTag(tags.deck(user.login));
+}
+
+export async function setHistoryVisible(fd: FormData): Promise<void> {
+  const user = await currentUser();
+  if (!user) return;
+  await prefsRepo().setHistoryHidden(user.login, fd.get("visible") !== "on");
+  revalidatePath("/me");
+  revalidatePath(`/u/${user.login}`);
 }

@@ -5,13 +5,14 @@ import { loadCard } from "@/lib/card/data";
 import { cachedDeck } from "@/lib/deck/cached";
 import { cachedDuels, cachedRecord } from "@/lib/duel/cached";
 import { matchRepo } from "@/lib/match/deps";
+import { prefsRepo } from "@/lib/prefs/repo";
 
 export const meData = cache(async () => {
   const user = await currentUser();
   if (!user) return null;
   await io();
   const now = new Date();
-  const [card, duels, record, deck, matches] = await Promise.all([
+  const [card, duels, record, deck, matches, historyHidden] = await Promise.all([
     loadCard(user.login),
     cachedDuels(user.login, now).catch(() => []),
     cachedRecord(user.login).catch(() => ({ v: 0, d: 0, e: 0 })),
@@ -19,6 +20,9 @@ export const meData = cache(async () => {
     matchRepo()
       .recent(user.login, 10)
       .catch(() => []),
+    prefsRepo()
+      .historyHidden(user.login)
+      .catch(() => false),
   ]);
   const mine = (l: string) => l.toLowerCase() === user.login.toLowerCase();
   const waiting = duels.filter((d) => d.status === "pendente" && !mine(d.challenger.card.login));
@@ -29,7 +33,7 @@ export const meData = cache(async () => {
       ),
     ),
   ].slice(0, 5);
-  return { user, card, duels, record, deck, matches, waiting, rivals, now };
+  return { user, card, duels, record, deck, matches, waiting, rivals, now, historyHidden };
 });
 
 export type MeData = NonNullable<Awaited<ReturnType<typeof meData>>>;

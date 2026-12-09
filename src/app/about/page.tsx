@@ -172,7 +172,7 @@ export default function SobrePage() {
         <section className="u-block" aria-labelledby="d-privacy">
           <h2 id="d-privacy">Privacidade</h2>
           <p>
-            O devdeck lê só o que qualquer pessoa vê no seu perfil público, e não guarda nada além de um cache de até 7 dias e de uma contagem de visitas sem identificar ninguém. A opção
+            O devdeck lê só o que qualquer pessoa vê no seu perfil público, e não guarda nada além de um cache de até 7 dias e de uma contagem de visitas sem identificar ninguém. Quem entra com o GitHub tem lutas ao vivo, e as cinco últimas aparecem no perfil público. Dá para esconder isso em Meus status. A opção
             de tirar a sua carta da coleção chega na próxima versão. A carta mede atividade pública no GitHub, não o valor de uma
             pessoa
           </p>
