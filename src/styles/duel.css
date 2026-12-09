@@ -113,8 +113,12 @@
 .dl-title { font-size: 18px; line-height: 28px; letter-spacing: 0; display: flex; gap: 8px; align-items: baseline; }
 .dl-title span { font: 13px var(--mono); color: var(--text-3); }
 .dl ul { margin-top: 12px; display: grid; gap: 2px; }
-.dl a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who out" "mode day"; gap: 2px 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; transition: background-color .16s var(--ease); }
-.dl a:hover { background: var(--raised-2); }
+.dl .dl-row { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who out" "mode day"; gap: 2px 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; transition: background-color .16s var(--ease); }
+.dl .dl-row:has(.row-cover):hover { background: var(--raised-2); }
+.rival { position: relative; z-index: 1; color: inherit; text-decoration: none; }
+.rival:hover { text-decoration: underline; text-underline-offset: 3px; }
+.row-cover { position: absolute; inset: 0; border-radius: inherit; }
+.row-cover:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .dl-who { grid-area: who; color: var(--text-2); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dl-who strong { color: var(--text); font-weight: 500; }
 .dl-mode { grid-area: mode; font: 12px var(--mono); color: var(--text-3); }

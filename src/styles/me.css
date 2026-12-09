@@ -16,7 +16,8 @@
 
 .me-rows { display: grid; }
 .me-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px 72px; align-items: center; column-gap: 12px; min-height: 40px; margin-inline: -8px; padding: 6px 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background-color .16s var(--ease); }
-a.me-row:hover { background: rgb(240 238 232 / 0.05); }
+.me-row { position: relative; }
+.me-row:has(.row-cover):hover { background: rgb(240 238 232 / 0.05); }
 .me-row.is-due { grid-template-columns: minmax(0, 1fr) 112px 104px; }
 .me-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .is-due .me-who { font-weight: 500; }

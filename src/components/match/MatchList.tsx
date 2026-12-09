@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Rival, RowCover } from "@/components/ui/RowLinks";
 import { tableOf, type MatchSummary } from "@/lib/match/repo";
 
 const LIVE_MS = 55 * 60 * 1000;
@@ -19,19 +19,18 @@ export function MatchList({ title, matches, me, now }: { title: string; matches:
             const side = m.a === l ? "a" : "b";
             const rival = side === "a" ? m.b : m.a;
             const out = m.winner === "empate" ? { text: "empate", cls: "draw" } : m.winner === side ? { text: "vitória", cls: "won" } : { text: "derrota", cls: "lost" };
-            const body = (
-              <>
-                <span className="dl-who">
-                  você contra <strong>@{rival}</strong>
-                </span>
-                <span className="dl-mode">{m.mode === "treino" ? "treino" : "desafio ao vivo"}</span>
-                <span className={`dl-out ${out.cls}`}>{out.text}</span>
-                <span className="dl-day tnum">{day(m.finishedAt)}</span>
-              </>
-            );
+            const live = now - new Date(m.finishedAt).getTime() < LIVE_MS;
             return (
               <li key={m.id}>
-                {now - new Date(m.finishedAt).getTime() < LIVE_MS ? <Link href={`/match/${tableOf(m.id)}`}>{body}</Link> : <div className="dl-row">{body}</div>}
+                <div className="dl-row">
+                  <span className="dl-who">
+                    você contra <strong><Rival login={rival} /></strong>
+                  </span>
+                  <span className="dl-mode">{m.mode === "treino" ? "treino" : "desafio ao vivo"}</span>
+                  <span className={`dl-out ${out.cls}`}>{out.text}</span>
+                  <span className="dl-day tnum">{day(m.finishedAt)}</span>
+                  {live && <RowCover href={`/match/${tableOf(m.id)}`} label={`Abrir a mesa contra @${rival}`} />}
+                </div>
               </li>
             );
           })}

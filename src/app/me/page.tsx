@@ -5,6 +5,7 @@ import { CardTable } from "@/components/card/CardTable";
 import { Slot } from "@/components/card/Deal";
 import { Nav } from "@/components/layout/Nav";
 import { CreateTableButton, JoinCodeForm, TrainForm } from "@/components/match/MatchActions";
+import { Rival, RowCover } from "@/components/ui/RowLinks";
 import { tableOf } from "@/lib/match/repo";
 import { DeckCard } from "@/components/me/DeckCard";
 import { PanelSkeleton, SignIn } from "@/components/me/Gate";
@@ -204,7 +205,9 @@ function Results({ me }: { me: MeData }) {
       {rows.map((r) => {
         const body = (
           <>
-            <span className="me-who">@{r.rival}</span>
+            <span className="me-who">
+              <Rival login={r.rival} />
+            </span>
             <span className="me-what">{r.mode}</span>
             <span className={`me-out ${r.out.cls}`}>{r.out.text}</span>
             <span className="me-when tnum">{day(r.at)}</span>
@@ -212,13 +215,10 @@ function Results({ me }: { me: MeData }) {
         );
         return (
           <li key={r.key}>
-            {r.href ? (
-              <Link className="me-row" href={r.href}>
-                {body}
-              </Link>
-            ) : (
-              <div className="me-row">{body}</div>
-            )}
+            <div className="me-row">
+              {body}
+              {r.href && <RowCover href={r.href} label={`Abrir a luta contra @${r.rival}`} />}
+            </div>
           </li>
         );
       })}

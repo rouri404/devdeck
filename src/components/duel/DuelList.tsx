@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Rival, RowCover } from "@/components/ui/RowLinks";
 import type { Duel } from "@/lib/duel/service";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -37,14 +37,15 @@ export function DuelList({ title, duels, me, empty }: { title: string; duels: Du
             const o = outcome(d, me);
             return (
               <li key={d.id}>
-                <Link href={`/duel/${d.id}`}>
+                <div className="dl-row">
                   <span className="dl-who">
-                    {meIsA ? "você contra" : "desafio de"} <strong>@{rival}</strong>
+                    {meIsA ? "você contra" : "desafio de"} <strong><Rival login={rival} /></strong>
                   </span>
                   <span className="dl-mode">{detail(d, meIsA)}</span>
                   <span className={`dl-out ${o.cls}`}>{o.text}</span>
                   <span className="dl-day tnum">{day(d.createdAt)}</span>
-                </Link>
+                  <RowCover href={`/duel/${d.id}`} label={`Abrir o duelo com @${rival}`} />
+                </div>
               </li>
             );
           })}

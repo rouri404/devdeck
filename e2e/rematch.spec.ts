@@ -48,6 +48,9 @@ test("revanche fica na mesma sala e recomeça sem placar velho", async ({ browse
   }
   const lines = await (await A.ctx.request.get(`/api/v1/matches/${url.split("/").pop()}`)).json();
   expect(lines.game).toBe(2);
+  await A.page.goto("/battle");
+  await A.page.locator(".dl .rival").first().click();
+  await expect(A.page).toHaveURL(/\/u\/josh$/);
   await A.ctx.close();
   await B.ctx.close();
 });
