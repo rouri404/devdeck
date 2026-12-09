@@ -896,20 +896,28 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
 function Series({ v }: { v: MatchView }) {
   const s = v.series;
   if (!s.a && !s.b && !s.e) return null;
+  const lead = s.a === s.b ? null : s.a > s.b ? "a" : "b";
+  const side = (k: Side) => {
+    const p = v.players[k]!;
+    return (
+      <div className={`ser-side ser-${k}${lead === k ? " lead" : ""}`}>
+        {p.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno
+          <img src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=64`} alt="" width={32} height={32} />
+        ) : (
+          <span className="lt-ava">{p.login[0]}</span>
+        )}
+        <span className="ser-name">@{p.login}</span>
+        <b className="ser-n">{s[k]}</b>
+      </div>
+    );
+  };
   return (
-    <p className="lt-series tnum" aria-label="Placar da mesa">
-      <span>
-        @{v.players.a.login} <b>{s.a}</b>
-      </span>
-      <span>
-        @{v.players.b!.login} <b>{s.b}</b>
-      </span>
-      {s.e > 0 && (
-        <span>
-          {s.e} {s.e === 1 ? "empate" : "empates"}
-        </span>
-      )}
-    </p>
+    <div className="lt-series tnum" role="group" aria-label="Placar da mesa">
+      {side("a")}
+      <span className="ser-mid">{s.e > 0 ? `${s.e} ${s.e === 1 ? "empate" : "empates"}` : "x"}</span>
+      {side("b")}
+    </div>
   );
 }
 
