@@ -897,26 +897,30 @@ function Series({ v }: { v: MatchView }) {
   const s = v.series;
   if (!s.a && !s.b && !s.e) return null;
   const lead = s.a === s.b ? null : s.a > s.b ? "a" : "b";
-  const side = (k: Side) => {
+  const who = (k: Side) => {
     const p = v.players[k]!;
     return (
-      <div className={`ser-side ser-${k}${lead === k ? " lead" : ""}`}>
+      <div className={`ser-who ser-${k}${lead === k ? " ahead" : ""}`}>
         {p.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno
-          <img src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=64`} alt="" width={32} height={32} />
+          <img src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=64`} alt="" width={36} height={36} />
         ) : (
           <span className="lt-ava">{p.login[0]}</span>
         )}
         <span className="ser-name">@{p.login}</span>
-        <b className="ser-n">{s[k]}</b>
       </div>
     );
   };
   return (
     <div className="lt-series tnum" role="group" aria-label="Placar da mesa">
-      {side("a")}
-      <span className="ser-mid">{s.e > 0 ? `${s.e} ${s.e === 1 ? "empate" : "empates"}` : "x"}</span>
-      {side("b")}
+      {who("a")}
+      <b className={`ser-n${lead === "a" ? " ahead" : ""}`}>{s.a}</b>
+      <span className="ser-mid">
+        <i>x</i>
+        {s.e > 0 && <small>{s.e} {s.e === 1 ? "empate" : "empates"}</small>}
+      </span>
+      <b className={`ser-n${lead === "b" ? " ahead" : ""}`}>{s.b}</b>
+      {who("b")}
     </div>
   );
 }
