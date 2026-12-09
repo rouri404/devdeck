@@ -1,21 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 import { prefersReduced } from "@/components/battle/fx";
 import type { FieldHandle } from "@/components/battle/GlyphField";
 import type { MatchView, Side } from "@/lib/match/engine";
 import { EMOJIS, createGate, pointIn, spotOf, type Emoji, type FxMsg, type Zone } from "@/lib/match/fx";
+import { Icon } from "@/components/ui/Sprite";
 import { sound } from "@/lib/sfx";
 import type { Fx } from "./useMatch";
 
 const CROWD_MAX = 8;
+const GLYPHS = ["{", "}", "<", ">", "/", "=", ":", "#"];
+const WAIT_S = { player: 1.5, crowd: 3 };
 const IDLE_MS = 3000;
 const SEND_MS = { player: 200, crowd: 1000 };
 const MUTE = "devdeck:mute-crowd";
 
-type Cursor = { who: string; x: number; y: number; player: boolean; at: number; since: number };
-type Burst = { id: number; x: number; y: number; player: boolean; e?: Emoji };
+type Cursor = { who: string; x: number; y: number; player: boolean; at: number; since: number; taps: number };
+type Burst = { id: number; x: number; y: number; player: boolean; who: string; e?: Emoji; dx: number; rot: number };
+
+const face = (who: string, url?: string) => (url ? `${url}${url.includes("?") ? "&" : "?"}s=48` : `https://github.com/${encodeURIComponent(who)}.png?size=48`);
 
 const muteSubs = new Set<() => void>();
 const readMute = () => localStorage.getItem(MUTE) === "1";
@@ -32,6 +37,13 @@ const at = (x: number, y: number) => ({ getBoundingClientRect: () => new DOMRect
 
 const zoneEls = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-fx]"));
 
+// A plateia reage ao lado da mesa, onde não cobre mão, cartas nem relógio.
+function side(root: HTMLElement, right: boolean) {
+  const r = (root.querySelector('[data-fx^="seat-"]') ?? root).getBoundingClientRect();
+  const x = right ? Math.min(innerWidth - 40, r.right + 48) : Math.max(40, r.left - 48);
+  return { x, y: Math.min(innerHeight - 60, root.getBoundingClientRect().bottom - 60) };
+}
+
 // Sobre a própria mão o cursor fica parado no assento, para não entregar a carta escolhida.
 function spotAt(root: HTMLElement, you: Side | null, x: number, y: number, target: EventTarget | null) {
   if (you && target instanceof Element && target.closest("[data-fx-hand]")) return { z: `seat-${you}` as Zone, x: 0.5, y: 0.5 };
@@ -45,16 +57,19 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
   const [bursts, setBursts] = useState<Burst[]>([]);
   const muted = useSyncExternalStore(subMute, readMute, () => false);
   const gate = useRef(createGate());
+  const [sent, setSent] = useState(0);
   const mine = useRef<{ x: number; y: number } | null>(null);
   const n = useRef(0);
   const logins = [v.players.a.login, v.players.b?.login].map((l) => l?.toLowerCase());
   const isPlayer = (who: string) => logins.includes(who.toLowerCase());
   const { listen, send } = fx;
 
-  const burst = useCallback((b: Omit<Burst, "id">) => {
+  const burst = useCallback((b: Omit<Burst, "id" | "dx" | "rot">) => {
     const id = ++n.current;
-    setBursts((list) => [...list.slice(-23), { ...b, id }]);
-    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), 1700);
+    // Espalha sem sorteio: duas figurinhas seguidas nunca caem no mesmo lugar.
+    const dx = ((id * 47) % 121) - 60;
+    setBursts((list) => [...list.slice(-23), { ...b, id, dx, rot: dx / 4 }]);
+    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), b.e ? 2300 : 800);
   }, []);
 
   const place = (m: FxMsg) => {
@@ -72,22 +87,20 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     const p = place(m);
     if (!p) return;
     if (m.k === "emoji") {
-      const r = table.current!.getBoundingClientRect();
-      const edge = (n.current % 2 ? r.left + 24 : r.right - 24) + ((n.current * 7) % 18) - 9;
-      burst({ x: player ? p.x : edge, y: player ? p.y : r.bottom - 40, player, e: m.e });
+      burst({ ...(player ? p : side(table.current!, n.current % 2 === 0)), player, who, e: m.e });
       if (player) sound.play("tap");
       return;
     }
     if (m.k === "click" && !prefersReduced()) {
-      burst({ x: p.x, y: p.y, player });
-      if (player) field.current?.pulseFrom(at(p.x, p.y), 0.3);
+      burst({ ...p, player, who });
+      if (player) field.current?.pulseFrom(at(p.x, p.y), 0.6);
     }
     const now = Date.now();
     setCursors((list) => {
       const old = list.find((c) => c.who === who);
       // Toque não tem cursor: clique só move o de quem já estava com o mouse na mesa.
       if (m.k === "click" && !old) return list;
-      return [...list.filter((c) => c.who !== who), { who, x: p.x, y: p.y, player, at: now, since: old?.since ?? now }];
+      return [...list.filter((c) => c.who !== who), { who, x: p.x, y: p.y, player, at: now, since: old?.since ?? now, taps: (old?.taps ?? 0) + (m.k === "click" ? 1 : 0) }];
     });
   };
 
@@ -123,8 +136,8 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
       const s = spotAt(root, you, e.clientX, e.clientY, e.target);
       if (!s || !gate.current("eu", "click", player)) return;
       if (!prefersReduced()) {
-        burst({ x: e.clientX, y: e.clientY, player });
-        if (player) field.current?.pulseFrom(at(e.clientX, e.clientY), 0.25);
+        burst({ x: e.clientX, y: e.clientY, player, who: viewer });
+        if (player) field.current?.pulseFrom(at(e.clientX, e.clientY), 0.55);
       }
       send({ k: "click", ...s });
     };
@@ -141,8 +154,9 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     if (!root || !viewer || !gate.current("eu", "emoji", player)) return;
     const r = root.getBoundingClientRect();
     const from = mine.current ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    setSent((s) => s + 1);
     const s = spotAt(root, you, from.x, from.y, null) ?? { z: "center" as Zone, x: 0.5, y: 0.5 };
-    burst({ x: player ? from.x : r.right - 24, y: player ? from.y : r.bottom - 40, player, e: emoji });
+    burst({ ...(player ? from : side(root, true)), player, who: viewer, e: emoji });
     sound.play("tap");
     send({ k: "emoji", e: emoji, ...s });
   };
@@ -161,15 +175,18 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
   const crowd = cursors.filter((c) => !c.player).slice(-CROWD_MAX);
   const shown = [...crowd, ...cursors.filter((c) => c.player)];
 
+  const avatar = (who: string) => face(who, Object.values(v.players).find((p) => p?.login.toLowerCase() === who.toLowerCase())?.avatarUrl ?? undefined);
+
   return (
     <>
       <div className="fx-bar">
         {viewer ? (
           <div className="fx-emojis" role="group" aria-label="Reagir">
             {EMOJIS.map((e, i) => (
-              <button key={e} type="button" onClick={() => react(e)} aria-label={`Reagir com ${e}`}>
+              <button key={e} type="button" onClick={() => react(e)} aria-label={`Reagir com ${e}`} style={{ "--i": i } as CSSProperties}>
                 <span aria-hidden="true">{e}</span>
                 <kbd aria-hidden="true">{i + 1}</kbd>
+                {sent > 0 && <i key={sent} aria-hidden="true" style={{ animationDuration: `${WAIT_S[player ? "player" : "crowd"]}s` }} />}
               </button>
             ))}
           </div>
@@ -178,22 +195,40 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
             Entre para reagir
           </Link>
         )}
-        <button type="button" className="fx-mute" aria-pressed={muted} onClick={() => setMute(!muted)}>
-          {muted ? "Plateia silenciada" : "Silenciar plateia"}
+        <button type="button" className="fx-mute" aria-pressed={muted} aria-label="Silenciar plateia" onClick={() => setMute(!muted)}>
+          <Icon name={muted ? "mute" : "sound"} />
+          {muted ? "muda" : "plateia"}
         </button>
       </div>
       <div className="fx-layer" aria-hidden="true">
         {shown.map((c) => (
           <div key={c.who} className={`fx-cursor ${c.player ? "is-player" : "is-crowd"}`} style={{ translate: `${c.x}px ${c.y}px` }} data-who={c.who}>
-            <i />
-            {(c.player || c.at - c.since < 2000) && <b>@{c.who}</b>}
+            <span key={c.taps} className={c.taps ? "fx-body is-tap" : "fx-body"}>
+              {c.player && <i />}
+              <span className="fx-tag">
+                {/* eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno */}
+                <img src={avatar(c.who)} alt="" width={c.player ? 22 : 24} height={c.player ? 22 : 24} />
+                {(c.player || c.at - c.since < 2000) && <b>@{c.who}</b>}
+              </span>
+            </span>
           </div>
         ))}
-        {bursts.map((b) => (
-          <span key={b.id} className={`${b.e ? "fx-emoji" : "fx-ripple"} ${b.player ? "is-player" : "is-crowd"}`} style={{ left: b.x, top: b.y }}>
-            {b.e}
-          </span>
-        ))}
+        {bursts.map((b) =>
+          b.e ? (
+            <div key={b.id} className={`fx-emoji ${b.player ? "is-player" : "is-crowd"}`} style={{ left: b.x, top: b.y, "--dx": `${b.dx}px`, "--rot": `${b.rot}deg` } as CSSProperties}>
+              <span>{b.e}</span>
+              <small>@{b.who}</small>
+            </div>
+          ) : (
+            <div key={b.id} className={`fx-pop ${b.player ? "is-player" : "is-crowd"}`} style={{ left: b.x, top: b.y }}>
+              {GLYPHS.slice(0, b.player ? 8 : 5).map((g, i, all) => (
+                <span key={g} style={{ "--a": `${(360 / all.length) * i + b.rot}deg` } as CSSProperties}>
+                  {g}
+                </span>
+              ))}
+            </div>
+          ),
+        )}
       </div>
     </>
   );

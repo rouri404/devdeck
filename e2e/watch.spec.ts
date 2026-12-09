@@ -47,7 +47,7 @@ test("assistir: sem ver mãos, com cursores, emojis, limite e silêncio @phone",
   }).toPass();
 
   await S.page.getByRole("button", { name: "Reagir com 👏" }).click();
-  await expect(A.page.locator(".fx-emoji.is-crowd")).toHaveText("👏");
+  await expect(A.page.locator(".fx-emoji.is-crowd")).toContainText("👏");
   await S.page.getByRole("button", { name: "Reagir com 🔥" }).click();
   await expect(S.page.locator(".fx-emoji")).not.toContainText(["🔥"]);
 
@@ -58,7 +58,7 @@ test("assistir: sem ver mãos, com cursores, emojis, limite e silêncio @phone",
   await expect(A.page.locator(".fx-emoji", { hasText: "😂" })).toHaveCount(0);
 
   await B.page.keyboard.press("4");
-  await expect(S.page.locator(".fx-emoji.is-player")).toHaveText("😱");
+  await expect(S.page.locator(".fx-emoji.is-player")).toContainText("😱");
 
   for (const x of [A, B, S, N]) await x.ctx.close();
 });
