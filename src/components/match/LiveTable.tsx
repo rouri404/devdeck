@@ -669,7 +669,7 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
     <>
       <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={
           <>
-            <Series v={v} me={me} />
+            <Series v={v} me={me} over={over} />
             <Cycle />
           </>
         }
@@ -678,7 +678,7 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
       </Head>
       <section ref={table} className={`lt lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
         <div className="lt-set">
-          <Series v={v} me={me} side />
+          <Series v={v} me={me} over={over} side />
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
           <Seat p={P[them]!} side={them} kept={keptShown(them)} fresh={fresh} win={over && v.winner === them} label={v.mode === "treino" ? "computador" : v.you ? "oponente" : "jogador"} pile={piles[them]} top played={has(them) && !revealing} />
           {over ? (
@@ -899,8 +899,12 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
   );
 }
 
-function Series({ v, me, side = false }: { v: MatchView; me: Side; side?: boolean }) {
-  const s = v.series;
+function Series({ v, me, over, side = false }: { v: MatchView; me: Side; over: boolean; side?: boolean }) {
+  const s = { ...v.series };
+  if (v.status === "fim" && !over) {
+    if (v.winner === "empate") s.e -= 1;
+    else if (v.winner) s[v.winner] -= 1;
+  }
   if (!s.a && !s.b && !s.e) return null;
   const lead = s.a === s.b ? null : s.a > s.b ? "a" : "b";
   const label = `Placar da mesa: @${v.players.a.login} ${s.a}, @${v.players.b!.login} ${s.b}${s.e ? `, ${s.e} ${s.e === 1 ? "empate" : "empates"}` : ""}`;
