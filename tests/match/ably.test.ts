@@ -24,7 +24,7 @@ describe("ably", () => {
     err.mockRestore();
   });
 
-  test("token só lê o canal da partida", async () => {
+  test("token do jogador lê a partida e publica só efeitos", async () => {
     const f = vi.fn(async () => Response.json({ token: "tok", expires: 123 }));
     expect(await ablyToken(KEY, "ana", "abc123", f as unknown as typeof fetch)).toEqual({ token: "tok", expires: 123 });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
@@ -32,7 +32,7 @@ describe("ably", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe(basic);
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({ keyName: "app1.key1", clientId: "ana", ttl: 3_600_000 });
-    expect(JSON.parse(body.capability)).toEqual({ "devdeck:match:abc123": ["subscribe"] });
+    expect(JSON.parse(body.capability)).toEqual({ "devdeck:match:abc123": ["subscribe"], "devdeck:match:abc123:fx": ["publish", "subscribe"] });
   });
 });
 

@@ -12,13 +12,13 @@ export async function GET(req: NextRequest) {
   const key = ablyKey();
   if (!key) return fail(404, "REALTIME_OFF", "Tempo real desligado");
   const user = await currentUser();
-  if (!user) return fail(401, "LOGIN", "Entre para lutar");
+  const login = user?.login ?? null;
   const id = req.nextUrl.searchParams.get("match") ?? "";
-  const r = await readMatch(matchDeps(), id, user.login);
+  const r = await readMatch(matchDeps(), id, login);
   if (!r.ok) return fail(404, "NOT_FOUND", "Luta não encontrada");
-  if (!r.view.you) return fail(403, "NAO_E_JOGADOR", "Você não está nessa luta");
+  if (!r.view.you && r.view.mode === "treino") return fail(403, "NAO_E_JOGADOR", "Treino não tem plateia");
   try {
-    return NextResponse.json(await ablyToken(key, user.login, id), { headers: NO_STORE });
+    return NextResponse.json(await ablyToken(key, login, id), { headers: NO_STORE });
   } catch (e) {
     console.error(e);
     return fail(502, "REALTIME_ERROR", "Tempo real indisponível");

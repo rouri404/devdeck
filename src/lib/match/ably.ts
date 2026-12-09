@@ -2,6 +2,7 @@ import type { Notifier } from "./service";
 
 const REST = "https://rest.ably.io";
 export const ablyChannel = (matchId: string) => `devdeck:match:${matchId}`;
+export const fxChannel = (matchId: string) => `${ablyChannel(matchId)}:fx`;
 const SERVER_ID = Buffer.from("devdeck").toString("base64");
 const auth = (key: string) => "Basic " + Buffer.from(key).toString("base64");
 
@@ -23,17 +24,17 @@ export function ablyNotifier(apiKey: string, fetcher: typeof fetch = fetch): Not
   };
 }
 
-export async function ablyToken(apiKey: string, login: string, matchId: string, fetcher: typeof fetch = fetch) {
+export async function ablyToken(apiKey: string, login: string | null, matchId: string, fetcher: typeof fetch = fetch) {
   const keyName = apiKey.split(":")[0];
   const res = await fetcher(`${REST}/keys/${keyName}/requestToken`, {
     method: "POST",
     headers: { Authorization: auth(apiKey), "Content-Type": "application/json" },
     body: JSON.stringify({
       keyName,
-      clientId: login,
+      clientId: login ?? undefined,
       ttl: 3_600_000,
       timestamp: Date.now(),
-      capability: JSON.stringify({ [ablyChannel(matchId)]: ["subscribe"] }),
+      capability: JSON.stringify({ [ablyChannel(matchId)]: ["subscribe"], [fxChannel(matchId)]: login ? ["publish", "subscribe"] : ["subscribe"] }),
     }),
     signal: AbortSignal.timeout(5000),
   });

@@ -35,14 +35,14 @@ describe("código da mesa", () => {
     expect(await findByCode(d, "nada")).toBeNull();
   });
 
-  test("o código some da tela quando a luta começa e vence com a mesa", async () => {
+  test("o código some da tela quando a luta começa; mesa abandonada o invalida", async () => {
     const { d, advance } = deps();
     const r = await createTable(d, ana);
     if (!r.ok) throw new Error(r.error);
     const j = await joinMatch(d, r.view.id, bia);
     if (!j.ok) throw new Error(j.error);
     expect(j.view.code).toBeNull();
-    expect(await findByCode(d, r.view.code!)).toBeNull();
+    expect(await findByCode(d, r.view.code!)).toBe(r.view.id);
     const r2 = await createTable(d, bia);
     if (!r2.ok) throw new Error(r2.error);
     advance(11 * 60_000);

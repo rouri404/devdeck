@@ -73,6 +73,7 @@ export interface MatchView {
   hand: LiveCard[];
   youPlayed: LiveCard | null;
   theyPlayed: boolean;
+  played: { a: boolean; b: boolean };
   rounds: RoundLog[];
   startsAt: number | null;
   roundEndsAt: number | null;
@@ -260,6 +261,7 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     hand: me?.hand ?? [],
     youPlayed: me?.played ?? null,
     theyPlayed: !!them?.played,
+    played: { a: !!s.a.played, b: !!s.b?.played },
     rounds: s.rounds,
     startsAt: s.startsAt, roundEndsAt: s.roundEndsAt, winner: s.winner, endedBy: s.endedBy, version: s.version,
     ready: waiting ? s.ready! : null,

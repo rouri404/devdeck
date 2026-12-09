@@ -113,7 +113,8 @@ export async function findByCode(d: MatchDeps, raw: string): Promise<string | nu
   const c = normalizeCode(raw);
   const id = c ? await d.kv.get(key.code(c)) : null;
   const s = id ? await load(d.kv, id) : null;
-  return s && tick(s, d.now()).status === "aberta" ? s.id : null;
+  const status = s && tick(s, d.now()).status;
+  return s && (status === "aberta" || status === "contagem" || status === "jogando") ? s.id : null;
 }
 
 async function create(d: MatchDeps, login: string, s: MatchState, withCode = false): Promise<MatchOutcome> {
@@ -127,7 +128,12 @@ async function create(d: MatchDeps, login: string, s: MatchState, withCode = fal
 export const createTable = (d: MatchDeps, host: CardModel) => create(d, host.login, openTable(newMatchId(), host, d.now()), true);
 export const createTraining = (d: MatchDeps, player: CardModel, bot: CardModel) =>
   create(d, player.login, startTraining(newMatchId(), player, bot, d.now()));
-export const joinMatch = (d: MatchDeps, id: string, guest: CardModel) => mutate(d, id, guest.login, (s, now) => join(s, guest, now));
+export async function joinMatch(d: MatchDeps, id: string, guest: CardModel): Promise<MatchOutcome> {
+  const r = await mutate(d, id, guest.login, (s, now) => join(s, guest, now));
+  const code = r.ok ? (await load(d.kv, id))?.code : null;
+  if (code) await d.kv.set(key.code(code), id, TTL);
+  return r;
+}
 export const playCard = (d: MatchDeps, id: string, login: string, cardId: string, round?: number) =>
   mutate(d, id, login, (s, now) => play(s, login, cardId, now, round));
 export const pingMatch = (d: MatchDeps, id: string, login: string) => mutate(d, id, login, (s, now) => ping(s, login, now));
