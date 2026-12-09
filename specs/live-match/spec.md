@@ -89,3 +89,14 @@ No desafio com tempo real ligado, jogadores e plateia logada SHALL poder mostrar
 #### Scenario: Plateia silenciada
 - **WHEN** um jogador silencia a plateia
 - **THEN** cursores e emojis dela somem só para ele
+
+### Requirement: Revanche e placar da mesa
+Com a luta em `fim`, os jogadores SHALL poder pedir revanche na mesma mesa: no desafio a nova luta começa quando os dois pedem; no treino, na hora, contra o mesmo computador. A mesa MUST manter o mesmo id, a mesma URL e o mesmo código, e trocar as mãos por novas. Cada luta além da primeira grava a própria linha em `matches` com o id `{mesa}~{n}`. A mesa MUST guardar o placar da série (vitórias de cada jogador e empates) e mostrá-lo só depois de o vencedor da luta aparecer.
+
+#### Scenario: Série contra o computador
+- **WHEN** o jogador vence o treino e pede revanche duas vezes
+- **THEN** a URL não muda e o placar mostra as vitórias somadas
+
+#### Scenario: Placar sem adiantar o resultado
+- **WHEN** a última rodada ainda está sendo revelada
+- **THEN** o placar mostra a série sem a luta em curso

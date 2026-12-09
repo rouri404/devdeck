@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { memoryKv } from "@/lib/store/kv";
 import { memoryMatchRepo } from "@/lib/match/repo";
-import { createTable, joinMatch, pingMatch, readMatch, readyMatch, rematchMatch, type MatchDeps } from "@/lib/match/service";
+import { createTable, createTraining, joinMatch, pingMatch, readMatch, readyMatch, rematchMatch, type MatchDeps } from "@/lib/match/service";
 import { makeCard } from "../helpers/card";
 
 const flat = (v: number) => ({ poder: v, constancia: v, velocidade: v, sinergia: v, versatilidade: v, carisma: v });
@@ -104,4 +104,28 @@ test("placar acumula em várias revanches", async () => {
     await pingMatch(d, id, "ana");
     advance(20_000);
   }
+});
+
+test("revanche no treino reinicia na hora, na mesma mesa, e soma o placar", async () => {
+  let t = Date.UTC(2026, 11, 9, 12);
+  const d: MatchDeps = { kv: memoryKv(() => t), repo: memoryMatchRepo(), notifier: { changed: vi.fn(async () => {}) }, now: () => t };
+  const made = await createTraining(d, ana, bia);
+  if (!made.ok) throw new Error(made.error);
+  const id = made.view.id;
+  const toEnd = async () => {
+    for (let i = 0; i < 60; i++) {
+      t += 20_000;
+      const r = await pingMatch(d, id, "ana");
+      if (r.ok && r.view.status === "fim") return r.view;
+    }
+    throw new Error("o treino devia ter acabado");
+  };
+  const first = await toEnd();
+  expect(first.game).toBe(1);
+  const again = await rematchMatch(d, id, "ana");
+  if (!again.ok) throw new Error(again.error);
+  expect(again.view).toMatchObject({ id, status: "contagem", game: 2, rounds: [] });
+  expect(again.view.series.a + again.view.series.b + again.view.series.e).toBe(1);
+  const second = await toEnd();
+  expect(second.series.a + second.series.b + second.series.e).toBe(2);
 });

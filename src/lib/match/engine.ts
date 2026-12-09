@@ -236,7 +236,15 @@ function seriesOf(s: MatchState): Series {
 export function rematch(s: MatchState, login: string, now: number): MatchState | "FORA" | "NAO_E_JOGADOR" {
   const side = sideOf(s, login);
   if (!side) return "NAO_E_JOGADOR";
-  if (s.mode !== "desafio" || s.status !== "fim" || !s.b) return "FORA";
+  if (s.status !== "fim" || !s.b) return "FORA";
+  if (s.mode === "treino") {
+    const seed = newSeed();
+    return {
+      ...s, rematch: undefined, status: "contagem", seed, game: (s.game ?? 1) + 1, recorded: false, series: seriesOf(s),
+      a: deal({ ...s.a, lastSeen: now }, seed), b: deal(s.b, seed),
+      startsAt: now + COUNTDOWN_MS, roundEndsAt: null, rounds: [], auto: { a: false, b: false }, winner: null, endedBy: null, version: s.version + 1,
+    };
+  }
   const votes = { ...(s.rematch ?? { a: false, b: false }), [side]: true };
   if (!(votes.a && votes.b)) return s.rematch?.[side] ? s : { ...s, rematch: votes, version: s.version + 1 };
   const seed = newSeed();

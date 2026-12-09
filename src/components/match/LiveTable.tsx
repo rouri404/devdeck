@@ -968,7 +968,6 @@ function Series({ v, me, over, side = false }: { v: MatchView; me: Side; over: b
 }
 
 function End({ v, me, rematch }: { v: MatchView; me: Side; rematch: () => Promise<{ ok: boolean; message?: string }> }) {
-  const { create, pending, error } = useCreate();
   const live = v.mode === "desafio";
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -994,7 +993,7 @@ function End({ v, me, rematch }: { v: MatchView; me: Side; rematch: () => Promis
         </ul>
       )}
       <div className="lt-actions">
-        {v.you && live && (
+        {v.you && (
           <button
             className="btn btn-light"
             type="button"
@@ -1011,28 +1010,16 @@ function End({ v, me, rematch }: { v: MatchView; me: Side; rematch: () => Promis
             }}
           >
             <Icon name="swords" />
-            {asked ? `Esperando @${foe}` : theyAsked ? `Aceitar revanche de @${foe}` : "Revanche"}
-          </button>
-        )}
-        {v.you && !live && (
-          <button
-            className="btn btn-light"
-            type="button"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={() => create({ mode: "treino", opponent: foe })}
-          >
-            <Icon name="swords" />
-            {pending ? "Montando a mesa" : "Revanche"}
+            {!live ? "Revanche" : asked ? `Esperando @${foe}` : theyAsked ? `Aceitar revanche de @${foe}` : "Revanche"}
           </button>
         )}
         <Link className="btn btn-quiet" href="/battle">
           Voltar às batalhas
         </Link>
       </div>
-      {(error || failed) && (
+      {failed && (
         <p className="df-error" role="alert">
-          {error ?? failed}
+          {failed}
         </p>
       )}
     </div>

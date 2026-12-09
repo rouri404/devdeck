@@ -14,8 +14,8 @@ const channel = (id: string) => `devdeck:match:${id}`;
 
 export type Fx = { on: boolean; send: (m: FxMsg) => void; listen: (cb: (from: string, m: FxMsg) => void) => () => void };
 
-// Desafio acabado segue vivo: dá para pedir revanche na mesma mesa.
-const done = (v: MatchView | null) => v?.status === "expirada" || (v?.status === "fim" && v.mode === "treino");
+// Luta acabada segue viva: dá para pedir revanche na mesma mesa.
+const done = (v: MatchView | null) => v?.status === "expirada";
 
 function useVisible() {
   return useSyncExternalStore(
