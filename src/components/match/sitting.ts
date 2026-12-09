@@ -44,7 +44,13 @@ export function untilSeated() {
   if (!s?.t0) return null;
   const left = s.t0 + SIT_MS - performance.now();
   if (left <= 0) return null;
-  return (s.wait ??= new Promise((r) => setTimeout(r, left)));
+  // O timer pode disparar antes do relógio completar; quem encerra a espera é ele, não a conta acima.
+  return (s.wait ??= new Promise((r) =>
+    setTimeout(() => {
+      s.t0 = undefined;
+      r();
+    }, left),
+  ));
 }
 
 export function markShown() {
