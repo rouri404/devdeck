@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { Nav } from "@/components/layout/Nav";
 import { LiveTable, TableShell } from "@/components/match/LiveTable";
@@ -11,6 +12,7 @@ type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
+  await io();
   const r = await readMatch(matchDeps(), id, null);
   const { title, sub: description } = r.ok ? matchShare(r.view) : { title: "Luta ao vivo no devdeck", sub: "Luta de cartas ao vivo no devdeck" };
   const images = [{ url: `/og?m=${encodeURIComponent(id)}`, width: 1200, height: 630 }];

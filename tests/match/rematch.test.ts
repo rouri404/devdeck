@@ -85,3 +85,23 @@ test("placar da mesa soma as lutas anteriores e conta a que acabou", async () =>
   expect(next.view.status).toBe("contagem");
   expect(next.view.series).toEqual(end.view.series);
 });
+
+test("placar acumula em várias revanches", async () => {
+  const { d, id, advance } = await finished();
+  const total = (s: { a: number; b: number; e: number }) => s.a + s.b + s.e;
+  for (let game = 1; game <= 4; game++) {
+    const end = await readMatch(d, id, "ana");
+    if (!end.ok) throw new Error(end.error);
+    expect(end.view.status).toBe("fim");
+    expect(total(end.view.series)).toBe(game);
+    if (game === 4) break;
+    await rematchMatch(d, id, "ana");
+    const next = await rematchMatch(d, id, "bia");
+    if (!next.ok) throw new Error(next.error);
+    await readyMatch(d, id, "bia");
+    await readyMatch(d, id, "ana");
+    advance(20_000);
+    await pingMatch(d, id, "ana");
+    advance(20_000);
+  }
+});
