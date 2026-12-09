@@ -70,8 +70,22 @@ Mesas e treinos SHALL contar na cota diária de 20 por dev (UTC), a mesma dos du
 - **THEN** a luta não é criada e a tela mostra "Limite de 20 lutas por dia"
 
 ### Requirement: Tempo real
-Com `ABLY_API_KEY` no formato `app.chave:segredo`, o servidor SHALL avisar os navegadores pelo canal `devdeck:match:{id}` do Ably, com token só de leitura emitido para os jogadores da partida. Sem a chave, o navegador MUST consultar o estado a cada segundo e mandar sinal a cada 10 segundos.
+Com `ABLY_API_KEY` no formato `app.chave:segredo`, o servidor SHALL avisar os navegadores pelo canal `devdeck:match:{id}` do Ably, com token que só lê esse canal. Sem a chave, o navegador MUST consultar o estado a cada segundo e mandar sinal a cada 10 segundos.
 
 #### Scenario: Sem chave
 - **WHEN** o app roda sem `ABLY_API_KEY`
 - **THEN** a luta funciona consultando o servidor a cada segundo
+
+### Requirement: Assistir
+Quem abre um desafio sem jogar SHALL poder assistir, com ou sem login. A visão de quem assiste MUST NOT conter cartas da mão nem a carta jogada antes da revelação. Treino não tem plateia. O código da mesa leva à luta enquanto ela está aberta ou em andamento.
+
+#### Scenario: Mesa ocupada
+- **WHEN** um terceiro abre o link de uma luta em andamento
+- **THEN** vê a mesa ao vivo, com as mãos viradas
+
+### Requirement: Reações
+No desafio com tempo real ligado, jogadores e plateia logada SHALL poder mostrar cursor, clicar e mandar emojis pelo canal `devdeck:match:{id}:fx`; sem login só se assiste. Quem recebe MUST aplicar o limite de um clique a cada 400 ms e um emoji a cada 1,5 s (jogador) ou 3 s (plateia), mostrar no máximo 8 cursores da plateia e permitir silenciá-la. Sobre a própria mão, o cursor de um jogador MUST ficar parado no assento.
+
+#### Scenario: Plateia silenciada
+- **WHEN** um jogador silencia a plateia
+- **THEN** cursores e emojis dela somem só para ele

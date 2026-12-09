@@ -68,6 +68,6 @@ describe("token de quem assiste", () => {
     const m = f();
     await ablyToken("a.b:c", null, "abc123", m as unknown as typeof fetch);
     expect(JSON.parse(body(m).capability)).toEqual({ "devdeck:match:abc123": ["subscribe"], "devdeck:match:abc123:fx": ["subscribe"] });
-    expect(body(m).clientId).toBeUndefined();
+    expect(body(m).clientId).toMatch(/^visitante:[0-9a-f]{12}$/);
   });
 });

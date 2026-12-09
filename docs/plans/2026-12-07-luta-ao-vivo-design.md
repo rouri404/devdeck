@@ -16,7 +16,7 @@ Hoje a batalha entre dois devs é um duelo por escrito: quem desafia escolhe tr�
 
 - Fila com oponente aleatório.
 - Cartas especiais que mudam a regra da rodada.
-- Espectadores.
+- Espectadores (feito depois: ver `specs/live-match/spec.md`).
 - Ranking ou níveis de jogador.
 
 ## Anti-metas

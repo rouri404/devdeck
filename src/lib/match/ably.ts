@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { Notifier } from "./service";
 
 const REST = "https://rest.ably.io";
@@ -31,7 +32,8 @@ export async function ablyToken(apiKey: string, login: string | null, matchId: s
     headers: { Authorization: auth(apiKey), "Content-Type": "application/json" },
     body: JSON.stringify({
       keyName,
-      clientId: login ?? undefined,
+      // O Ably recusa o stream de cliente sem id; ":" não existe em login do GitHub.
+      clientId: login ?? `visitante:${randomBytes(6).toString("hex")}`,
       ttl: 3_600_000,
       timestamp: Date.now(),
       capability: JSON.stringify({ [ablyChannel(matchId)]: ["subscribe"], [fxChannel(matchId)]: login ? ["publish", "subscribe"] : ["subscribe"] }),
