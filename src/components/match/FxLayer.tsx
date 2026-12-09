@@ -37,6 +37,20 @@ const at = (x: number, y: number) => ({ getBoundingClientRect: () => new DOMRect
 
 const zoneEls = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-fx]"));
 
+// Ângulo, alcance, giro e atraso variam por faísca para o estouro não sair em roda perfeita.
+function spark(id: number, i: number, n: number, player: boolean) {
+  const k = (id * 31 + i * 53) % 97;
+  const a = ((i + (k % 40) / 100) / n) * Math.PI * 2 + id;
+  const d = (player ? 38 : 22) + (k % (player ? 28 : 12));
+  return {
+    "--x": `${Math.round(Math.cos(a) * d)}px`,
+    "--y": `${Math.round(Math.sin(a) * d)}px`,
+    "--spin": `${(k % 2 ? 1 : -1) * (40 + k)}deg`,
+    "--size": `${0.75 + (k % 6) / 12}`,
+    animationDelay: `${k % 45}ms`,
+  } as CSSProperties;
+}
+
 // A plateia reage ao lado da mesa, onde não cobre mão, cartas nem relógio.
 function side(root: HTMLElement, right: boolean) {
   const r = (root.querySelector('[data-fx^="seat-"]') ?? root).getBoundingClientRect();
@@ -69,7 +83,7 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     // Espalha sem sorteio: duas figurinhas seguidas nunca caem no mesmo lugar.
     const dx = ((id * 47) % 121) - 60;
     setBursts((list) => [...list.slice(-23), { ...b, id, dx, rot: dx / 4 }]);
-    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), b.e ? 2300 : 800);
+    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), b.e ? 2300 : 900);
   }, []);
 
   const place = (m: FxMsg) => {
@@ -221,8 +235,9 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
             </div>
           ) : (
             <div key={b.id} className={`fx-pop ${b.player ? "is-player" : "is-crowd"}`} style={{ left: b.x, top: b.y }}>
+              <i />
               {GLYPHS.slice(0, b.player ? 8 : 5).map((g, i, all) => (
-                <span key={g} style={{ "--a": `${(360 / all.length) * i + b.rot}deg` } as CSSProperties}>
+                <span key={g} style={spark(b.id, i, all.length, b.player)}>
                   {g}
                 </span>
               ))}
