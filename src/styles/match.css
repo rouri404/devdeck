@@ -228,6 +228,12 @@
 @keyframes ct-found { 40% { translate: 0 -9px; rotate: y 180deg; } 100% { rotate: y 360deg; } }
 .ct-copied .ct-slot { animation: ct-pop .36s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 35ms) both; }
 @keyframes ct-pop { 45% { translate: 0 -5px; scale: 1.06; } }
+/* A saída volta da direita para a esquerda, com o verde se apagando junto. */
+.ct-leaving .ct-slot { animation: ct-settle .46s cubic-bezier(.4, 0, .2, 1) calc((5 - var(--i)) * 45ms) both; }
+.ct-leaving .ct-tile { transition: box-shadow .45s ease calc((5 - var(--i)) * 45ms + 80ms); }
+@keyframes ct-settle { 40% { translate: 0 3px; scale: .95; } 72% { translate: 0 -1.5px; scale: 1.01; } }
+.lt-code-swap { animation: ct-swap .32s ease both; }
+@keyframes ct-swap { from { translate: 0 5px; opacity: 0; } }
 .ct-nope { animation: ct-shake .42s cubic-bezier(.36, .07, .19, .97); }
 .ct-nope .ct-tile { background: #f3d6cd; }
 @keyframes ct-shake { 15%, 55% { translate: -7px 0; } 35%, 75% { translate: 6px 0; } }
@@ -249,7 +255,7 @@
   .lt-code .ct { --tw: 38px; --th: 50px; --tf: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ct-tile, .ct-deal .ct-tile, .ct-slot, .ct-slot::after, .ct-nope { animation: none !important; }
+  .ct-tile, .ct-deal .ct-tile, .ct-slot, .ct-slot::after, .ct-nope, .lt-code-swap { animation: none !important; }
 }
 .join-code .gen-help { margin-top: 0; }
 .join-code input { text-transform: uppercase; letter-spacing: 0.12em; font-family: var(--mono); }

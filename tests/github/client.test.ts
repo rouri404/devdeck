@@ -90,6 +90,49 @@ describe("fetchSnapshot", () => {
   });
 });
 
+describe("perfil pesado demais para uma consulta só", () => {
+  type Sent = { query: string; variables: { from?: string; to?: string } };
+  const totals = { totalCommitContributions: 10, totalPullRequestContributions: 1, totalPullRequestReviewContributions: 0, totalIssueContributions: 0, totalRepositoryContributions: 0 };
+
+  function heavy(first: () => Response) {
+    let clock = 0;
+    const sent: Sent[] = [];
+    const fetch = vi.fn<typeof globalThis.fetch>(async (_u, init) => {
+      const body = JSON.parse(String(init?.body)) as Sent;
+      sent.push(body);
+      if (body.query.startsWith("query CardVolatile")) {
+        clock += 11_000;
+        return first();
+      }
+      if (body.query.startsWith("query CardProfile")) {
+        const { lastYear, ...user } = q1.data.user;
+        return json({ data: { owner: q1.data.owner, user: { ...user, years: { contributionYears: lastYear.contributionYears } } } });
+      }
+      const day = body.variables.from!.slice(0, 10);
+      return json({ data: { user: { part: { ...totals, contributionCalendar: { weeks: [{ contributionDays: [{ date: day, contributionCount: 2 }] }] } } } } });
+    });
+    return { sent, client: createGithubClient({ token: TOKEN, fetch, sleep: noSleep, now: () => clock }) };
+  }
+
+  test.each([
+    ["502", () => json({}, 502)],
+    ["erro sem dados", () => json({ errors: [{ message: "Something went wrong while executing your query" }] })],
+  ])("%s demorado divide o período e soma as partes", async (_n, first) => {
+    const { sent, client } = heavy(first);
+    const s = await client.fetchSnapshot("exemplo-dev", NOW);
+    const parts = sent.filter((x) => x.query.startsWith("query CardPeriod")).map((x) => x.variables).sort((a, b) => a.from!.localeCompare(b.from!));
+    expect(sent.filter((x) => x.query.startsWith("query CardVolatile"))).toHaveLength(1);
+    expect(parts[0].from).toBe("2025-12-05T12:00:00.000Z");
+    expect(parts.at(-1)!.to).toBe("2026-12-05T12:00:00.000Z");
+    expect(parts.map((x) => x.from)).toContain("2026-01-01T00:00:00.000Z");
+    expect(s.lastYear.commits).toBe(10 * parts.length);
+    expect(s.currentYear.commits).toBe(10 * parts.filter((x) => x.from! >= "2026-01-01").length);
+    expect(s.lastYear.calendar).toEqual(parts.map((x) => ({ date: x.from!.slice(0, 10), count: 2 })));
+    expect(s.repos).toEqual(exemploDevSnapshot.repos);
+    expect(s.contributionYears).toEqual(exemploDevSnapshot.contributionYears);
+  });
+});
+
 describe("fetchHistory", () => {
   test("consulta só os anos passados", async () => {
     const fetch = fakeFetch(json(q2));

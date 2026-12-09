@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export type TileState = "idle" | "checking" | "found" | "nope" | "copied";
+export type TileState = "idle" | "checking" | "found" | "nope" | "copied" | "leaving";
 
 export function CodeTiles({ chars, state = "idle", next, deal }: { chars: string; state?: TileState; next?: number; deal?: boolean }) {
   return (

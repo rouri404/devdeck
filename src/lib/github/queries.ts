@@ -33,6 +33,33 @@ export const Q1_CARD_VOLATILE = `query CardVolatile($login: String!, $from: Date
 }
 ${TOTALS}`;
 
+// Para perfis em que a consulta única passa do tempo limite do GitHub: perfil à parte e o ano em pedaços.
+export const Q1_PROFILE = `query CardProfile($login: String!) {
+  owner: repositoryOwner(login: $login) { __typename }
+  user(login: $login) {
+    databaseId login name avatarUrl(size: 256) createdAt
+    followers { totalCount }
+    repositories(first: 100, ${REPOS_ARGS}) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes { ${REPO_FIELDS} }
+    }
+    years: contributionsCollection { contributionYears }
+  }
+  rateLimit { cost remaining resetAt }
+}`;
+
+export const Q1_PERIOD = `query CardPeriod($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    part: contributionsCollection(from: $from, to: $to) {
+      ...Totals
+      contributionCalendar { weeks { contributionDays { date contributionCount } } }
+    }
+  }
+  rateLimit { cost remaining resetAt }
+}
+${TOTALS}`;
+
 export const Q1B_REPOS_PAGE = `query CardReposPage($login: String!, $after: String!) {
   user(login: $login) {
     repositories(first: 100, after: $after, ${REPOS_ARGS}) {

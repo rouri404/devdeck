@@ -179,7 +179,9 @@ function HostWaiting({ id, host, code }: { id: string; host: string; code: strin
   const origin = useSyncExternalStore(noop, () => location.origin, () => "");
   const url = `${origin}/match/${id}`;
   const [copied, setCopied] = useState<string | null>(null);
-  const [codeCopied, setCodeCopied] = useState(false);
+  const [copy, setCopy] = useState<"idle" | "copied" | "leaving">("idle");
+  const copyTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => copyTimers.current.forEach(clearTimeout), []);
   useEffect(() => {
     if (code) sound.play("deal", `code:${code}`);
   }, [code]);
@@ -197,13 +199,16 @@ function HostWaiting({ id, host, code }: { id: string; host: string; code: strin
               try {
                 await navigator.clipboard.writeText(code);
                 sound.play("on");
-                setCodeCopied(true);
-                setTimeout(() => setCodeCopied(false), 1600);
+                copyTimers.current.forEach(clearTimeout);
+                setCopy("copied");
+                copyTimers.current = [setTimeout(() => setCopy("leaving"), 1600), setTimeout(() => setCopy("idle"), 2300)];
               } catch {}
             }}
           >
-            <small>{codeCopied ? "Código copiado" : "Código"}</small>
-            <CodeTiles chars={code} state={codeCopied ? "copied" : "idle"} deal />
+            <small key={String(copy === "copied")} className={copy === "idle" ? undefined : "lt-code-swap"}>
+              {copy === "copied" ? "Código copiado" : "Código"}
+            </small>
+            <CodeTiles chars={code} state={copy} deal />
           </button>
         )}
         <div className="lt-link">

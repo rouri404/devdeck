@@ -69,6 +69,39 @@ export function userOf(q1: unknown): GqlUser {
   return u;
 }
 
+type GqlPart = GqlTotals & Pick<GqlUser["lastYear"], "contributionCalendar">;
+
+// Monta, a partir dos pedaços, a mesma resposta que a consulta única daria.
+export function joinPeriods(profile: unknown, parts: unknown[], inCurrentYear: boolean[]): unknown {
+  const data = (profile as { data?: { owner: { __typename: string } | null; user: (GqlUser & { years: { contributionYears: number[] } }) | null } }).data;
+  if (!data?.user) return profile;
+  const got = parts.map((p) => {
+    const part = (p as { data?: { user?: { part?: GqlPart } | null } }).data?.user?.part;
+    if (!part) throw new GithubError("UPSTREAM", "O GitHub devolveu uma resposta incompleta");
+    return part;
+  });
+  const sum = (list: GqlPart[]) =>
+    Object.fromEntries(
+      (["totalCommitContributions", "totalPullRequestContributions", "totalPullRequestReviewContributions", "totalIssueContributions", "totalRepositoryContributions"] as const).map((k) => [
+        k,
+        list.reduce((n, p) => n + p[k], 0),
+      ]),
+    ) as unknown as GqlTotals;
+  const days = new Map<string, number>();
+  for (const p of got) for (const w of p.contributionCalendar.weeks) for (const d of w.contributionDays) days.set(d.date, (days.get(d.date) ?? 0) + d.contributionCount);
+  const contributionDays = [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, contributionCount]) => ({ date, contributionCount }));
+  return {
+    data: {
+      ...data,
+      user: {
+        ...data.user,
+        lastYear: { ...sum(got), contributionYears: data.user.years.contributionYears, contributionCalendar: { weeks: [{ contributionDays }] } },
+        currentYear: sum(got.filter((_, i) => inCurrentYear[i])),
+      },
+    },
+  };
+}
+
 export function toSnapshot(q1: unknown, extraRepoPages: GqlRepoPage[], now: Date): GithubSnapshot {
   const u = userOf(q1);
   const pages = [u.repositories, ...extraRepoPages];
