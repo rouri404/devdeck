@@ -72,3 +72,16 @@ test("só jogador pede revanche, e só depois do fim", async () => {
   await joinMatch(fresh, made.view.id, bia);
   expect(await rematchMatch(fresh, made.view.id, "ana")).toEqual({ ok: false, error: "FORA" });
 });
+
+test("placar da mesa soma as lutas anteriores e conta a que acabou", async () => {
+  const { d, id } = await finished();
+  const end = await readMatch(d, id, "ana");
+  if (!end.ok) throw new Error(end.error);
+  const total = (s: { a: number; b: number; e: number }) => s.a + s.b + s.e;
+  expect(total(end.view.series)).toBe(1);
+  await rematchMatch(d, id, "ana");
+  const next = await rematchMatch(d, id, "bia");
+  if (!next.ok) throw new Error(next.error);
+  expect(next.view.status).toBe("contagem");
+  expect(next.view.series).toEqual(end.view.series);
+});

@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import "@/styles/pop.css";
 
 const GLYPHS = ["{", "}", "<", ">", "/", "=", ":", "#"];
 

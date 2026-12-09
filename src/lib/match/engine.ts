@@ -51,6 +51,7 @@ export interface MatchState {
   code?: string;
   game?: number;
   rematch?: { a: boolean; b: boolean };
+  series?: Series;
 }
 
 export interface PlayerView {
@@ -86,6 +87,7 @@ export interface MatchView {
   code: string | null;
   game: number;
   rematch: { a: boolean; b: boolean } | null;
+  series: Series;
   version: number;
 }
 
@@ -221,6 +223,16 @@ export function tick(s: MatchState, now: number): MatchState {
 }
 
 // A mesa continua a mesma: quando os dois pedem, só as cartas, o placar e a contagem recomeçam.
+export type Series = { a: number; b: number; e: number };
+
+function seriesOf(s: MatchState): Series {
+  const t = { a: 0, b: 0, e: 0, ...s.series };
+  if (s.status !== "fim") return t;
+  if (s.winner === "empate") t.e += 1;
+  else if (s.winner) t[s.winner] += 1;
+  return t;
+}
+
 export function rematch(s: MatchState, login: string, now: number): MatchState | "FORA" | "NAO_E_JOGADOR" {
   const side = sideOf(s, login);
   if (!side) return "NAO_E_JOGADOR";
@@ -230,7 +242,7 @@ export function rematch(s: MatchState, login: string, now: number): MatchState |
   const seed = newSeed();
   return {
     ...s, rematch: undefined,
-    status: "contagem", seed, game: (s.game ?? 1) + 1, recorded: false,
+    status: "contagem", seed, game: (s.game ?? 1) + 1, recorded: false, series: seriesOf(s),
     a: deal({ ...s.a, lastSeen: now }, seed), b: deal({ ...s.b, lastSeen: now }, seed),
     startsAt: null, roundEndsAt: null, rounds: [], auto: { a: false, b: false }, winner: null, endedBy: null,
     ready: { a: false, b: false }, joinedAt: now, version: s.version + 1,
@@ -290,5 +302,6 @@ export function viewFor(s: MatchState, login: string | null): MatchView {
     code: s.status === "aberta" ? (s.code ?? null) : null,
     game: s.game ?? 1,
     rematch: s.status === "fim" ? (s.rematch ?? null) : null,
+    series: seriesOf(s),
   };
 }

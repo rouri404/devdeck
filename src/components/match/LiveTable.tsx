@@ -15,7 +15,6 @@ import { FxLayer } from "./FxLayer";
 import { useCreate } from "./MatchActions";
 import { markShown, seated, shownRecently, sitting, stood, untilSeated } from "./sitting";
 import { useMatch, type Fx } from "./useMatch";
-import "@/styles/fx.css";
 
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -671,6 +670,7 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
       <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={<Cycle />}>
         @{P[me]!.login} <span>contra</span> @{P[them]!.login}
       </Head>
+      <Series v={v} />
       <section ref={table} className={`lt lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
         <div className="lt-set">
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
@@ -890,6 +890,26 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
         </button>
       ))}
     </div>
+  );
+}
+
+function Series({ v }: { v: MatchView }) {
+  const s = v.series;
+  if (!s.a && !s.b && !s.e) return null;
+  return (
+    <p className="lt-series tnum" aria-label="Placar da mesa">
+      <span>
+        @{v.players.a.login} <b>{s.a}</b>
+      </span>
+      <span>
+        @{v.players.b!.login} <b>{s.b}</b>
+      </span>
+      {s.e > 0 && (
+        <span>
+          {s.e} {s.e === 1 ? "empate" : "empates"}
+        </span>
+      )}
+    </p>
   );
 }
 

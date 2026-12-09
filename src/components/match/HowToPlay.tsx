@@ -5,7 +5,6 @@ import type { Element, LiveCard } from "@/lib/rules/match";
 import { ElementRing } from "./ElementRing";
 import { LiveCardBack, LiveCardFace, cardLabel } from "./LiveCardView";
 import { roundText, winText } from "./how-text";
-import "@/styles/how.css";
 
 const LANG: Record<string, string> = { Go: "#00add8", Rust: "#dea584", TypeScript: "#3178c6" };
 const card = (element: Element, value: number, lang: string): LiveCard => ({ id: `${element}-${value}-${lang}`, element, value, lang, color: LANG[lang] });

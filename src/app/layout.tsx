@@ -18,6 +18,9 @@ import "@/styles/match.css";
 import "@/styles/readme.css";
 import "@/styles/doc.css";
 import "@/styles/me.css";
+import "@/styles/fx.css";
+import "@/styles/pop.css";
+import "@/styles/how.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "https://devdeck.cotoo.dev"),
