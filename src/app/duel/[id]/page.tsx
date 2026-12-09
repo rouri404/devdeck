@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Duelo no devdeck" };
 export default function DuelPage({ params }: { params: Params }) {
   return (
     <>
-      <Nav current="/battle" sound />
+      <Nav current="/battle" />
       <main className="wrap b-main" id="conteudo">
         <Suspense fallback={<div className="hub-skel" aria-busy="true" />}>
           <DuelView params={params} />

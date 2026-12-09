@@ -61,6 +61,7 @@ const SOUNDS = {
   ],
   nope: [{ wave: "triangle", f: [220, 190], d: 0.09, g: 0.18 }, { wave: "triangle", f: [200, 170], at: 0.1, d: 0.12, g: 0.16 }],
   on: [note(880, 0, 0.07, 0.18, "sine")],
+  pop: [{ wave: "sine", f: [420, 820], d: 0.08, g: 0.2 }, { wave: "sine", f: [1250, 1500], at: 0.03, d: 0.05, g: 0.06 }],
   tap: [
     { wave: "sine", f: [1250, 900], d: 0.035, g: 0.1 },
     { wave: "noise", f: [0, 0], d: 0.012, g: 0.05, filter: hp(2500) },

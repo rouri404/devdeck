@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function CardPage({ params }: Props) {
   return (
     <>
-      <Nav sound />
+      <Nav />
       <main className="u" id="conteudo">
         <CardTable
           lead={

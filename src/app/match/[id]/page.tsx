@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function MatchPage({ params }: { params: Params }) {
   return (
     <>
-      <Nav current="/battle" sound />
+      <Nav current="/battle" />
       <main className="wrap b-main lt-main" id="conteudo">
         <Suspense fallback={<TableShell />}>
           <Live params={params} />

@@ -6,6 +6,7 @@ import { prefersReduced } from "@/components/battle/fx";
 import { handOff } from "@/components/card/arrival";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { cardFxLeave, cardFxMove } from "@/lib/card-fx";
+import { ClickPop, POP_MS } from "@/components/ui/ClickPop";
 import { Icon } from "@/components/ui/Sprite";
 import { isValidLogin, normalizeLogin } from "@/lib/github/login";
 import { sound } from "@/lib/sfx";
@@ -31,6 +32,8 @@ export function HomeTable() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [shake, setShake] = useState(0);
   const busy = status.kind === "busy";
+  const [pops, setPops] = useState<{ id: number; x: number; y: number }[]>([]);
+  const popped = useRef(0);
 
   const at = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms));
 
@@ -50,6 +53,23 @@ export function HomeTable() {
       setStatus({ kind: "idle" });
       setFocused(false);
     };
+  }, []);
+
+  useEffect(() => {
+    const main = table.current?.closest("main");
+    if (!main) return;
+    const down = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (e.button !== 0 || prefersReduced() || target.closest("input")) return;
+      const pop = { id: ++popped.current, x: e.clientX, y: e.clientY };
+      setPops((list) => [...list.slice(-7), pop]);
+      setTimeout(() => setPops((list) => list.filter((p) => p.id !== pop.id)), POP_MS);
+      field.current?.waveFrom({ getBoundingClientRect: () => new DOMRect(pop.x, pop.y, 0, 0) } as unknown as Element, 0.5);
+      // Botão e link já têm o próprio som.
+      if (!target.closest("button, a[href]")) sound.play("pop");
+    };
+    main.addEventListener("pointerdown", down);
+    return () => main.removeEventListener("pointerdown", down);
   }, []);
 
   useEffect(() => {
@@ -101,6 +121,11 @@ export function HomeTable() {
   return (
     <>
       <TableField ref={field} seed="devdeck" focus={table} clear={text} />
+      <div className="fx-layer" aria-hidden="true">
+        {pops.map((p) => (
+          <ClickPop key={p.id} {...p} />
+        ))}
+      </div>
       <div className="home-body wrap">
         <div className="home-text" ref={text}>
           <h1>Seu GitHub em carta</h1>

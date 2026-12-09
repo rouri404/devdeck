@@ -2,7 +2,7 @@
 .how-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .how-head h2 { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; }
 .how-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-.how-tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.how-tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: var(--cur-hand); transition: background .2s, color .2s; }
 .how-tab span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font: 500 11px var(--mono); background: var(--raised-2); color: var(--text-3); }
 .how-tab:hover { color: var(--text); }
 .how-tab[aria-selected="true"] { background: var(--raised-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -15,7 +15,7 @@
 .how-lead b { color: var(--text); font-weight: 500; }
 
 .how-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.how-card { width: 96px; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; cursor: pointer; perspective: 700px; transition: translate .25s var(--ease), opacity .25s, filter .25s; }
+.how-card { width: 96px; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; cursor: var(--cur-hand); perspective: 700px; transition: translate .25s var(--ease), opacity .25s, filter .25s; }
 .how-card.small { width: 84px; }
 .how-card .lc-num { font-size: 40px; }
 .how-card.small .lc-num { font-size: 34px; }
@@ -27,7 +27,7 @@
 .how-card .lc-back-mark { width: 30px; height: 30px; padding: 6px; }
 .how-card:not(.static):hover, .how-card:focus-visible { translate: 0 -6px; }
 .how-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 18px; }
-.how-card.static { cursor: default; display: block; }
+.how-card.static { cursor: var(--cur-arrow); display: block; }
 
 .how-flip { position: absolute; inset: 0; border-radius: 18px; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.25, .5, 1); }
 .how-flip > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -52,7 +52,7 @@
 .how-hint { color: var(--text-3); font-weight: 400; }
 .how-nav { display: flex; align-items: center; gap: 16px; margin-top: auto; }
 .how-nav .how-link { align-self: center; }
-.how-link { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); cursor: pointer; align-self: flex-start; }
+.how-link { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); cursor: var(--cur-hand); align-self: flex-start; }
 .how-link:hover { color: var(--text); }
 
 .live-ring.has-hl > g:not(.hl) { opacity: .35; transition: opacity .25s; }

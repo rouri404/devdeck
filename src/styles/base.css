@@ -73,13 +73,13 @@ main > section:first-child, .hero + main > section:first-child { margin-top: var
 
 :root { --r-ctl: 10px; --r-panel: 16px; --lift: inset 0 1px 0 rgb(255 255 255 / 0.06); }
 .i { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: var(--r-ctl); cursor: pointer;
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: var(--r-ctl); cursor: var(--cur-hand);
   background: linear-gradient(#fbf8f1, #e9e1cf); color: var(--on-accent); font-weight: 500; text-decoration: none; white-space: nowrap;
   box-shadow: inset 0 1px 0 #fffdf8, 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.4);
   transition: filter .16s var(--ease), transform .12s var(--ease), background-color .16s var(--ease); }
 .btn:hover { filter: brightness(1.04); }
 .btn:active { transform: scale(.97); }
-.btn[disabled] { opacity: .4; cursor: default; transform: none; }
+.btn[disabled] { opacity: .4; cursor: var(--cur-arrow); transform: none; }
 .btn .i { margin-left: -4px; }
 .btn-quiet { background: var(--raised-2); color: var(--text); box-shadow: var(--lift), inset 0 0 0 1px var(--line-2); }
 .btn-quiet:hover { background: #26262a; filter: none; }

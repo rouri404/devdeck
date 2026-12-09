@@ -55,9 +55,9 @@ a.me-row:hover .me-go .i { translate: 2px 0; }
 .dk-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px/16px var(--mono); color: rgb(22 20 15 / 0.72); }
 .dk-acts { display: flex; justify-content: center; gap: 2px; }
 .dk-acts form { display: contents; }
-.dk-btn { height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text-3); font: 12px var(--mono); cursor: pointer; transition: background-color .16s var(--ease), color .16s var(--ease); }
+.dk-btn { height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text-3); font: 12px var(--mono); cursor: var(--cur-hand); transition: background-color .16s var(--ease), color .16s var(--ease); }
 .dk-btn:hover { background: var(--raised-2); color: var(--text); }
-.dk-btn[disabled] { cursor: default; opacity: .6; }
+.dk-btn[disabled] { cursor: var(--cur-arrow); opacity: .6; }
 .dk-err { font: 11px/14px var(--mono); color: #e88a7a; text-align: center; }
 .dk-none { display: flex; align-items: center; gap: 20px; }
 .dk-ghost { flex: none; width: 128px; height: 176px; border-radius: 14px; border: 1px dashed var(--line-2); }
@@ -70,7 +70,7 @@ a.me-row:hover .me-go .i { translate: 2px 0; }
 .me-species li { display: grid; grid-template-columns: minmax(0, 1fr) auto 60px; align-items: center; gap: 12px; min-height: 32px; }
 .me-sp { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-2); }
 .me-lv { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/16px var(--mono); }
-.me-miss summary { display: inline-flex; align-items: center; gap: 6px; height: 32px; list-style: none; cursor: pointer; font: 13px/16px var(--mono); color: var(--text-2); }
+.me-miss summary { display: inline-flex; align-items: center; gap: 6px; height: 32px; list-style: none; cursor: var(--cur-hand); font: 13px/16px var(--mono); color: var(--text-2); }
 .me-miss summary::-webkit-details-marker { display: none; }
 .me-miss summary:hover { color: var(--text); }
 .me-miss summary .i { width: 14px; height: 14px; transition: rotate .2s var(--ease); }

@@ -666,7 +666,7 @@ function Board({ view: v, viewer, fx, play, ready, serverNow }: { view: MatchVie
       <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={<Cycle />}>
         @{P[me]!.login} <span>contra</span> @{P[them]!.login}
       </Head>
-      <section ref={table} className={`lt${reacting && viewer ? " has-fx" : ""} lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
+      <section ref={table} className={`lt lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
         <div className="lt-set">
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
           <Seat p={P[them]!} side={them} kept={keptShown(them)} fresh={fresh} win={over && v.winner === them} label={v.mode === "treino" ? "computador" : v.you ? "oponente" : "jogador"} pile={piles[them]} top played={has(them) && !revealing} />

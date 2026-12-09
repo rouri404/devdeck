@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function BattlePage({ params }: { params: Params }) {
   return (
     <>
-      <Nav current="/battle" sound />
+      <Nav current="/battle" />
       <main className="wrap b-main" id="conteudo">
         <Suspense fallback={<Loading />}>
           <BattleSection params={params} />

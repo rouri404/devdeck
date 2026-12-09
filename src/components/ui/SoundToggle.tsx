@@ -10,7 +10,7 @@ export function SoundToggle() {
 
   useEffect(() => {
     const tap = (e: MouseEvent) => {
-      const el = (e.target as Element | null)?.closest?.("button, a.btn, summary");
+      const el = (e.target as Element | null)?.closest?.("button, a[href], summary");
       if (!el || el.closest("[data-sfx]") || el.matches(":disabled, [aria-disabled='true']")) return;
       sound.play("tap");
     };

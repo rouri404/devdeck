@@ -6,12 +6,12 @@ import { prefersReduced } from "@/components/battle/fx";
 import type { FieldHandle } from "@/components/battle/GlyphField";
 import type { MatchView, Side } from "@/lib/match/engine";
 import { EMOJIS, createGate, pointIn, spotOf, type Emoji, type FxMsg, type Zone } from "@/lib/match/fx";
+import { ClickPop, POP_MS } from "@/components/ui/ClickPop";
 import { Icon } from "@/components/ui/Sprite";
 import { sound } from "@/lib/sfx";
 import type { Fx } from "./useMatch";
 
 const CROWD_MAX = 8;
-const GLYPHS = ["{", "}", "<", ">", "/", "=", ":", "#"];
 const WAIT_S = { player: 1.5, crowd: 3 };
 const IDLE_MS = 3000;
 const SEND_MS = { player: 200, crowd: 1000 };
@@ -36,20 +36,6 @@ const setMute = (on: boolean) => {
 const at = (x: number, y: number) => ({ getBoundingClientRect: () => new DOMRect(x, y, 0, 0) }) as unknown as Element;
 
 const zoneEls = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-fx]"));
-
-// Ângulo, alcance, giro e atraso variam por faísca para o estouro não sair em roda perfeita.
-function spark(id: number, i: number, n: number, player: boolean) {
-  const k = (id * 31 + i * 53) % 97;
-  const a = ((i + (k % 40) / 100) / n) * Math.PI * 2 + id;
-  const d = (player ? 38 : 22) + (k % (player ? 28 : 12));
-  return {
-    "--x": `${Math.round(Math.cos(a) * d)}px`,
-    "--y": `${Math.round(Math.sin(a) * d)}px`,
-    "--spin": `${(k % 2 ? 1 : -1) * (40 + k)}deg`,
-    "--size": `${0.75 + (k % 6) / 12}`,
-    animationDelay: `${k % 45}ms`,
-  } as CSSProperties;
-}
 
 // A plateia reage ao lado da mesa, onde não cobre mão, cartas nem relógio.
 function side(root: HTMLElement, right: boolean) {
@@ -83,7 +69,7 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     // Espalha sem sorteio: duas figurinhas seguidas nunca caem no mesmo lugar.
     const dx = ((id * 47) % 121) - 60;
     setBursts((list) => [...list.slice(-23), { ...b, id, dx, rot: dx / 4 }]);
-    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), b.e ? 2300 : 900);
+    setTimeout(() => setBursts((list) => list.filter((x) => x.id !== id)), b.e ? 2300 : POP_MS);
   }, []);
 
   const place = (m: FxMsg) => {
@@ -107,7 +93,10 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     }
     if (m.k === "click" && !prefersReduced()) {
       burst({ ...p, player, who });
-      if (player) field.current?.pulseFrom(at(p.x, p.y), 0.6);
+      if (player) {
+        field.current?.pulseFrom(at(p.x, p.y), 0.6);
+        sound.play("pop");
+      }
     }
     const now = Date.now();
     setCursors((list) => {
@@ -153,6 +142,8 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
         burst({ x: e.clientX, y: e.clientY, player, who: viewer });
         if (player) field.current?.pulseFrom(at(e.clientX, e.clientY), 0.55);
       }
+      // Botão e link já têm o próprio som.
+      if (!(e.target as Element).closest("button, a[href], summary")) sound.play("pop");
       send({ k: "click", ...s });
     };
     root.addEventListener("pointermove", move);
@@ -234,14 +225,7 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
               <small>@{b.who}</small>
             </div>
           ) : (
-            <div key={b.id} className={`fx-pop ${b.player ? "is-player" : "is-crowd"}`} style={{ left: b.x, top: b.y }}>
-              <i />
-              {GLYPHS.slice(0, b.player ? 8 : 5).map((g, i, all) => (
-                <span key={g} style={spark(b.id, i, all.length, b.player)}>
-                  {g}
-                </span>
-              ))}
-            </div>
+            <ClickPop key={b.id} id={b.id} x={b.x} y={b.y} small={!b.player} />
           ),
         )}
       </div>

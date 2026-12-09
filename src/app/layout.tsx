@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ScrollState } from "@/components/layout/ScrollState";
 import { Sprite } from "@/components/ui/Sprite";
+import { Cursor } from "@/components/ui/Cursor";
 import "@/styles/base.css";
+import "@/styles/cursor.css";
 import "@/styles/hero.css";
 import "@/styles/card.css";
 import "@/styles/home.css";
@@ -36,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <ScrollState />
         </Suspense>
         {children}
+        <Cursor />
       </body>
     </html>
   );

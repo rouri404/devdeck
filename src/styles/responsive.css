@@ -6,7 +6,7 @@
   :root { --m: 32px; --section: 96px; --band: 80px; }
   .nav-links { display: none; }
   .nav-menu { display: block; position: relative; }
-  .nav-menu summary { list-style: none; height: 36px; padding: 0 12px; display: grid; place-items: center; cursor: pointer; border-radius: 8px; background: var(--raised-2); font-size: 15px; }
+  .nav-menu summary { list-style: none; height: 36px; padding: 0 12px; display: grid; place-items: center; cursor: var(--cur-hand); border-radius: 8px; background: var(--raised-2); font-size: 15px; }
   .nav-menu summary::-webkit-details-marker { display: none; }
   .nav-menu ul { position: absolute; right: 0; top: 44px; z-index: 20; min-width: 200px; padding: 8px; background: var(--raised-2); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2), 0 8px 24px rgb(0 0 0 / 0.4); }
   .nav-menu a { display: block; padding: 8px 12px; border-radius: 8px; text-decoration: none; color: var(--text-2); }
