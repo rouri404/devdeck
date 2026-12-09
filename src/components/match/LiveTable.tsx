@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Fragment, use, useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { MatchView, PlayerView, RoundLog, Side } from "@/lib/match/engine";
 import { ELEMENTS, type Element, type LiveCard } from "@/lib/rules/match";
 import { GlyphField, type FieldHandle } from "@/components/battle/GlyphField";
@@ -669,7 +669,7 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
     <>
       <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={
           <>
-            <Series v={v} />
+            <Series v={v} me={me} />
             <Cycle />
           </>
         }
@@ -678,6 +678,7 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
       </Head>
       <section ref={table} className={`lt lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
         <div className="lt-set">
+          <Series v={v} me={me} side />
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
           <Seat p={P[them]!} side={them} kept={keptShown(them)} fresh={fresh} win={over && v.winner === them} label={v.mode === "treino" ? "computador" : v.you ? "oponente" : "jogador"} pile={piles[them]} top played={has(them) && !revealing} />
           {over ? (
@@ -898,33 +899,51 @@ function Hand({ cards, can, onPlay }: { cards: LiveCard[]; can: boolean; onPlay:
   );
 }
 
-function Series({ v }: { v: MatchView }) {
+function Series({ v, me, side = false }: { v: MatchView; me: Side; side?: boolean }) {
   const s = v.series;
   if (!s.a && !s.b && !s.e) return null;
   const lead = s.a === s.b ? null : s.a > s.b ? "a" : "b";
+  const label = `Placar da mesa: @${v.players.a.login} ${s.a}, @${v.players.b!.login} ${s.b}${s.e ? `, ${s.e} ${s.e === 1 ? "empate" : "empates"}` : ""}`;
   const who = (k: Side) => {
     const p = v.players[k]!;
     return p.avatarUrl ? (
       // eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno
-      <img className={`ser-ava${lead === k ? " ahead" : ""}`} src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=48`} alt="" title={`@${p.login}`} width={24} height={24} />
+      <img className={`ser-ava${lead === k ? " ahead" : ""}`} src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=64`} alt="" title={`@${p.login}`} width={32} height={32} />
     ) : (
       <span className={`lt-ava ser-ava${lead === k ? " ahead" : ""}`} title={`@${p.login}`}>
         {p.login[0]}
       </span>
     );
   };
-  const label = `Placar da mesa: @${v.players.a.login} ${s.a}, @${v.players.b!.login} ${s.b}${s.e ? `, ${s.e} ${s.e === 1 ? "empate" : "empates"}` : ""}`;
+  const num = (k: Side) => (
+    <b key={`${k}${s[k]}`} className={`ser-n${lead === k ? " ahead" : ""}`}>
+      {s[k]}
+    </b>
+  );
+  const mid = <span className="ser-mid">{s.e > 0 ? `${s.e} ${s.e === 1 ? "empate" : "empates"}` : "x"}</span>;
+  if (!side)
+    return (
+      <div className="lt-series ser-head tnum" role="group" aria-label={label}>
+        {who("a")}
+        {num("a")}
+        {mid}
+        {num("b")}
+        {who("b")}
+      </div>
+    );
+  const order: Side[] = me === "a" ? ["b", "a"] : ["a", "b"];
   return (
-    <div className="lt-series tnum" role="group" aria-label={label}>
-      {who("a")}
-      <b key={`a${s.a}`} className={`ser-n${lead === "a" ? " ahead" : ""}`}>
-        {s.a}
-      </b>
-      <span className="ser-mid">{s.e > 0 ? s.e : "x"}</span>
-      <b key={`b${s.b}`} className={`ser-n${lead === "b" ? " ahead" : ""}`}>
-        {s.b}
-      </b>
-      {who("b")}
+    <div className="lt-series ser-side tnum" role="group" aria-label={label}>
+      {order.map((k, i) => (
+        <Fragment key={k}>
+          {i === 1 && mid}
+          <div className={`ser-row${lead === k ? " ahead" : ""}`}>
+            {who(k)}
+            <span className="ser-name">@{v.players[k]!.login}</span>
+            {num(k)}
+          </div>
+        </Fragment>
+      ))}
     </div>
   );
 }

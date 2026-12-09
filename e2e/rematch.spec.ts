@@ -44,7 +44,7 @@ test("revanche fica na mesma sala e recomeça sem placar velho", async ({ browse
       expect(new URL(p.url()).pathname).toBe(url);
       await expect(p.locator(".lt-hand .lc-hand")).toHaveCount(5);
       await expect(p.locator(".pile-cell.on")).toHaveCount(0);
-      await expect(p.locator(".lt-series b")).toHaveCount(2);
+      await expect(p.locator(".lt-series b:visible")).toHaveCount(2);
     }
   }
   const lines = await (await A.ctx.request.get(`/api/v1/matches/${url.split("/").pop()}`)).json();
