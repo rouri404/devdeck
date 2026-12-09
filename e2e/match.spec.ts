@@ -133,10 +133,10 @@ test("a contagem só começa quando os dois apertam pronto", async ({ browser })
   await B.ctx.close();
 });
 
-test("entrar com código leva à mesa, e código errado avisa", async ({ browser }) => {
+test("entrar com código leva à mesa, e código errado avisa @phone", async ({ browser }) => {
   test.setTimeout(90_000);
   const A = await as(browser, HOST);
-  const B = await as(browser, GUEST);
+  const B = await as(browser, GUEST, test.info().project.name === "phone" ? { width: 390, height: 844 } : {});
   await A.page.getByRole("button", { name: "Criar mesa" }).click();
   await expect(A.page.getByRole("heading", { name: "Esperando oponente" })).toBeVisible();
   const code = (await A.page.locator(".lt-code .ct").innerText()).replace(/\s/g, "");
@@ -145,7 +145,7 @@ test("entrar com código leva à mesa, e código errado avisa", async ({ browser
   await B.page.goto("/battle");
   const field = B.page.getByLabel("Entrar com código");
   await field.fill("abc");
-  await B.page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await field.press("Enter");
   await expect(B.page.locator("#join-help")).toHaveText("O código tem 6 letras e números");
   await field.click();
   await expect(field).toBeFocused();
@@ -153,7 +153,19 @@ test("entrar com código leva à mesa, e código errado avisa", async ({ browser
   await expect(B.page.locator("#join-help")).toHaveText("Código não encontrado");
   await expect(B.page).toHaveURL(/\/battle$/);
 
-  await field.fill(`${code.slice(0, 3).toLowerCase()} ${code.slice(3)}`);
+  await expect(field).toHaveValue("ZZZZZZ");
+  const clear = B.page.getByRole("button", { name: "Limpar" });
+  const msg = (await B.page.locator("#join-help").boundingBox())!;
+  const btn = (await clear.boundingBox())!;
+  expect(Math.abs(btn.y + btn.height / 2 - (msg.y + msg.height / 2))).toBeLessThan(6);
+  expect(btn.x - (msg.x + msg.width)).toBeLessThan(24);
+  expect(await B.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await B.page.screenshot({ path: `/tmp/claude-1000/s/093968577692/scratchpad/join/limpar-${test.info().project.name}.png` });
+  await clear.click();
+  await expect(field).toHaveValue("");
+  await expect(field).toBeFocused();
+  await expect(B.page.locator("#join-help")).toHaveText("");
+  await field.pressSequentially(`${code.slice(0, 3).toLowerCase()} ${code.slice(3)}`);
   await expect(B.page).toHaveURL(new URL(A.page.url()).pathname);
   await expect(B.page.getByRole("button", { name: "Aceitar luta" })).toBeVisible();
 

@@ -164,6 +164,7 @@ export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
   const [focused, setFocused] = useState(false);
   const shake = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const busy = state === "checking" || state === "found";
+  const input = useRef<HTMLInputElement>(null);
   const nope = () => {
     setState("nope");
     sound.play("nope");
@@ -193,7 +194,7 @@ export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
 
   return (
     <form
-      className={`join-code${enhanced ? " ct-on" : ""}`}
+      className="join-code"
       id="entrar"
       action="/join"
       method="get"
@@ -219,9 +220,10 @@ export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
         Entrar com código
       </label>
       <div className="gen">
-        <div className="gen-field ct-field" data-focus={focused || undefined}>
-          <Icon name="hash" />
+        <div className={enhanced ? "ct-field" : "gen-field"}>
+          {!enhanced && <Icon name="hash" />}
           <input
+            ref={input}
             id="join-code"
             name="code"
             value={value}
@@ -247,13 +249,30 @@ export function JoinCodeForm({ invalid = false }: { invalid?: boolean }) {
           />
           {enhanced && <CodeTiles chars={value} state={state} next={focused && state === "idle" ? Math.min(value.length, 5) : undefined} />}
         </div>
-        <button className="btn btn-quiet" type="submit" disabled={busy}>
-          {state === "checking" ? "Conferindo" : state === "found" ? "Achou" : "Entrar"}
-        </button>
+        {!enhanced && (
+          <button className="btn btn-quiet" type="submit">
+            Entrar
+          </button>
+        )}
       </div>
-      <p className={`gen-help${bad ? " is-error" : ""}`} id="join-help" aria-live="polite">
-        {bad ?? (state === "found" ? "Sentando à mesa" : "O código aparece na tela de quem criou a mesa")}
-      </p>
+      <div className="join-foot">
+        <p className={`gen-help${bad ? " is-error" : ""}`} id="join-help" aria-live="polite">
+          {bad ?? (state === "checking" ? "Conferindo" : state === "found" ? "Sentando à mesa" : "")}
+        </p>
+        {enhanced && bad && value && (
+          <button
+            type="button"
+            className="join-clear"
+            onClick={() => {
+              setValue("");
+              setBad(null);
+              input.current?.focus();
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
     </form>
   );
 }
