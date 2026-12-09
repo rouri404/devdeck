@@ -667,10 +667,15 @@ function Board({ view: v, viewer, fx, play, ready, rematch, serverNow }: { view:
 
   return (
     <>
-      <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={<Cycle />}>
+      <Head sub={v.mode === "treino" ? "Treino contra o computador. Não conta no cartel" : v.you ? "Desafio ao vivo. Conta no cartel" : "Você está assistindo"} aside={
+          <>
+            <Series v={v} />
+            <Cycle />
+          </>
+        }
+      >
         @{P[me]!.login} <span>contra</span> @{P[them]!.login}
       </Head>
-      <Series v={v} />
       <section ref={table} className={`lt lt-${v.status}${over ? " is-over" : ""}${revealing ? ` st-${step}` : ""}`} aria-label="Mesa" data-status={over ? "fim" : v.status}>
         <div className="lt-set">
           <GlyphField ref={field} seed={v.id} className="field lt-field" />
@@ -899,27 +904,26 @@ function Series({ v }: { v: MatchView }) {
   const lead = s.a === s.b ? null : s.a > s.b ? "a" : "b";
   const who = (k: Side) => {
     const p = v.players[k]!;
-    return (
-      <div className={`ser-who ser-${k}${lead === k ? " ahead" : ""}`}>
-        {p.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno
-          <img src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=64`} alt="" width={36} height={36} />
-        ) : (
-          <span className="lt-ava">{p.login[0]}</span>
-        )}
-        <span className="ser-name">@{p.login}</span>
-      </div>
+    return p.avatarUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element -- avatar externo pequeno
+      <img className={`ser-ava${lead === k ? " ahead" : ""}`} src={`${p.avatarUrl}${p.avatarUrl.includes("?") ? "&" : "?"}s=48`} alt="" title={`@${p.login}`} width={24} height={24} />
+    ) : (
+      <span className={`lt-ava ser-ava${lead === k ? " ahead" : ""}`} title={`@${p.login}`}>
+        {p.login[0]}
+      </span>
     );
   };
+  const label = `Placar da mesa: @${v.players.a.login} ${s.a}, @${v.players.b!.login} ${s.b}${s.e ? `, ${s.e} ${s.e === 1 ? "empate" : "empates"}` : ""}`;
   return (
-    <div className="lt-series tnum" role="group" aria-label="Placar da mesa">
+    <div className="lt-series tnum" role="group" aria-label={label}>
       {who("a")}
-      <b className={`ser-n${lead === "a" ? " ahead" : ""}`}>{s.a}</b>
-      <span className="ser-mid">
-        <i>x</i>
-        {s.e > 0 && <small>{s.e} {s.e === 1 ? "empate" : "empates"}</small>}
-      </span>
-      <b className={`ser-n${lead === "b" ? " ahead" : ""}`}>{s.b}</b>
+      <b key={`a${s.a}`} className={`ser-n${lead === "a" ? " ahead" : ""}`}>
+        {s.a}
+      </b>
+      <span className="ser-mid">{s.e > 0 ? s.e : "x"}</span>
+      <b key={`b${s.b}`} className={`ser-n${lead === "b" ? " ahead" : ""}`}>
+        {s.b}
+      </b>
       {who("b")}
     </div>
   );

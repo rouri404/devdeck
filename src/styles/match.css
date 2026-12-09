@@ -24,7 +24,8 @@
 .lt-code .ct { --tw: 46px; --th: 60px; --tf: 30px; }
 .lt-link { display: flex; gap: 8px; width: 100%; }
 .lt-link input { flex: 1; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-ctl); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 2px rgb(0 0 0 / 0.3); font: 13px var(--mono); color: var(--text-2); text-overflow: ellipsis; }
-.lt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.lt-actions .btn { height: 44px; }
 
 /* carta da luta */
 .lc { position: relative; display: block; border-radius: 18px; }
@@ -350,16 +351,12 @@
 .join-foot .join-clear:hover { color: var(--accent); }
 .join-foot .join-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 @media (pointer: coarse) { .join-foot .join-clear { min-height: 44px; padding: 0 10px; } }
-.lt-series { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); width: min(560px, 100%); align-items: center; column-gap: 8px; margin: 16px auto 0; padding: 10px 16px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-.ser-who { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-2); }
-.ser-who.ser-b { flex-direction: row-reverse; justify-self: end; }
-.ser-who img, .ser-who .lt-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; }
-.ser-who.ahead { color: var(--text); }
-.ser-who.ahead img, .ser-who.ahead .lt-ava { box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--accent); }
-.ser-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px var(--mono); }
-.ser-n { width: 3ch; font-size: 40px; line-height: 44px; font-weight: 500; color: var(--text-3); text-align: center; }
+.lt-series { display: flex; flex: none; align-items: center; gap: 8px; align-self: center; height: 34px; padding: 0 8px; border-radius: 18px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); animation: ser-in .6s var(--ease) both; }
+.ser-ava { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.ser-ava.ahead { box-shadow: 0 0 0 2px var(--raised), 0 0 0 3.5px var(--accent); }
+.ser-n { min-width: 2ch; font-size: 22px; line-height: 28px; font-weight: 500; color: var(--text-3); text-align: center; animation: ser-bump .5s var(--ease); }
 .ser-n.ahead { color: var(--accent); }
-.ser-mid { display: grid; justify-items: center; width: 7ch; font: 12px var(--mono); color: var(--text-3); }
-.ser-mid i { font-style: normal; }
-.ser-mid small { font-size: 11px; white-space: nowrap; }
-@media (max-width: 560px) { .ser-name { display: none; } .lt-series { padding: 8px 12px; } }
+.ser-mid { min-width: 1.5ch; text-align: center; font: 12px var(--mono); color: var(--text-3); }
+@keyframes ser-in { from { opacity: 0; scale: .94; translate: 0 4px; } }
+@keyframes ser-bump { 40% { scale: 1.25; } }
+@media (prefers-reduced-motion: reduce) { .lt-series, .ser-n { animation: none; } }
