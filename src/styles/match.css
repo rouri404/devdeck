@@ -363,16 +363,12 @@
 @keyframes ser-in { from { opacity: 0; scale: .94; translate: 0 4px; } }
 @keyframes ser-roll { from { opacity: 0; translate: 0 70%; } }
 @keyframes ser-out { to { opacity: 0; translate: 0 -70%; } }
-.ser-side { display: none; }
+.lt-score { display: none; }
 @media (min-width: 1280px) {
   .ser-head { display: none; }
-  .lt-set > .ser-side { position: absolute; z-index: 2; left: max(0px, calc((100% - 940px) / 2 - 116px)); top: 50%; translate: 0 -50%; width: 100px; display: grid; gap: 2px; padding: 0; animation: ser-side-in .6s var(--ease) both; }
-  .ser-row { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px; color: var(--text-2); }
-  .ser-row.ahead { color: var(--text); }
-  .ser-side .ser-ava { width: 32px; height: 32px; }
-  .ser-side .ser-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px var(--mono); }
-  .ser-side .ser-n { font-size: 32px; line-height: 36px; }
-  .ser-side .ser-mid { text-align: center; font-size: 11px; line-height: 16px; }
+  .lt-score { position: absolute; right: calc(100% + 14px); top: 50%; translate: 0 -50%; width: 100px; display: grid; justify-items: center; align-content: center; gap: 2px; animation: score-in .6s var(--ease) both; }
+  .lt-score .ser-n { font-size: 40px; line-height: 44px; }
+  .lt-score small { font: 11px var(--mono); color: var(--text-3); white-space: nowrap; }
 }
-@keyframes ser-side-in { from { opacity: 0; translate: -8px -50%; } }
-@media (prefers-reduced-motion: reduce) { .ser-head, .ser-side, .ser-in { animation: none; } .ser-out { display: none; } }
+@keyframes score-in { from { opacity: 0; translate: -8px -50%; } }
+@media (prefers-reduced-motion: reduce) { .ser-head, .lt-score, .ser-in { animation: none; } .ser-out { display: none; } }
