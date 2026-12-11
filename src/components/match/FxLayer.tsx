@@ -136,6 +136,7 @@ export function FxLayer({ view: v, viewer, fx, table, field }: { view: MatchView
     };
     const down = (e: PointerEvent) => {
       mine.current = { x: e.clientX, y: e.clientY };
+      if (e.pointerType === "touch") return;
       const s = spotAt(root, you, e.clientX, e.clientY, e.target);
       if (!s || !gate.current("eu", "click", player)) return;
       if (!prefersReduced()) {

@@ -60,7 +60,7 @@ export function HomeTable() {
     if (!main) return;
     const down = (e: PointerEvent) => {
       const target = e.target as Element;
-      if (e.button !== 0 || prefersReduced() || target.closest("input")) return;
+      if (e.button !== 0 || prefersReduced() || e.pointerType === "touch" || target.closest("input")) return;
       const pop = { id: ++popped.current, x: e.clientX, y: e.clientY };
       setPops((list) => [...list.slice(-7), pop]);
       setTimeout(() => setPops((list) => list.filter((p) => p.id !== pop.id)), POP_MS);
