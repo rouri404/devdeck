@@ -46,3 +46,7 @@ tests/recordings/
 
 e2e/.results/
 playwright-report/
+
+# Pilcrow Rounded: baixada da Fontshare por scripts/fonts.mjs (a licença não permite redistribuir)
+/public/assets/fonts/pilcrow-*
+/src/lib/card-image/fonts/pilcrow-*

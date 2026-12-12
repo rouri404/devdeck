@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/fonts.mjs && next dev",
+    "build": "node scripts/fonts.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
+    "test": "node scripts/fonts.mjs && vitest run",
     "typecheck": "tsc --noEmit",
-    "card": "tsx scripts/card.ts",
+    "card": "node scripts/fonts.mjs && tsx scripts/card.ts",
     "e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts"
   },

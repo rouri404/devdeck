@@ -5,8 +5,8 @@
    Momentos: a carta lendária desenhada em caracteres de código na abertura, com a janela do app subindo da borda; a arena da batalha.
    Assinatura: etiquetas presas por uma linha fina, em mono e cor de foil. */
 
-@font-face { font-family: "Pilcrow Rounded"; src: url("assets/fonts/pilcrow-rounded-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Pilcrow Rounded"; src: url("assets/fonts/pilcrow-rounded-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Pilcrow Rounded"; src: url("../../public/assets/fonts/pilcrow-rounded-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pilcrow Rounded"; src: url("../../public/assets/fonts/pilcrow-rounded-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-var.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "Silkscreen"; src: url("assets/fonts/silkscreen-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
